@@ -95,11 +95,51 @@ class TestProbeCodex(unittest.TestCase):
         self.assertIn("installed", facts["codex"])
 
 
+class TestProbeInstallRecord(unittest.TestCase):
+    """#2132 item 4: probe.py reports the install record, so an agent can
+    say which version is installed and where it came from."""
+
+    def _home(self):
+        home = tempfile.mkdtemp()
+        ga_home = os.path.join(home, ".config", "data-noodler")
+        os.makedirs(ga_home)
+        return home, ga_home
+
+    def test_a_record_is_reported(self):
+        home, ga_home = self._home()
+        rec = {"version": "0.9.14", "source": "/s", "commit": "c" * 40,
+               "recorded_at": "2026-11-28T20:00:00Z"}
+        with open(os.path.join(ga_home, "install-record.json"), "w") as f:
+            json.dump(rec, f)
+        got = probe.collect(home=home, env={}, platform=DARWIN,
+                            check_imports=False)["install_record"]
+        self.assertEqual(got, {"path": os.path.join(ga_home, "install-record.json"),
+                               "exists": True, "error": None, **rec})
+
+    def test_no_record_is_reported_as_none(self):
+        home, ga_home = self._home()
+        got = probe.collect(home=home, env={}, platform=DARWIN,
+                            check_imports=False)["install_record"]
+        self.assertFalse(got["exists"])
+        self.assertIsNone(got["version"])
+        self.assertIsNone(got["error"])
+
+    def test_a_broken_record_says_why(self):
+        home, ga_home = self._home()
+        with open(os.path.join(ga_home, "install-record.json"), "w") as f:
+            f.write("{nope")
+        got = probe.collect(home=home, env={}, platform=DARWIN,
+                            check_imports=False)["install_record"]
+        self.assertTrue(got["exists"])
+        self.assertTrue(got["error"])
+        self.assertIsNone(got["version"])
+
+
 class TestProbeShape(unittest.TestCase):
     """Keys an agent is told to branch on must exist even when nothing does."""
 
     TOP = ("platform", "home", "python", "analytics_mcp", "config",
-           "credential", "harnesses", "payload", "codex")
+           "credential", "harnesses", "payload", "codex", "install_record")
 
     def test_every_section_is_present_on_a_bare_machine(self):
         home = tempfile.mkdtemp()

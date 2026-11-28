@@ -8,6 +8,8 @@ The template follows the best report received so far (Windows, 2026-10-09). Ever
 - **Workarounds are findings.** Anything you did that SKILL.md or `references/windows.md` did not say to do goes in the step log and in "Issues". That includes any helper files you created and where they are.
 - **Record who ran each step.** A step the user had to run by hand, such as an installer or the Desktop registration, is information.
 
+Each VERSION is probe.py's `install_record.version`: the one read before an upgrade for "from", the one read after the run for the rest. An install from before the record has none, so write the date it was installed, if known, or `unknown`.
+
 ## Privacy: what never goes in
 
 These are hard rules.
@@ -15,6 +17,7 @@ These are hard rules.
 - The contents of `data-noodler-client.json` or of the credential file. No tokens, no client secret. File paths and `client_id` are fine.
 - Any Google Analytics or Search Console data, including the answers to the test question. Say that a query worked, and give its row count if useful.
 - The user's account name. In paths, write `<user>`: `C:\Users\<user>\...`, `/Users/<user>/...`.
+- The folder the package was installed from (probe.py's `install_record.source`). Quote the record's version, commit and time instead.
 - The names of Codex marketplaces and MCP servers that are not Data Noodler's (probe.py's `codex.marketplaces` and `harnesses.*.other_servers`). A name can carry an employer's or a project's name. Say how many there are instead.
 - Other personal or identifying details: the user's Google account email, the computer's name, and the name of their organization or network domain. Write `managed` or `personal` instead.
 
@@ -23,7 +26,7 @@ Show the user the finished report before they send it.
 ---
 
 ```markdown
-# Data Noodler install report: <OS> (<fresh install | upgrade from DATE/VERSION>)
+# Data Noodler install report: <OS> (<fresh install of VERSION | upgrade from VERSION to VERSION>)
 
 <YYYY-MM-DD> · written by <Claude Code | Codex> at the end of the install
 

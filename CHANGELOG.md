@@ -4,7 +4,23 @@
 
 What changed in how Data Noodler behaves, newest first, in plain language.
 
-An entry is added whenever something a user or an agent can see changes: a tool, one of its options, the instructions the server gives the agent, a file in either skill, an installer flag, or the version of Google's analytics-mcp that gets installed. Each entry names the documents that were checked against the change and says which of them changed. A test compares the "Surface" code on the newest entry with those things and fails when they differ, so a change to any of them can't ship without an entry. Each entry needs a heading, a Surface line and a Docs checked line; the description can be one line. The test does not cover the wording of a tool's reply, the fields in an export's receipt, the upgrade script's messages, or the documents outside the two skills. Changes there are entered by habit.
+An entry is added whenever something a user or an agent can see changes: a tool, one of its options, the instructions the server gives the agent, a file in either skill, an installer flag, or the version of Google's analytics-mcp that gets installed. Each entry names the documents that were checked against the change and says which of them changed. A test compares the "Surface" code on the newest entry with those things and fails when they differ, so a change to any of them can't ship without an entry. Each entry needs a heading, a Surface line and a Docs checked line; the description can be one line. From 0.9.14 on, each entry also needs a Version line: higher than the entry below it, and the same as the Codex plugin's version. How big a step to take is a person's choice. The test does not cover the wording of a tool's reply, the fields in an export's receipt, the upgrade script's messages, or the documents outside the two skills. Changes there are entered by habit.
+
+## 2026-11-28: One version number for the package, and a record of each install
+
+**Version:** 0.9.14
+
+Data Noodler now has one version number, and it moves with every entry in this changelog. Each entry from this one on carries it, a test checks that each is higher than the one below, and the Codex plugin carries the same number. Before this, the only number was the plugin's, and it moved only when the plugin changed. So an upgrade could show "the same version" for a package with new tools.
+
+Each install now leaves a record, `install-record.json` in the Data Noodler home. It holds the version, the folder it was installed from, the git commit when that folder is a clone, and the time. `upgrade.py --plan` reads the installed version from it. An install from before the record shows its plugin's version, marked "from its plugin". `probe.py` reports the record in a new `install_record` section. If the record can't be written, the install or upgrade still succeeds and prints a warning. When an upgrade is undone, by itself or with `--recover`, the record goes back to what it said before, so it never names a version that isn't installed.
+
+The record's folder is under your home folder, so it stays on your machine: the install report quotes its version, commit and time, and leaves the folder out.
+
+Also: the upgrade's rewrite of uv's record (`uv-receipt.toml`) now keeps that file's line endings exactly.
+
+**Surface:** `c70e463640cd`
+
+**Docs checked:** `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `data-noodler/skills/data-noodler-setup/references/install-report.md` (changed), `data-noodler/skills/data-noodler-setup/references/troubleshooting.md`, `data-noodler/skills/data-noodler/SKILL.md`, `README.md`, `data-noodler/ARCHITECTURE.md`.
 
 ## 2026-11-28: After an upgrade, `uv tool list` shows the version that's installed
 

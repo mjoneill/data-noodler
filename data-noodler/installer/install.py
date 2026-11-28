@@ -16,6 +16,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import harness_paths
+import install_record
 import home as home_mod
 import register
 
@@ -507,6 +508,7 @@ def main():
     ensure_sessions_root(resolve_sessions_root(args.repo_root))
 
     if args.payload_only:
+        install_record.record_install(args.ga_home, args.repo_root)
         _print_backup_report(args.ga_home, report_targets)
         return 0
 
@@ -552,6 +554,7 @@ def main():
         else:
             print(f"{target}: already registered, no change")
 
+    install_record.record_install(args.ga_home, args.repo_root)
     _print_backup_report(args.ga_home, report_targets)
     return 0
 
