@@ -97,6 +97,48 @@ class TestClaudeDesktopOnMacOS(unittest.TestCase):
                          os.path.join(d, "claude_desktop_config.json"))
 
 
+class TestWhyThisDesktopFolder(unittest.TestCase):
+    """#2132 item 8: when two Claude Desktop data folders exist, the upgrade
+    plan says which one it chose and why, instead of naming one silently."""
+
+    def setUp(self):
+        self.home = tempfile.mkdtemp()
+
+    def _why(self, env=None):
+        return harness_paths.claude_desktop_choice(
+            home=self.home, env=env or {}, platform=DARWIN)
+
+    def test_two_folders_name_the_other_and_the_reason(self):
+        _make_mac_claude_dir(self.home, "Claude-3p", time.time() - 200 * 86400)
+        _make_mac_claude_dir(self.home, "Claude", time.time())
+        why = self._why()
+        self.assertIn("Claude-3p", why)
+        self.assertIn("most recently", why)
+
+    def test_the_reason_follows_the_choice_not_the_name(self):
+        _make_mac_claude_dir(self.home, "Claude", time.time() - 200 * 86400)
+        _make_mac_claude_dir(self.home, "Claude-3p", time.time())
+        chosen = harness_paths.claude_desktop_config(
+            home=self.home, env={}, platform=DARWIN)
+        self.assertIn("Claude-3p", chosen)
+        why = self._why()
+        self.assertIn(os.sep + "Claude", why)
+        self.assertNotIn("Claude-3p", why)
+
+    def test_one_folder_has_nothing_to_explain(self):
+        _make_mac_claude_dir(self.home, "Claude", time.time())
+        self.assertIsNone(self._why())
+
+    def test_no_folder_has_nothing_to_explain(self):
+        self.assertIsNone(self._why())
+
+    def test_the_override_is_named_as_the_reason(self):
+        _make_mac_claude_dir(self.home, "Claude", time.time())
+        _make_mac_claude_dir(self.home, "Claude-3p", time.time())
+        why = self._why(env={"CLAUDE_USER_DATA_DIR": "/somewhere"})
+        self.assertIn("CLAUDE_USER_DATA_DIR", why)
+
+
 class TestClaudeDesktopOnWindows(unittest.TestCase):
     """%APPDATA%\\Claude, confirmed present on the target machine.
 

@@ -63,6 +63,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import harness_paths  # noqa: E402
 import home as home_mod  # noqa: E402
 import safe_write  # noqa: E402
 import platform_floors  # noqa: E402
@@ -125,6 +126,30 @@ def base_python_for(venv_dir, platform=None):
         if os.path.exists(candidate):
             return candidate
     return None
+
+
+def venv_python_version(venv_dir):
+    """The Python version the venv was built from, as its pyvenv.cfg says
+    (`version`, or `version_info` from uv). None when it can't be read."""
+    try:
+        with open(os.path.join(venv_dir, "pyvenv.cfg"), encoding="utf-8") as f:
+            lines = f.read().splitlines()
+    except OSError:
+        return None
+    for line in lines:
+        key, _, value = line.partition("=")
+        if key.strip().lower() in ("version", "version_info") and value.strip():
+            return value.strip()
+    return None
+
+
+def base_python_note(new, old):
+    """"Python 3.14.10; the venv being replaced was built from 3.14.9"."""
+    if not old:
+        return f"Python {new}"
+    if old == new:
+        return f"Python {new}, the same as the venv being replaced"
+    return f"Python {new}; the venv being replaced was built from {old}"
 
 
 class Plan:
@@ -300,6 +325,48 @@ def version_line(plan):
     return line
 
 
+OLD_CODEX_MARKETPLACE = "ga-tools"
+CODEX_STEP = "see the setup skill's Step 2, \"After\" item 2"
+
+
+def list_codex_marketplaces(codex):
+    """(returncode, output) of `codex plugin marketplace list`, or None when
+    it could not run. Read-only. Tests replace this."""
+    try:
+        proc = subprocess.run([codex, "plugin", "marketplace", "list"],
+                              capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return proc.returncode, (proc.stdout or "") + (proc.stderr or "")
+
+
+def codex_has_old_marketplace(codex, lister=None):
+    """True or False: does Codex still list the old-named marketplace?
+    None when the listing could not be read (#2132 item 7). A marketplace is
+    the first word of a row, so the old name inside a path is not one."""
+    result = (lister or list_codex_marketplaces)(codex)
+    if not result or result[0] != 0:
+        return None
+    return any(line.split()[:1] == [OLD_CODEX_MARKETPLACE]
+               for line in result[1].splitlines())
+
+
+def codex_detail(codex):
+    """The Codex row: retiring is named only when there is something to
+    retire, and an unread listing says so rather than guessing."""
+    old = codex_has_old_marketplace(codex)
+    head = f"installed ({codex}) -- refresh its plugin after"
+    if old:
+        return (f"{head}, and retire the old-named "
+                f"{OLD_CODEX_MARKETPLACE} marketplace it still lists "
+                f"({CODEX_STEP})")
+    if old is None:
+        return (f"{head} ({CODEX_STEP}). Could not read its marketplaces: "
+                "run `codex plugin marketplace list`, and if it shows "
+                f"{OLD_CODEX_MARKETPLACE}, retire that too")
+    return f"{head} ({CODEX_STEP})"
+
+
 def preflight(plan, config_paths, running=None):
     """[(ok, label, detail)], ready. ok is True, False, or None (info)."""
     checks = []
@@ -316,16 +383,20 @@ def preflight(plan, config_paths, running=None):
         add(False, "base python", f"{base} is the Microsoft Store stub, not "
             "a real Python. Pass --base-python with a real one.")
     else:
-        rc, out = run([base, "-c", "import sys; print('%d.%d' % "
-                       "sys.version_info[:2])"])
-        version = out.strip().splitlines()[-1] if rc == 0 and out.strip() \
+        rc, out = run([base, "-c", "import sys; print('%d.%d.%d' % "
+                       "sys.version_info[:3])"])
+        full = out.strip().splitlines()[-1] if rc == 0 and out.strip() \
             else ""
+        # Every comparison is at major.minor: a venv runs on any patch of
+        # its minor. The patch is shown, never judged (#2132 item 12).
+        version = ".".join(full.split(".")[:2])
         try:
             ok = tuple(int(x) for x in version.split(".")) >= platform_floors.PYTHON
         except ValueError:
             ok = False
         add(ok, "base python",
-            f"{base} (Python {version})" if ok else
+            f"{base} ({base_python_note(full, venv_python_version(plan.venv_dir))})"
+            if ok else
             f"{base} did not run as Python {'.'.join(map(str, platform_floors.PYTHON))} or later ({out.strip()[-200:]}). "
             "Pass --base-python with the right interpreter.")
 
@@ -353,17 +424,17 @@ def preflight(plan, config_paths, running=None):
     add(not missing, "package", f"{plan.dist}" if not missing else
         "missing: " + ", ".join(missing))
 
+    desktop = harness_paths.claude_desktop_config(platform=plan.platform)
+    why = harness_paths.claude_desktop_choice(platform=plan.platform)
     for path in config_paths:
+        note = f"; {why}" if why and path == desktop else ""
         add(None, "Claude config", f"{path} (will be re-registered and "
-            "verified)")
+            f"verified{note})")
     if not config_paths:
         add(None, "Claude config", "none found -- the shared servers are "
             "still verified")
     codex = shutil.which("codex")
-    add(None, "Codex", f"installed ({codex}) -- refresh its plugin after "
-        "(and retire the old-named one; see the setup skill's Step 2, "
-        "\"After\" item 2)"
-        if codex else "not installed")
+    add(None, "Codex", codex_detail(codex) if codex else "not installed")
 
     hits = (running_servers(plan.venv_dir, plan.ga_home, plan.platform,
                             launchers=plan.launchers)

@@ -6,6 +6,18 @@ What changed in how Data Noodler behaves, newest first, in plain language.
 
 An entry is added whenever something a user or an agent can see changes: a tool, one of its options, the instructions the server gives the agent, a file in either skill, an installer flag, or the version of Google's analytics-mcp that gets installed. Each entry names the documents that were checked against the change and says which of them changed. A test compares the "Surface" code on the newest entry with the software and fails when they differ, so a visible change can't ship without an entry.
 
+## 2026-11-28: The upgrade's read-only check says more about what it found
+
+Three lines of `upgrade.py --plan` now say what they used to leave out. The upgrade itself does the same as before.
+
+- **Codex.** The line no longer asks you to retire an old-named plugin when there isn't one. It asks only when Codex still lists the marketplace from before the rename, and if the list can't be read, it says so and gives the command to check by hand.
+- **The Python the new venv is built from.** The line shows the full version, such as 3.14.10, and the version the old venv was built from. A different last number is normal: the new venv runs the same way.
+- **Claude Desktop.** When the Mac has two Claude Desktop data folders, the line says which one was chosen over the other and why.
+
+**Surface:** `3988b16b548a`
+
+**Docs checked:** `data-noodler/skills/data-noodler-setup/SKILL.md`, `data-noodler/skills/data-noodler-setup/references/troubleshooting.md`, `data-noodler/skills/data-noodler-setup/references/windows.md`, `data-noodler/BUILD-YOUR-OWN.md`, `README.md`. None changed: they describe these lines in general terms that still hold.
+
 ## 2026-11-28: Three gaps in the upgrade instructions are closed
 
 A practice run of the upgrade showed three places where the setup instructions left an agent to guess. Nothing changes in the software.
