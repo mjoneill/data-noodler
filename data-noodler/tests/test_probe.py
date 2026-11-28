@@ -54,11 +54,52 @@ class TestProbeNeverWrites(unittest.TestCase):
         self.assertFalse(os.path.exists(home))
 
 
+class TestProbeCodex(unittest.TestCase):
+    """#2132 item 3: probe.py reports Codex, so the setup skill's "Codex
+    installed?" step has a key to read."""
+
+    LISTING = "MARKETPLACE  ROOT\ndata-noodler  /h/m\nopenai-bundled  /h/o\n"
+
+    def _probe(self, found, listing):
+        return probe.probe_codex("darwin", finder=lambda platform: found,
+                                 runner=lambda codex: listing)
+
+    def test_codex_found_lists_its_marketplaces(self):
+        got = self._probe(("/bin/codex", "path"), (0, self.LISTING))
+        self.assertEqual(got, {"installed": True, "command": "/bin/codex",
+                               "found_via": "path",
+                               "marketplaces": ["data-noodler", "openai-bundled"],
+                               "marketplaces_error": None})
+
+    def test_the_chatgpt_apps_copy_says_so(self):
+        got = self._probe(("/Applications/x/codex", "chatgpt_app"), (0, self.LISTING))
+        self.assertEqual(got["found_via"], "chatgpt_app")
+        self.assertTrue(got["installed"])
+
+    def test_no_codex_is_not_installed_and_lists_nothing(self):
+        got = probe.probe_codex("darwin", finder=lambda platform: (None, None),
+                                runner=lambda codex: self.fail("listed with no codex"))
+        self.assertEqual(got, {"installed": False, "command": None,
+                               "found_via": None, "marketplaces": None,
+                               "marketplaces_error": None})
+
+    def test_an_unreadable_listing_is_null_with_a_reason(self):
+        got = self._probe(("/bin/codex", "path"), (1, "boom"))
+        self.assertTrue(got["installed"])
+        self.assertIsNone(got["marketplaces"])
+        self.assertTrue(got["marketplaces_error"])
+
+    def test_collect_reports_it(self):
+        facts = probe.collect(home=tempfile.mkdtemp(), env={}, platform=DARWIN,
+                              check_imports=False)
+        self.assertIn("installed", facts["codex"])
+
+
 class TestProbeShape(unittest.TestCase):
     """Keys an agent is told to branch on must exist even when nothing does."""
 
     TOP = ("platform", "home", "python", "analytics_mcp", "config",
-           "credential", "harnesses", "payload")
+           "credential", "harnesses", "payload", "codex")
 
     def test_every_section_is_present_on_a_bare_machine(self):
         home = tempfile.mkdtemp()

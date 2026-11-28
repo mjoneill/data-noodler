@@ -6,6 +6,16 @@ What changed in how Data Noodler behaves, newest first, in plain language.
 
 An entry is added whenever something a user or an agent can see changes: a tool, one of its options, the instructions the server gives the agent, a file in either skill, an installer flag, or the version of Google's analytics-mcp that gets installed. Each entry names the documents that were checked against the change and says which of them changed. A test compares the "Surface" code on the newest entry with those things and fails when they differ, so a change to any of them can't ship without an entry. Each entry needs a heading, a Surface line and a Docs checked line; the description can be one line. The test does not cover the wording of a tool's reply, the fields in an export's receipt, the upgrade script's messages, or the documents outside the two skills. Changes there are entered by habit.
 
+## 2026-11-28: The upgrade check names which app holds each server, and probe.py reports Codex
+
+When apps still need quitting, `upgrade.py --plan` used to print up to three command lines, cut off at 160 characters before the part that mattered. Now it names the app holding each of our servers, and where that app runs, for example "held by Claude Code (pid 80553, in Terminal), 2 servers". It finds the app by following each server's parent processes. When it can't name an app, it names the nearest program it found, or says the parent has exited.
+
+`probe.py` has a new `codex` section: whether Codex is installed, the command to use for it (on a Mac with only the ChatGPT app, that app's own copy), and the marketplaces Codex lists. The setup skill reads it in Step 1 and in the upgrade's "Codex installed?" step. `--plan` finds Codex the same way, so a ChatGPT-only Mac no longer shows "not installed".
+
+**Surface:** `7ac01806ad08`
+
+**Docs checked:** `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `data-noodler/skills/data-noodler-setup/references/troubleshooting.md`, `data-noodler/skills/data-noodler-setup/references/windows.md`, `README.md`. On Windows, Claude Desktop is told apart from Claude Code by its folder: `AnthropicClaude`, the one `harness_paths.py` already looks in, or a Store package under `WindowsApps\Claude_`. That second path is an assumption, and neither has been seen in a process list on a Windows machine.
+
 ## 2026-11-28: The upgrade hand-off tells you to save the commands first
 
 Another practice run of the upgrade found three small gaps at the moment the agent hands you the command to run. Nothing changes in the software.

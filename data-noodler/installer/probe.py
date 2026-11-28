@@ -30,6 +30,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(
 import subprocess
 
 import bootstrap_config
+import codex_cli
 import harness_paths
 import home as home_mod
 import register
@@ -221,6 +222,21 @@ def probe_harnesses(home=None, env=None, platform=None):
     return out
 
 
+def probe_codex(platform, finder=None, runner=None):
+    """Is Codex here, how was it found, and which marketplaces does it list
+    (#2132 item 3)? marketplaces is None when there is no Codex or the
+    listing could not be read; marketplaces_error says which."""
+    command, via = (finder or codex_cli.find_codex)(platform)
+    out = {"installed": command is not None, "command": command,
+           "found_via": via, "marketplaces": None, "marketplaces_error": None}
+    if command:
+        out["marketplaces"] = codex_cli.marketplaces(command, runner=runner)
+        if out["marketplaces"] is None:
+            out["marketplaces_error"] = ("`codex plugin marketplace list` "
+                                         "failed or could not run")
+    return out
+
+
 def probe_payload(home=None):
     home = os.path.expanduser("~") if home is None else home
     ga_home = home_mod.default_home(home)
@@ -256,6 +272,7 @@ def collect(home=None, env=None, platform=None, check_imports=True):
         "credential": probe_credential(config.get("adc_file")),
         "harnesses": probe_harnesses(home=home, env=env, platform=platform),
         "payload": probe_payload(home=home),
+        "codex": probe_codex(platform),
     }
 
 
