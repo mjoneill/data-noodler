@@ -49,8 +49,7 @@ def build(repo_root, now=None, git=None):
     if os.path.exists(os.path.join(repo_root, ".git")):
         commit = (git or git_head)(repo_root)
     if now is None:
-        now = datetime.datetime.now(datetime.timezone.utc).strftime(
-            "%Y-%m-%dT%H:%M:%SZ")
+        now = _now()
     return {"version": package_version(repo_root),
             "source": os.path.abspath(repo_root),
             "commit": commit,
@@ -90,4 +89,28 @@ def record_install(ga_home, repo_root, log=print):
         log(f"Warning: the install worked, but its record "
             f"({path_in(ga_home)}) could not be written: "
             f"{type(exc).__name__}: {exc}")
+        return False
+
+
+def _now():
+    return datetime.datetime.now(datetime.timezone.utc).strftime(
+        "%Y-%m-%dT%H:%M:%SZ")
+
+
+def add_remaining(ga_home, items, now=None, log=print):
+    """Add what remained when an upgrade finished (#2132 item 6): a
+    snapshot with its time, which the next session reads first and then
+    checks against the machine. It replaces any earlier one whole and is
+    never ticked off. True when written; never raises. With no record
+    there is nothing to add to, and the install has already warned."""
+    try:
+        record, _ = read(ga_home)
+        if record is None:
+            return False
+        record["remaining"] = {"as_of": now or _now(), "items": list(items)}
+        write(ga_home, record)
+        return True
+    except Exception as exc:                  # never fails the upgrade
+        log(f"Warning: the upgrade worked, but what remains could not be "
+            f"added to {path_in(ga_home)}: {type(exc).__name__}: {exc}")
         return False

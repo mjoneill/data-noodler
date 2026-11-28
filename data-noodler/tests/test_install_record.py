@@ -130,6 +130,44 @@ class TestNeverFailsTheInstall(unittest.TestCase):
         self.assertIsNone(install_record.read(home)[0]["version"])
 
 
+class TestRemaining(unittest.TestCase):
+    """#2132 item 6: what remained when the upgrade finished, with the time.
+    A snapshot, never a checklist that ticks off."""
+
+    def setUp(self):
+        self.home = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.home, True)
+        self.rec = {"version": "0.9.15", "source": "/s", "commit": None, "recorded_at": "t"}
+        install_record.write(self.home, self.rec)
+
+    def test_it_is_added_beside_what_the_record_already_says(self):
+        ok = install_record.add_remaining(self.home, ["a", "b"], now="2026-11-28T21:00:00Z")
+        self.assertTrue(ok)
+        rec, _ = install_record.read(self.home)
+        self.assertEqual(rec["remaining"], {"as_of": "2026-11-28T21:00:00Z", "items": ["a", "b"]})
+        for key, value in self.rec.items():
+            self.assertEqual(rec[key], value)
+
+    def test_a_second_upgrade_replaces_it_whole(self):
+        install_record.add_remaining(self.home, ["a", "b"], now="1")
+        install_record.add_remaining(self.home, ["c"], now="2")
+        self.assertEqual(install_record.read(self.home)[0]["remaining"], {"as_of": "2", "items": ["c"]})
+
+    def test_with_no_record_nothing_is_written(self):
+        os.remove(install_record.path_in(self.home))
+        said = []
+        self.assertFalse(install_record.add_remaining(self.home, ["a"], log=said.append))
+        self.assertFalse(os.path.exists(install_record.path_in(self.home)))
+        self.assertEqual(said, [], "the install already warned that the record is missing")
+
+    def test_a_write_that_fails_warns_and_never_raises(self):
+        said = []
+        with mock.patch.object(install_record, "write", side_effect=OSError("disk full")):
+            self.assertFalse(install_record.add_remaining(self.home, ["a"], log=said.append))
+        self.assertEqual(len(said), 1)
+        self.assertIn("disk full", said[0])
+
+
 class TestInstallWritesIt(unittest.TestCase):
     """install.py, run for real with --payload-only into a fake home."""
 
