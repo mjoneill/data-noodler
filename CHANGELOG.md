@@ -6,6 +6,16 @@ What changed in how Data Noodler behaves, newest first, in plain language.
 
 An entry is added whenever something a user or an agent can see changes: a tool, one of its options, the instructions the server gives the agent, a file in either skill, an installer flag, or the version of Google's analytics-mcp that gets installed. Each entry names the documents that were checked against the change and says which of them changed. A test compares the "Surface" code on the newest entry with those things and fails when they differ, so a change to any of them can't ship without an entry. Each entry needs a heading, a Surface line and a Docs checked line; the description can be one line. The test does not cover the wording of a tool's reply, the fields in an export's receipt, the upgrade script's messages, or the documents outside the two skills. Changes there are entered by habit.
 
+## 2026-11-28: After an upgrade, `uv tool list` shows the version that's installed
+
+The upgrade keeps uv's record of the tool (`uv-receipt.toml`) so that `uv tool list` still recognizes the rebuilt venv. That record kept the version the venv was first made with: on one machine it said 0.7.0 with 1.1.0 installed. Now the upgrade writes the version it just installed into it. Nothing else in that file changes, and a record that can't be read is kept as it was.
+
+A later `uv tool upgrade` might have followed the old version and gone back below the security floor. That was read from the record and not reproduced, because reproducing it means installing a package.
+
+**Surface:** `6b489842a09d`
+
+**Docs checked:** `data-noodler/skills/data-noodler-setup/SKILL.md`, `data-noodler/skills/data-noodler-setup/references/troubleshooting.md`, `README.md`. None changed: none of them describes this record.
+
 ## 2026-11-28: The upgrade check names which app holds each server, and probe.py reports Codex
 
 When apps still need quitting, `upgrade.py --plan` used to print up to three command lines, cut off at 160 characters before the part that mattered. Now it names the app holding each of our servers, and where that app runs, for example "held by Claude Code (pid 80553, in Terminal), 2 processes". It finds the app by following each server's parent processes. When it can't name an app, it names the nearest program it found, or says the parent has exited.

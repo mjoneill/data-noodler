@@ -1231,6 +1231,75 @@ class TestWhoHoldsEachServer(unittest.TestCase):
         self.assertIs(ok, True)
 
 
+RECEIPT = """[tool]
+requirements = [
+    { name = "analytics-mcp", specifier = "==0.7.0" },
+    { name = "google-auth-oauthlib" },
+]
+entrypoints = [
+    { name = "analytics-mcp", install-path = "/h/.local/bin/analytics-mcp", from = "analytics-mcp" },
+]
+"""
+
+
+class TestToolReceiptMatchesTheInstall(unittest.TestCase):
+    """#2132 item 5: the uv receipt kept from the old venv named the version
+    the venv was first made with (==0.7.0 on this project's Mac, with 1.1.0
+    installed), so `uv tool list` reported the wrong one, and a
+    `uv tool upgrade` may follow that pin. The kept receipt now names the
+    version the upgrade installed."""
+
+    def test_the_pin_is_rewritten_to_what_was_installed(self):
+        out = upgrade.refresh_uv_receipt(RECEIPT, "analytics-mcp==1.1.0")
+        self.assertIn('{ name = "analytics-mcp", specifier = "==1.1.0" }', out)
+        self.assertNotIn("0.7.0", out)
+
+    def test_everything_else_is_left_byte_for_byte(self):
+        out = upgrade.refresh_uv_receipt(RECEIPT, "analytics-mcp==1.1.0")
+        self.assertEqual(out.replace("==1.1.0", "==0.7.0"), RECEIPT)
+
+    def test_an_unpinned_requirement_stays_unpinned(self):
+        text = RECEIPT.replace(', specifier = "==0.7.0"', "")
+        self.assertEqual(upgrade.refresh_uv_receipt(text, "analytics-mcp==1.1.0"), text)
+
+    def test_a_requirement_with_no_pin_changes_nothing(self):
+        self.assertEqual(upgrade.refresh_uv_receipt(RECEIPT, "analytics-mcp"), RECEIPT)
+
+    def test_a_similar_name_is_not_touched(self):
+        text = RECEIPT.replace('name = "analytics-mcp", specifier', 'name = "analytics-mcp-dev", specifier')
+        self.assertEqual(upgrade.refresh_uv_receipt(text, "analytics-mcp==1.1.0"), text)
+
+    def test_the_kept_receipt_in_the_new_venv_names_the_new_pin(self):
+        old, new = tempfile.mkdtemp(), tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, old, True)
+        self.addCleanup(shutil.rmtree, new, True)
+        with open(os.path.join(old, "uv-receipt.toml"), "w") as f:
+            f.write(RECEIPT)
+        upgrade.keep_tool_receipts(old, new)
+        with open(os.path.join(new, "uv-receipt.toml")) as f:
+            self.assertIn('specifier = "' + upgrade.ANALYTICS_MCP.split("analytics-mcp", 1)[1] + '"', f.read())
+
+    def test_a_receipt_that_cannot_be_rewritten_is_still_kept(self):
+        old, new = tempfile.mkdtemp(), tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, old, True)
+        self.addCleanup(shutil.rmtree, new, True)
+        with open(os.path.join(old, "uv-receipt.toml"), "wb") as f:
+            f.write(b"\xff\xfe not utf-8")
+        upgrade.keep_tool_receipts(old, new)
+        with open(os.path.join(new, "uv-receipt.toml"), "rb") as f:
+            self.assertEqual(f.read(), b"\xff\xfe not utf-8")
+
+    def test_pipx_metadata_is_still_copied_as_it_was(self):
+        old, new = tempfile.mkdtemp(), tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, old, True)
+        self.addCleanup(shutil.rmtree, new, True)
+        with open(os.path.join(old, "pipx_metadata.json"), "w") as f:
+            f.write(RECEIPT)       # even text the uv rewrite would change
+        upgrade.keep_tool_receipts(old, new)
+        with open(os.path.join(new, "pipx_metadata.json")) as f:
+            self.assertEqual(f.read(), RECEIPT)
+
+
 class TestVersionNamedInterpreter(unittest.TestCase):
     """Code review #2, and round 2's Windows names."""
 
