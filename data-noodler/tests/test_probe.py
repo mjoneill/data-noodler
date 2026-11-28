@@ -108,7 +108,8 @@ class TestProbeInstallRecord(unittest.TestCase):
     def test_a_record_is_reported(self):
         home, ga_home = self._home()
         rec = {"version": "0.9.14", "source": "/s", "commit": "c" * 40,
-               "recorded_at": "2026-11-28T20:00:00Z"}
+               "recorded_at": "2026-11-28T20:00:00Z",
+               "remaining": {"as_of": "2026-11-28T21:00:00Z", "items": ["a"]}}
         with open(os.path.join(ga_home, "install-record.json"), "w") as f:
             json.dump(rec, f)
         got = probe.collect(home=home, env={}, platform=DARWIN,

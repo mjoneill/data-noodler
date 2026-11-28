@@ -6,6 +6,16 @@ What changed in how Data Noodler behaves, newest first, in plain language.
 
 An entry is added whenever something a user or an agent can see changes: a tool, one of its options, the instructions the server gives the agent, a file in either skill, an installer flag, or the version of Google's analytics-mcp that gets installed. Each entry names the documents that were checked against the change and says which of them changed. A test compares the "Surface" code on the newest entry with those things and fails when they differ, so a change to any of them can't ship without an entry. Each entry needs a heading, a Surface line and a Docs checked line; the description can be one line. From 0.9.14 on, each entry also needs a Version line: higher than the entry below it, and the same as the Codex plugin's version. How big a step to take is a person's choice. The test does not cover the wording of a tool's reply, the fields in an export's receipt, the upgrade script's messages, or the documents outside the two skills. Changes there are entered by habit.
 
+## 2026-11-28: After an upgrade, the next session knows what's left
+
+**Version:** 0.9.15
+
+Quitting every app for the upgrade ends the agent's session, and the new session started with no memory of what came next. Now a finished upgrade adds a list to the install record: what remained when it finished, with the time. It names only what applies to that machine: run probe.py again, refresh the Codex plugin if Codex is here, refresh the Claude Code skills, offer the move from an old home folder, offer to delete the previous venv (naming where it is), and write the install report. `probe.py` shows the list under `install_record.remaining`, and the setup skill tells the new session to read it first and check each item against the machine. It is a snapshot and is never ticked off; the next upgrade replaces it. A list that can't be written is a warning, never a failed upgrade.
+
+**Surface:** `bdd7875ed714`
+
+**Docs checked:** `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `data-noodler/skills/data-noodler-setup/references/install-report.md`, `data-noodler/skills/data-noodler-setup/references/troubleshooting.md`, `README.md`.
+
 ## 2026-11-28: One version number for the package, and a record of each install
 
 **Version:** 0.9.14
