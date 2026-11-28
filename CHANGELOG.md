@@ -6,6 +6,24 @@ What changed in how Data Noodler behaves, newest first, in plain language.
 
 An entry is added whenever something a user or an agent can see changes: a tool, one of its options, the instructions the server gives the agent, a file in either skill, an installer flag, or the version of Google's analytics-mcp that gets installed. Each entry names the documents that were checked against the change and says which of them changed. A test compares the "Surface" code on the newest entry with those things and fails when they differ, so a change to any of them can't ship without an entry. Each entry needs a heading, a Surface line and a Docs checked line; the description can be one line. From 0.9.14 on, each entry also needs a Version line: higher than the entry below it, and the same as the Codex plugin's version. How big a step to take is a person's choice. The test does not cover the wording of a tool's reply, the fields in an export's receipt, the upgrade script's messages, or the documents outside the two skills. Changes there are entered by habit.
 
+## 2026-11-28: The upgrade instructions answer the questions two practice runs raised
+
+**Version:** 0.9.16
+
+Two more practice runs of an upgrade reached a correct hand-off and listed the places where the instructions made the agent guess. This entry closes those. Nothing changes in what the upgrade does.
+
+- **Where the new copy goes** is now said before the agent clones anything: the README tells an agent to ask you, or to suggest a `data-noodler` folder in your home folder. The setup instructions say that folder is the one every later step runs from.
+- **Upgrade or first-time setup** is decided by whether the machine already has an install, and the first page an agent reads now says to check that before anything else.
+- **Your maintainer's details** (`deployment.json`): a copy you already keep has them. For a new copy the agent asks once whether you still have the folder you installed from.
+- **The read-only check:** the instructions say what the Python line means and that it often differs from the Python the check ran under. They also say to give you the full list of apps to quit, even when the check names only the ones holding a server at that moment.
+- **The second command you are handed** is now called the recovery line, and the instructions say what it is for: it undoes an upgrade that was stopped before it finished, or whose own undo could not finish. After a completed upgrade it changes nothing and says so.
+- **After the upgrade:** reopen your apps and paste everything the upgrade printed. Its last line tells the new session where the package is.
+- Smaller: which checks to make before the hand-off; which part of the upgrade script to read; two more keys of the machine check explained; "session" in place of "window" for Claude Code in the Windows notes and in two of the upgrade's messages.
+
+**Surface:** `568915c60723`
+
+**Docs checked:** `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `data-noodler/skills/data-noodler-setup/references/windows.md` (changed), `README.md` (changed), `data-noodler/START-HERE.md` (changed), `data-noodler/skills/data-noodler-setup/references/troubleshooting.md`, `data-noodler/skills/data-noodler-setup/references/install-report.md`.
+
 ## 2026-11-28: After an upgrade, the next session knows what's left
 
 **Version:** 0.9.15

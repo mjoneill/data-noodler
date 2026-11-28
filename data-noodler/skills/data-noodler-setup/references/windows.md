@@ -64,7 +64,7 @@ The `-c constraints.txt` is what stops the slow resolve described below. It is d
 
 ## Upgrading an existing install
 
-One command, run by the user from an ordinary PowerShell window with Claude Desktop, every Claude Code window, Codex and the ChatGPT app fully quit:
+One command, run by the user from an ordinary PowerShell window with Claude Desktop, every Claude Code session, Codex and the ChatGPT app fully quit:
 
 ```powershell
 & "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe" "<repo>\data-noodler\installer\upgrade.py"
