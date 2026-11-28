@@ -878,6 +878,187 @@ class TestVersionLine(unittest.TestCase):
         self.assertRegex(upgrade.version_line(plan), r"this package \d+\.\d+")
 
 
+LISTING_NEW_ONLY = (
+    "MARKETPLACE             ROOT\n"
+    "openai-bundled          /h/.codex/.tmp/bundled-marketplaces/openai-bundled\n"
+    "data-noodler            /h/.config/data-noodler/marketplace\n")
+LISTING_WITH_OLD = LISTING_NEW_ONLY + "ga-tools                /h/.config/ga-mcp/marketplace\n"
+
+
+class TestCodexRow(unittest.TestCase):
+    """#2132 item 7: --plan says "retire the old-named one" only when Codex
+    still lists the old ga-tools marketplace, which is what the setup skill's
+    Step 2 "After" item 2 tells the agent to look for."""
+
+    def test_an_old_marketplace_listed_is_named_for_retiring(self):
+        self.assertTrue(upgrade.codex_has_old_marketplace(
+            "/bin/codex", lister=lambda codex: (0, LISTING_WITH_OLD)))
+
+    def test_only_the_new_marketplace_means_nothing_to_retire(self):
+        self.assertFalse(upgrade.codex_has_old_marketplace(
+            "/bin/codex", lister=lambda codex: (0, LISTING_NEW_ONLY)))
+
+    def test_the_old_name_inside_a_path_is_not_a_marketplace(self):
+        listing = LISTING_NEW_ONLY.replace(
+            "/h/.config/data-noodler/marketplace", "/h/ga-tools-backup/marketplace")
+        self.assertFalse(upgrade.codex_has_old_marketplace(
+            "/bin/codex", lister=lambda codex: (0, listing)))
+
+    def test_the_old_name_as_a_later_word_is_not_a_marketplace(self):
+        listing = LISTING_NEW_ONLY.replace(
+            "/h/.config/data-noodler/marketplace", "ga-tools")
+        self.assertFalse(upgrade.codex_has_old_marketplace(
+            "/bin/codex", lister=lambda codex: (0, listing)))
+
+    def test_a_listing_that_fails_is_unknown_not_nothing(self):
+        self.assertIsNone(upgrade.codex_has_old_marketplace(
+            "/bin/codex", lister=lambda codex: (1, "error: no such command")))
+        self.assertIsNone(upgrade.codex_has_old_marketplace(
+            "/bin/codex", lister=lambda codex: None))
+
+    def test_the_lister_is_asked_about_the_codex_found(self):
+        seen = []
+        upgrade.codex_has_old_marketplace(
+            "/opt/x/codex", lister=lambda codex: seen.append(codex) or (0, ""))
+        self.assertEqual(seen, ["/opt/x/codex"])
+
+    def _row(self, which, listing):
+        plan = mock.Mock(venv_python="/v/bin/python", base_python="/b/py",
+                         constraints=__file__, dist=ROOT, venv_dir="/v",
+                         ga_home="/g", platform="darwin")
+        with mock.patch.object(upgrade, "run", return_value=(0, "3.12\n")), \
+                mock.patch.object(upgrade.shutil, "which", return_value=which), \
+                mock.patch.object(upgrade, "list_codex_marketplaces",
+                                  side_effect=lambda codex: listing) as lister:
+            checks, _ = upgrade.preflight(plan, [], running=[])
+        rows = [c for c in checks if c[1] == "Codex"]
+        self.assertEqual(len(rows), 1)
+        self.assertIsNone(rows[0][0], "the Codex row is information, never a FIX")
+        return rows[0][2], lister
+
+    def test_preflight_names_retiring_only_with_an_old_marketplace(self):
+        detail, _ = self._row("/bin/codex", (0, LISTING_WITH_OLD))
+        self.assertIn("ga-tools", detail)
+        self.assertIn("retire", detail)
+
+    def test_preflight_says_nothing_of_retiring_with_none_to_retire(self):
+        detail, _ = self._row("/bin/codex", (0, LISTING_NEW_ONLY))
+        self.assertIn("refresh its plugin", detail)
+        self.assertNotIn("retire", detail)
+        self.assertNotIn("old-named", detail)
+
+    def test_preflight_says_it_could_not_check_when_the_listing_fails(self):
+        detail, _ = self._row("/bin/codex", (1, "boom"))
+        self.assertIn("codex plugin marketplace list", detail)
+        self.assertIn("ga-tools", detail)
+        self.assertNotIn("nothing to retire", detail)
+
+    def test_no_codex_lists_nothing(self):
+        detail, lister = self._row(None, (0, LISTING_WITH_OLD))
+        self.assertEqual(detail, "not installed")
+        lister.assert_not_called()
+
+
+class TestBasePythonPatch(unittest.TestCase):
+    """#2132 item 12: the base-python row shows the patch version, and the
+    one the venv being replaced was built from. Comparisons stay at
+    major.minor: a venv runs on any patch of its minor."""
+
+    def _row(self, venv_cfg=None, out=None, base="/b/py", venv_python="/v/bin/python"):
+        venv = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, venv, True)
+        if venv_cfg is not None:
+            with open(os.path.join(venv, "pyvenv.cfg"), "w") as f:
+                f.write(venv_cfg)
+        plan = mock.Mock(venv_python=venv_python, base_python=base,
+                         constraints=__file__, dist=ROOT, venv_dir=venv,
+                         ga_home="/g", platform="darwin")
+        patches = [mock.patch.object(upgrade.shutil, "which", return_value=None)]
+        if out is not None:
+            patches.append(mock.patch.object(upgrade, "run", return_value=(0, out)))
+        for p in patches:
+            p.start()
+            self.addCleanup(p.stop)
+        checks, ready = upgrade.preflight(plan, [], running=[])
+        rows = {label: (ok, detail) for ok, label, detail in checks}
+        return rows, ready
+
+    def test_both_patch_versions_are_shown_when_they_differ(self):
+        rows, _ = self._row("home = /x\nversion = 3.14.9\n", "3.14.10\n")
+        ok, detail = rows["base python"]
+        self.assertTrue(ok)
+        self.assertIn("Python 3.14.10", detail)
+        self.assertIn("3.14.9", detail)
+
+    def test_uv_writes_version_info_and_it_is_read_too(self):
+        rows, _ = self._row("home = /x\nversion_info = 3.14.9\n", "3.14.10\n")
+        self.assertIn("3.14.9", rows["base python"][1])
+
+    def test_the_same_patch_is_said_to_be_the_same(self):
+        rows, _ = self._row("home = /x\nversion = 3.14.10\n", "3.14.10\n")
+        self.assertIn("the same", rows["base python"][1])
+
+    def test_an_unreadable_venv_version_is_not_guessed(self):
+        rows, _ = self._row(None, "3.14.10\n")
+        detail = rows["base python"][1]
+        self.assertIn("Python 3.14.10", detail)
+        self.assertNotIn("built from", detail)
+        self.assertNotIn("the same", detail)
+
+    def test_a_patch_change_is_never_a_fix(self):
+        rows, ready = self._row("home = /x\nversion = 3.14.9\n", "3.14.10\n")
+        self.assertTrue(ready)
+        self.assertNotIn("interpreter", rows)
+
+    def test_the_interpreter_name_still_compares_major_minor(self):
+        rows, _ = self._row("home = /x\nversion = 3.14.9\n", "3.14.10\n",
+                            venv_python="/v/bin/python3.14")
+        self.assertNotIn("interpreter", rows)
+        rows, _ = self._row("home = /x\nversion = 3.13.2\n", "3.14.10\n",
+                            venv_python="/v/bin/python3.13")
+        self.assertIs(rows["interpreter"][0], False)
+
+    def test_a_real_interpreter_reports_its_patch(self):
+        import platform
+        rows, _ = self._row(None, None, base=sys.executable)
+        self.assertIn(f"Python {platform.python_version()}", rows["base python"][1])
+
+
+class TestPlanSaysWhichDesktopFolder(unittest.TestCase):
+    """#2132 item 8, through --plan: the Claude config row carries the
+    reason when Claude Desktop has two data folders."""
+
+    def test_the_desktop_row_says_why(self):
+        import time
+        home = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, home, True)
+        sup = os.path.join(home, "Library", "Application Support")
+        for name, age in (("Claude", 0), ("Claude-3p", 200 * 86400)):
+            os.makedirs(os.path.join(sup, name))
+            cfg = os.path.join(sup, name, "claude_desktop_config.json")
+            with open(cfg, "w") as f:
+                f.write("{}")
+            t = time.time() - age
+            os.utime(cfg, (t, t))
+        chosen = os.path.join(sup, "Claude", "claude_desktop_config.json")
+        other = os.path.join(home, ".claude.json")
+        plan = mock.Mock(venv_python="/v/bin/python", base_python="/b/py",
+                         constraints=__file__, dist=ROOT, venv_dir="/v",
+                         ga_home="/g", platform="darwin")
+        # Windows reads USERPROFILE for "~", not HOME (CI run 46181498312).
+        with mock.patch.dict(os.environ, {"HOME": home, "USERPROFILE": home}) as env, \
+                mock.patch.object(upgrade, "run", return_value=(0, "3.12\n")), \
+                mock.patch.object(upgrade.shutil, "which", return_value=None):
+            env.pop("CLAUDE_USER_DATA_DIR", None)
+            checks, _ = upgrade.preflight(plan, [chosen, other], running=[])
+        rows = [d for ok, label, d in checks if label == "Claude config"]
+        desktop = [d for d in rows if d.startswith(chosen)]
+        code = [d for d in rows if d.startswith(other)]
+        self.assertEqual((len(desktop), len(code)), (1, 1))
+        self.assertIn("Claude-3p", desktop[0])
+        self.assertNotIn("Claude-3p", code[0], "only the Desktop row explains")
+
+
 class TestVersionNamedInterpreter(unittest.TestCase):
     """Code review #2, and round 2's Windows names."""
 

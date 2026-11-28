@@ -97,6 +97,35 @@ def claude_desktop_config(home=None, env=None, platform=None):
     if override:
         return os.path.join(os.path.expanduser(override), CONFIG_BASENAME)
 
+    found = _desktop_folders(home, env, platform)
+    if not found:
+        return None
+    return os.path.join(_active(found), CONFIG_BASENAME)
+
+
+def _active(found):
+    return max(found, key=_newest_mtime)
+
+
+def claude_desktop_choice(home=None, env=None, platform=None):
+    """Why claude_desktop_config() chose its folder, when there was a choice
+    (#2132 item 8): a sentence for --plan, or None with nothing to explain."""
+    home = os.path.expanduser("~") if home is None else home
+    env = os.environ if env is None else env
+    platform = sys.platform if platform is None else platform
+    if env.get("CLAUDE_USER_DATA_DIR"):
+        return "CLAUDE_USER_DATA_DIR names this folder"
+    found = _desktop_folders(home, env, platform)
+    if len(found) < 2:
+        return None
+    active = _active(found)
+    others = [f for f in found if f != active]
+    return ("chosen over " + ", ".join(others) +
+            ": the chosen folder's files changed most recently")
+
+
+def _desktop_folders(home, env, platform):
+    """Every Claude Desktop data folder that exists, in preference order."""
     # One candidate list for both platforms. Reconnaissance found a single
     # `Claude` directory on Windows and no -3p variant, so the recency choice
     # has nothing to decide there today -- but running the same code with a
@@ -109,14 +138,9 @@ def claude_desktop_config(home=None, env=None, platform=None):
         # On that tie this picks the name that works from outside as well.
         # Between two genuinely different installs, recency still decides.
         bases = _store_roaming_dirs(home, env) + bases
-    found = [os.path.join(base, name) for base in bases
-             for name in CLAUDE_DIR_CANDIDATES
-             if os.path.isdir(os.path.join(base, name))]
-    if not found:
-        return None
-
-    active = max(found, key=_newest_mtime)
-    return os.path.join(active, CONFIG_BASENAME)
+    return [os.path.join(base, name) for base in bases
+            for name in CLAUDE_DIR_CANDIDATES
+            if os.path.isdir(os.path.join(base, name))]
 
 
 def claude_desktop_evidence(home=None, env=None, platform=None,
