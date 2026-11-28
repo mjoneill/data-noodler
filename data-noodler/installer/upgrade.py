@@ -1283,6 +1283,15 @@ def upgrade(plan, config_paths, log=print, running=None,
                 os.chmod(plan.config_path, (mode & 0o700) | 0o600)
         except OSError:
             pass
+    # The undo is gone by now, so nothing here may raise: building the list
+    # is guarded as well as writing it (review of the 0.9.15 change).
+    try:
+        remaining = remaining_after_upgrade(plan)
+    except Exception as exc:                  # noqa: BLE001
+        log(f"Warning: the upgrade worked, but what remains could not be "
+            f"listed: {type(exc).__name__}: {exc}")
+    else:
+        install_record.add_remaining(plan.ga_home, remaining, log=log)
     verified = [p for p in state["configs"] if os.path.exists(p)]
     log("\nUpgrade complete: both servers verified as the apps start them"
         + (", and in every registered Claude app." if verified else "."))
@@ -1290,7 +1299,34 @@ def upgrade(plan, config_paths, log=print, running=None,
         "it is only the undo. Your agent will offer to delete it.")
     log("Now reopen your apps and tell your agent the upgrade finished -- "
         "it refreshes the Codex plugin and the Claude Code skills next.")
+    # The reopened session has the old skill until copy_skills.py runs, and
+    # the user pastes this output into it (fifth rehearsal, #2132 item 6).
+    skill = os.path.join(plan.repo_root, "data-noodler", "skills",
+                         "data-noodler-setup", "SKILL.md")
+    log(f"For your agent: the package is at {plan.repo_root}. Open {skill} "
+        "and follow Step 2's \"After\" steps; what remained is in probe.py's "
+        "install_record.remaining.")
     return True
+
+
+def remaining_after_upgrade(plan):
+    """What the agent still has to do, in the setup skill's "After" order,
+    naming only what applies here (#2132 item 6)."""
+    items = ["Run probe.py again: dependencies.below_floor must be empty "
+             "(the setup skill's Step 2, \"After\" item 1)."]
+    codex, _ = codex_cli.find_codex(plan.platform, which=shutil.which)
+    if codex:
+        items.append("Refresh the Codex plugin (\"After\" item 2).")
+    if "claude_code" in plan.targets:
+        items.append("Refresh the Claude Code skills with copy_skills.py "
+                     "(\"After\" item 3).")
+    if os.path.basename(os.path.normpath(plan.ga_home)) == "ga-mcp":
+        items.append("Offer the move to ~/.config/data-noodler with "
+                     "migrate_home.py (\"After\" item 4).")
+    items.append(f"Offer to delete the previous venv at {plan.old_venv} "
+                 "once the new one works (Step 9).")
+    items.append("Write the install report (Step 10).")
+    return items
 
 
 def _upgrade_still_running(pid, platform, run_query=None):

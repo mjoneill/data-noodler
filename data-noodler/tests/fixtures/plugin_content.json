@@ -1,5 +1,5 @@
 {
-  "version": "0.9.14",
-  "sha256": "c2a1f240875ca04ef8d9f8449f7c85637d251e3e15cc1d79874c98d8d859d6d2",
-  "recorded_from": "the repo at the first package version, 2026-11-28 (#2132 item 1: the plugin carries the package's one version number; only plugin.json changed)"
+  "version": "0.9.15",
+  "sha256": "42ee085f26526e5c8981494419b64529881699590dce5601f4669a04559c4aa2",
+  "recorded_from": "the repo at the upgrade's remaining list, 2026-11-28 (#2132 item 6; only plugin.json changed inside the plugin)"
 }

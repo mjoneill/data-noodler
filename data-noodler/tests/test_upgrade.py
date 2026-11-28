@@ -517,6 +517,45 @@ class TestUpgrade(unittest.TestCase):
         self.assertTrue(any("could not be written" in line for line in self.log),
                         "\n".join(self.log))
 
+    def test_a_good_upgrade_records_what_remains(self):
+        plan, ok = self._upgrade()
+        self.assertTrue(ok, "\n".join(self.log))
+        with open(self._record_path()) as f:
+            remaining = json.load(f)["remaining"]
+        self.assertRegex(remaining["as_of"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
+        joined = "\n".join(remaining["items"])
+        self.assertIn(plan.old_venv, joined)
+        self.assertIn("Step 10", joined)
+        self.assertIn("copy_skills.py", joined, "targets were claude_code")
+
+    def test_a_list_that_cannot_be_built_never_spoils_a_finished_upgrade(self):
+        # Review of the 0.9.15 change: it is built after the undo is gone.
+        with mock.patch.object(upgrade, "remaining_after_upgrade",
+                               side_effect=RuntimeError("simulated")):
+            plan, ok = self._upgrade()
+        self.assertTrue(ok, "\n".join(self.log))
+        self.assertTrue(any("Upgrade complete" in l for l in self.log))
+        self.assertTrue(any("simulated" in l and "Warning" in l for l in self.log), "\n".join(self.log))
+
+    def test_the_closing_message_tells_the_next_agent_where_the_package_is(self):
+        # The reopened session has the old skill until copy_skills.py runs,
+        # and the user pastes this output into it (fifth rehearsal).
+        plan, ok = self._upgrade()
+        self.assertTrue(ok, "\n".join(self.log))
+        tail = "\n".join(self.log[[i for i, l in enumerate(self.log) if "Upgrade complete" in l][0]:])
+        self.assertIn(f"the package is at {plan.repo_root}", tail)
+        self.assertIn(os.path.join(plan.repo_root, "data-noodler", "skills",
+                                   "data-noodler-setup", "SKILL.md"), tail)
+        self.assertIn("install_record.remaining", tail)
+
+    def test_a_failed_upgrade_records_nothing_remaining(self):
+        before = self._previous_record()
+        self.fail_on = "claude.json"
+        plan, ok = self._upgrade()
+        self.assertFalse(ok)
+        with open(self._record_path()) as f:
+            self.assertEqual(f.read(), before)
+
     def test_a_clean_run_leaves_no_state_file(self):
         plan, ok = self._upgrade()
         self.assertTrue(ok, "\n".join(self.log))
@@ -1460,6 +1499,36 @@ class TestToolReceiptMatchesTheInstall(unittest.TestCase):
         upgrade.keep_tool_receipts(old, new)
         with open(os.path.join(new, "pipx_metadata.json")) as f:
             self.assertEqual(f.read(), RECEIPT)
+
+
+class TestWhatRemains(unittest.TestCase):
+    """#2132 item 6: the list follows the setup skill's "After" items, and
+    names only what applies to this machine."""
+
+    def _items(self, codex=None, targets=("claude_code",), ga_home="/h/.config/data-noodler"):
+        plan = mock.Mock(platform="darwin", targets=list(targets), ga_home=ga_home,
+                         old_venv="/h/.config/data-noodler/venv.old-20261128-210000")
+        with mock.patch.object(upgrade.codex_cli, "find_codex",
+                               return_value=(codex, "path" if codex else None)):
+            return "\n".join(upgrade.remaining_after_upgrade(plan))
+
+    def test_every_machine_gets_probe_cleanup_and_the_report(self):
+        items = self._items(targets=("claude_desktop",))
+        self.assertIn("probe.py", items)
+        self.assertIn("venv.old-20261128-210000", items)
+        self.assertIn("Step 10", items)
+
+    def test_codex_only_when_it_is_here(self):
+        self.assertIn("Codex", self._items(codex="/bin/codex"))
+        self.assertNotIn("Codex", self._items(codex=None))
+
+    def test_the_claude_code_skills_only_when_it_is_a_target(self):
+        self.assertIn("copy_skills.py", self._items(targets=("claude_code",)))
+        self.assertNotIn("copy_skills.py", self._items(targets=("claude_desktop",)))
+
+    def test_the_home_move_only_on_an_old_home(self):
+        self.assertIn("migrate_home.py", self._items(ga_home="/h/.config/ga-mcp"))
+        self.assertNotIn("migrate_home.py", self._items())
 
 
 class TestVersionNamedInterpreter(unittest.TestCase):

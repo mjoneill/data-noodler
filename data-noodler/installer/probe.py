@@ -249,6 +249,10 @@ def probe_install_record(home=None):
     out = {"path": path, "exists": os.path.exists(path), "error": error}
     for key in ("version", "source", "commit", "recorded_at"):
         out[key] = (record or {}).get(key)
+    # #2132 item 6: what remained when the last upgrade finished. Read it
+    # first in a new session, then check each item against the machine.
+    if record and "remaining" in record:
+        out["remaining"] = record["remaining"]
     return out
 
 
