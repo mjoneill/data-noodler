@@ -66,6 +66,7 @@ sys.path.insert(0, HERE)
 
 import codex_cli  # noqa: E402
 import harness_paths  # noqa: E402
+import install_record  # noqa: E402
 import home as home_mod  # noqa: E402
 import safe_write  # noqa: E402
 import platform_floors  # noqa: E402
@@ -460,9 +461,20 @@ def _plugin_version(root, *layouts):
 def version_line(plan):
     """The installed version beside this package's (#2130). Never a guess:
     a version that can't be read is "unknown"."""
-    installed = _plugin_version(plan.ga_home, PLUGIN_JSON, LEGACY_PLUGIN_JSON)
+    # #2132 item 1: the install record names the package version; an
+    # install from before the record has only its plugin's to go on.
+    record, _ = install_record.read(plan.ga_home)
+    installed = record.get("version") if record else None
+    if not isinstance(installed, str) or not installed:
+        installed = None
+    note = ""
+    if installed is None:
+        installed = _plugin_version(plan.ga_home, PLUGIN_JSON, LEGACY_PLUGIN_JSON)
+        if installed:
+            note = " (from its plugin; this install has no record)"
     package = _plugin_version(plan.dist)
-    line = f"installed {installed or 'unknown'}, this package {package or 'unknown'}"
+    line = (f"installed {installed or 'unknown'}{note}, "
+            f"this package {package or 'unknown'}")
     if installed and installed == package:
         line += " (the same version)"
     return line
@@ -690,9 +702,9 @@ def keep_tool_receipts(old_venv, venv_dir):
         dst = os.path.join(venv_dir, name)
         if name == "uv-receipt.toml":
             try:
-                with open(src, encoding="utf-8") as f:
+                with open(src, encoding="utf-8", newline="") as f:
                     text = f.read()
-                with open(dst, "w", encoding="utf-8") as f:
+                with open(dst, "w", encoding="utf-8", newline="") as f:
                     f.write(refresh_uv_receipt(text, ANALYTICS_MCP))
                 continue
             except (OSError, UnicodeDecodeError):
@@ -750,6 +762,14 @@ def install_and_register(plan, log):
                               "--targets", ",".join(plan.targets)],
                              env=dict(os.environ,
                                       DATA_NOODLER_CONFIG=plan.config_path)))
+    # install.py writes the install record and only warns when it can't;
+    # its output is shown only on failure, so the warning is repeated here
+    # (#2132 item 4). Never a reason to fail the upgrade.
+    record, _ = install_record.read(plan.ga_home)
+    if not record or record.get("version") != _plugin_version(plan.dist):
+        log("Warning: the install record could not be written "
+            f"({install_record.path_in(plan.ga_home)}). Everything else "
+            "is unaffected; --plan will read the version from the plugin.")
 
 
 def _verify(plan, config_path, step, names=None):
@@ -855,6 +875,18 @@ def _read_entries(path):
             for name in OUR_SERVERS + register.LEGACY_SERVERS}
 
 
+def _record_text(ga_home):
+    """The install record's text, or None when there is none to restore."""
+    path = install_record.path_in(ga_home)
+    if not os.path.isfile(path):
+        return None
+    try:
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
 def new_state(plan, candidate_configs):
     import install
     # Resolved exactly as install.py resolves it, from the same config that
@@ -879,6 +911,9 @@ def new_state(plan, candidate_configs):
             for name in PAYLOAD + install.LEGACY_PAYLOAD},
         "sessions_root": {"path": sessions_root,
                           "existed": os.path.exists(sessions_root)},
+        # The install record as it was, so an undo leaves it true: a record
+        # naming a version that isn't installed is worse than none (#2132).
+        "install_record": _record_text(plan.ga_home),
         # Only OUR entries are recorded and put back: a config holds the
         # app's own state too, and writing back a whole stale copy would
         # throw away anything the app saved meanwhile (code review round 2).
@@ -1088,6 +1123,30 @@ def restore(state, log):
                     else:
                         log(f"Removed {dest} (created by this run)")
             attempt(f"Restoring {name}", do_payload)
+
+        def do_record():
+            # A warning, never a problem: a JSON file is no reason to keep
+            # the undo open. Failing to put it back, remove it, so the
+            # fallback (the plugin's version) speaks instead of a wrong one.
+            if "install_record" not in state:
+                return
+            path = install_record.path_in(ga_home)
+            before = state["install_record"]
+            try:
+                if before is None:
+                    if os.path.isfile(path):
+                        os.remove(path)
+                else:
+                    safe_write.write_atomically(path, before)
+            except OSError as exc:
+                try:
+                    if os.path.isfile(path):
+                        os.remove(path)
+                except OSError:
+                    pass
+                warnings.append(f"The install record ({path}) could not be "
+                                f"put back: {exc}")
+        attempt("Restoring the install record", do_record)
 
         def do_sessions_root():
             info = state.get("sessions_root") or {}

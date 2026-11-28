@@ -404,6 +404,83 @@ class TestUpgrade(unittest.TestCase):
         self.assertEqual(self._marker(self.venv), "old")
         self.assertIsNone(upgrade.load_state(self.ga_home))
 
+    # -- #2132 item 4: the install record stays true ------------------------
+
+    def _record_path(self):
+        return os.path.join(self.ga_home, "install-record.json")
+
+    def _previous_record(self):
+        text = '{"version": "0.0.1", "source": "/old", "commit": null, "recorded_at": "then"}\n'
+        with open(self._record_path(), "w") as f:
+            f.write(text)
+        return text
+
+    def test_a_good_upgrade_records_this_package(self):
+        self._previous_record()
+        plan, ok = self._upgrade()
+        self.assertTrue(ok, "\n".join(self.log))
+        with open(self._record_path()) as f:
+            rec = json.load(f)
+        self.assertEqual(rec["version"], upgrade._plugin_version(plan.dist))
+        self.assertEqual(os.path.normpath(rec["source"]), os.path.normpath(REPO))
+
+    def test_a_failed_upgrade_puts_the_previous_record_back(self):
+        before = self._previous_record()
+        self.fail_on = "claude.json"           # after install.py has run
+        plan, ok = self._upgrade()
+        self.assertFalse(ok)
+        with open(self._record_path()) as f:
+            self.assertEqual(f.read(), before)
+
+    def test_a_failed_upgrade_with_no_record_before_leaves_none(self):
+        self.fail_on = "claude.json"
+        plan, ok = self._upgrade()
+        self.assertFalse(ok)
+        self.assertFalse(os.path.exists(self._record_path()))
+
+    def test_recover_puts_the_previous_record_back(self):
+        before = self._previous_record()
+        self.fail_on = "claude.json"
+        with mock.patch.object(upgrade, "restore",
+                               lambda state, log: ([], [])), \
+                mock.patch.object(upgrade, "_report_restore",
+                                  lambda *a: None):
+            plan, ok = self._upgrade()
+        self.assertFalse(ok)
+        with open(self._record_path()) as f:
+            self.assertNotEqual(f.read(), before, "the run never wrote a record")
+        self.assertTrue(upgrade.recover(self.ga_home, log=self.log.append,
+                                        running=[]))
+        with open(self._record_path()) as f:
+            self.assertEqual(f.read(), before)
+
+    def test_a_record_that_cannot_be_put_back_is_a_warning_not_a_problem(self):
+        # A JSON file is no reason to keep the undo open: the record is
+        # removed so the plugin's version speaks, and the restore is complete.
+        self._previous_record()
+        self.fail_on = "claude.json"
+        real = upgrade.safe_write.write_atomically
+
+        def refuse_record(path, *a, **kw):
+            if path.endswith("install-record.json"):
+                raise OSError("simulated: cannot write the record")
+            return real(path, *a, **kw)
+        with mock.patch.object(upgrade.safe_write, "write_atomically", refuse_record):
+            plan, ok = self._upgrade()
+        self.assertFalse(ok)
+        self.assertFalse(os.path.exists(self._record_path()), "a wrong record was left")
+        self.assertIsNone(upgrade.load_state(self.ga_home), "the undo was kept open over the record")
+        self.assertEqual(self._marker(self.venv), "old")
+        self.assertTrue(any("could not be put back" in line for line in self.log), "\n".join(self.log))
+
+    def test_a_record_that_cannot_be_written_never_fails_the_upgrade(self):
+        os.makedirs(self._record_path())       # a folder where the file goes
+        plan, ok = self._upgrade()
+        self.assertTrue(ok, "\n".join(self.log))
+        self.assertEqual(self._marker(self.venv), "new")
+        self.assertTrue(any("could not be written" in line for line in self.log),
+                        "\n".join(self.log))
+
     def test_a_clean_run_leaves_no_state_file(self):
         plan, ok = self._upgrade()
         self.assertTrue(ok, "\n".join(self.log))
@@ -800,6 +877,39 @@ class TestVersionLine(unittest.TestCase):
         if package is not None:
             self._plugin(dist, package)
         return mock.Mock(ga_home=ga_home, dist=dist)
+
+    def _record(self, plan, version):
+        with open(os.path.join(plan.ga_home, "install-record.json"), "w") as f:
+            json.dump({"version": version, "source": "/s", "commit": None,
+                       "recorded_at": "t"}, f)
+
+    def test_the_record_wins_over_the_plugin(self):
+        # #2132 item 1: one number for the package, recorded at install.
+        plan = self._plan("0.9.13", "0.9.15")
+        self._record(plan, "0.9.14")
+        line = upgrade.version_line(plan)
+        self.assertIn("installed 0.9.14", line)
+        self.assertNotIn("from its plugin", line)
+
+    def test_with_no_record_the_plugin_is_used_and_says_so(self):
+        line = upgrade.version_line(self._plan("0.9.1", "0.9.12"))
+        self.assertIn("installed 0.9.1 (from its plugin; this install has no record)", line)
+
+    def test_an_unreadable_record_falls_back_to_the_plugin(self):
+        plan = self._plan("0.9.1", "0.9.12")
+        with open(os.path.join(plan.ga_home, "install-record.json"), "w") as f:
+            f.write("{not json")
+        self.assertIn("installed 0.9.1 (from its plugin", upgrade.version_line(plan))
+
+    def test_a_record_with_no_version_falls_back_to_the_plugin(self):
+        plan = self._plan("0.9.1", "0.9.12")
+        self._record(plan, None)
+        self.assertIn("installed 0.9.1 (from its plugin", upgrade.version_line(plan))
+
+    def test_the_same_version_from_the_record(self):
+        plan = self._plan("0.9.1", "0.9.14")
+        self._record(plan, "0.9.14")
+        self.assertIn("(the same version)", upgrade.version_line(plan))
 
     def test_both_versions_are_named(self):
         line = upgrade.version_line(self._plan("0.9.1", "0.9.12"))
@@ -1278,6 +1388,22 @@ class TestToolReceiptMatchesTheInstall(unittest.TestCase):
         upgrade.keep_tool_receipts(old, new)
         with open(os.path.join(new, "uv-receipt.toml")) as f:
             self.assertIn('specifier = "' + upgrade.ANALYTICS_MCP.split("analytics-mcp", 1)[1] + '"', f.read())
+
+    def test_line_endings_are_kept_byte_for_byte(self):
+        # Wren's review of PR #65: text mode turns \r\n into \n on read,
+        # and \n into \r\n on write on Windows.
+        old, new = tempfile.mkdtemp(), tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, old, True)
+        self.addCleanup(shutil.rmtree, new, True)
+        for ending in ("\r\n", "\n"):
+            with self.subTest(ending=repr(ending)):
+                raw = RECEIPT.replace("\n", ending).encode()
+                with open(os.path.join(old, "uv-receipt.toml"), "wb") as f:
+                    f.write(raw)
+                upgrade.keep_tool_receipts(old, new)
+                with open(os.path.join(new, "uv-receipt.toml"), "rb") as f:
+                    got = f.read()
+                self.assertEqual(got.replace(b"==1.1.0", b"==0.7.0"), raw)
 
     def test_a_receipt_that_cannot_be_rewritten_is_still_kept(self):
         old, new = tempfile.mkdtemp(), tempfile.mkdtemp()

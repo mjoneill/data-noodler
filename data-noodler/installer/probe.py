@@ -32,6 +32,7 @@ import subprocess
 import bootstrap_config
 import codex_cli
 import harness_paths
+import install_record
 import home as home_mod
 import register
 import security_floors
@@ -237,6 +238,20 @@ def probe_codex(platform, finder=None, runner=None):
     return out
 
 
+def probe_install_record(home=None):
+    """The install record (#2132 item 4): version, source folder, commit and
+    time. `source` is a folder under the user's home: it stays out of an
+    install report."""
+    home = os.path.expanduser("~") if home is None else home
+    ga_home = home_mod.default_home(home)
+    record, error = install_record.read(ga_home)
+    path = install_record.path_in(ga_home)
+    out = {"path": path, "exists": os.path.exists(path), "error": error}
+    for key in ("version", "source", "commit", "recorded_at"):
+        out[key] = (record or {}).get(key)
+    return out
+
+
 def probe_payload(home=None):
     home = os.path.expanduser("~") if home is None else home
     ga_home = home_mod.default_home(home)
@@ -273,6 +288,7 @@ def collect(home=None, env=None, platform=None, check_imports=True):
         "harnesses": probe_harnesses(home=home, env=env, platform=platform),
         "payload": probe_payload(home=home),
         "codex": probe_codex(platform),
+        "install_record": probe_install_record(home=home),
     }
 
 

@@ -218,6 +218,59 @@ def entry_problems(text, want, repo=REPO):
     return problems
 
 
+VERSION_LINE_RE = re.compile(r"^\*\*Version:\*\* (.+?)\s*$", re.M)
+PLUGIN_JSON = os.path.join(ROOT, "marketplace", "plugins", "data-noodler",
+                           ".codex-plugin", "plugin.json")
+
+
+def plugin_version(path=PLUGIN_JSON):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)["version"]
+
+
+def _as_tuple(version):
+    parts = version.strip("`").split(".")
+    if len(parts) != 3 or not all(p.isdigit() for p in parts):
+        return None
+    return tuple(int(p) for p in parts)
+
+
+def version_problems(text, plugin):
+    """What is wrong with the package version across the changelog (#2132
+    item 1). Nothing is required before the first entry with a Version line."""
+    entries = list(ENTRY_RE.finditer(text))
+    rows = []
+    for i, m in enumerate(entries):
+        end = entries[i + 1].start() if i + 1 < len(entries) else len(text)
+        rows.append((f"{m.group(1)}: {m.group(2)}",
+                     VERSION_LINE_RE.findall(text[m.end():end])))
+    versioned = [i for i, (_, v) in enumerate(rows) if v]
+    if not versioned:
+        return []
+    problems = []
+    newer = None
+    for title, found in rows[:versioned[-1] + 1]:
+        if len(found) != 1:
+            problems.append(f'"{title}" needs exactly one **Version:** line, '
+                            f"found {len(found)}")
+            newer = None
+            continue
+        v = _as_tuple(found[0])
+        if v is None:
+            problems.append(f'"{title}" has Version {found[0]!r}; write it '
+                            "as three numbers, like 0.9.14")
+        elif newer is not None and not newer[0] > v:
+            problems.append(f'"{newer[1]}" has Version {".".join(map(str, newer[0]))}, '
+                            f'which is not higher than "{title}"\'s {found[0]}')
+        if v is not None:
+            newer = (v, title)
+    first = rows[0][1]
+    if len(first) == 1 and _as_tuple(first[0]) and _as_tuple(first[0]) != _as_tuple(plugin):
+        problems.append(f"the newest entry has Version {first[0]} and the "
+                        f"plugin's plugin.json has {plugin}; they are one number")
+    return problems
+
+
 # ── the tests ────────────────────────────────────────────────────────────
 
 class TestTheChangelogCoversTheSurface(unittest.TestCase):
@@ -230,6 +283,60 @@ class TestTheChangelogCoversTheSurface(unittest.TestCase):
         dates = [m.group(1) for m in ENTRY_RE.finditer(_read(CHANGELOG))]
         self.assertTrue(dates, "CHANGELOG.md has no entries")
         self.assertEqual(dates, sorted(dates, reverse=True))
+
+
+class TestOnePackageVersion(unittest.TestCase):
+    """#2132 item 1: one version number for the whole package. Every entry
+    from the first one with a Version line carries one, each is higher than
+    the entry below it (the size of the step is a human choice), and the
+    newest is the plugin's version, so --plan and probe.py can show it."""
+
+    def test_the_changelog_and_the_plugin_agree(self):
+        self.assertEqual(version_problems(_read(CHANGELOG), plugin_version()), [])
+
+
+class TestVersionControls(unittest.TestCase):
+
+    GOOD = ("# Changelog\n\n## 2026-02-03: Third\n\n**Version:** 0.10.0\n\nText.\n\n"
+            "## 2026-02-02: Second\n\n**Version:** 0.9.14\n\nText.\n\n"
+            "## 2026-01-01: First, from before versions\n\nText.\n")
+
+    def test_a_good_changelog_passes(self):
+        self.assertEqual(version_problems(self.GOOD, "0.10.0"), [])
+
+    def test_any_step_up_is_allowed(self):
+        self.assertEqual(version_problems(self.GOOD.replace("0.10.0", "0.9.15"), "0.9.15"), [])
+        self.assertEqual(version_problems(self.GOOD.replace("0.10.0", "1.0.0"), "1.0.0"), [])
+
+    def test_the_newest_must_match_the_plugin(self):
+        problems = version_problems(self.GOOD, "0.9.14")
+        self.assertEqual(len(problems), 1)
+        self.assertIn("plugin.json", problems[0])
+
+    def test_a_version_that_does_not_go_up_fails(self):
+        self.assertTrue(version_problems(self.GOOD.replace("0.10.0", "0.9.14"), "0.9.14"))
+        self.assertTrue(version_problems(self.GOOD.replace("0.10.0", "0.9.9"), "0.9.9"))
+
+    def test_numbers_compare_as_numbers_not_text(self):
+        # "0.9.9" sorts after "0.9.14" as text.
+        text = self.GOOD.replace("0.10.0", "0.9.15").replace("0.9.14", "0.9.9")
+        self.assertEqual(version_problems(text, "0.9.15"), [])
+
+    def test_once_versions_start_every_newer_entry_needs_one(self):
+        text = self.GOOD.replace("**Version:** 0.10.0\n\n", "")
+        problems = version_problems(text, "0.9.14")
+        self.assertTrue(any("Third" in p for p in problems), problems)
+
+    def test_an_entry_with_two_versions_fails(self):
+        text = self.GOOD.replace("**Version:** 0.10.0\n", "**Version:** 0.10.0\n\n**Version:** 0.10.1\n")
+        self.assertTrue(version_problems(text, "0.10.0"))
+
+    def test_before_any_version_line_nothing_is_required(self):
+        text = "# Changelog\n\n## 2026-01-01: First\n\nText.\n"
+        self.assertEqual(version_problems(text, "0.9.13"), [])
+
+    def test_a_malformed_version_fails(self):
+        self.assertTrue(version_problems(self.GOOD.replace("0.10.0", "0.10"), "0.10"))
 
 
 class TestControls(unittest.TestCase):
