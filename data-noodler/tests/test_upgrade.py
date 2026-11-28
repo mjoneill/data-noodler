@@ -474,7 +474,7 @@ class TestUpgrade(unittest.TestCase):
         self.assertTrue(any("could not be put back" in line for line in self.log), "\n".join(self.log))
 
     def test_a_normal_upgrade_says_nothing_about_the_record(self):
-        # Wren's survivor on PR #66: the warning printed on every run.
+        # A mutation that survived review: the warning printed on every run.
         plan, ok = self._upgrade()
         self.assertTrue(ok, "\n".join(self.log))
         self.assertFalse([l for l in self.log if "install record" in l], "\n".join(self.log))
@@ -843,7 +843,7 @@ class TestAnalyticsMcpLauncher(unittest.TestCase):
         self.assertEqual(again.launchers, [])
 
     def test_a_blank_launcher_in_the_config_gives_none(self):
-        # Wren's mutation in review: a blank analytics_mcp_bin must not become
+        # A reviewer's mutation: a blank analytics_mcp_bin must not become
         # a launcher of "", whose needles (a space, a quote) match nearly
         # every process.
         for raw in ("", "   ", None, 7):
@@ -980,14 +980,14 @@ class TestVersionLine(unittest.TestCase):
         self.assertIn("installed 0.7.3", upgrade.version_line(plan))
 
     def test_two_unknowns_are_never_the_same_version(self):
-        # Wren's mutation in review: `installed == package` alone would call
+        # A reviewer's mutation: `installed == package` alone would call
         # two unreadable versions "the same".
         line = upgrade.version_line(self._plan(None, None))
         self.assertIn("installed unknown, this package unknown", line)
         self.assertNotIn("same", line)
 
     def test_the_new_plugin_folder_wins_when_both_exist(self):
-        # Wren's mutation in review: an install that has both folders (a
+        # A reviewer's mutation: an install that has both folders (a
         # left-over old one) reports the version it runs, the new one's.
         plan = self._plan("0.9.1", "0.9.12")
         p = os.path.join(plan.ga_home, "marketplace", "plugins", "ga-analytics",
@@ -1426,7 +1426,7 @@ class TestToolReceiptMatchesTheInstall(unittest.TestCase):
             self.assertIn('specifier = "' + upgrade.ANALYTICS_MCP.split("analytics-mcp", 1)[1] + '"', f.read())
 
     def test_line_endings_are_kept_byte_for_byte(self):
-        # Wren's review of PR #65: text mode turns \r\n into \n on read,
+        # From review of the receipt change: text mode turns \r\n into \n on read,
         # and \n into \r\n on write on Windows.
         old, new = tempfile.mkdtemp(), tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, old, True)

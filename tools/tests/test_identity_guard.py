@@ -405,7 +405,7 @@ class TestTagsPrePush(unittest.TestCase):
         return inner, r
 
     def test_a_wrapped_tags_own_name_is_printed_only_when_it_is_plain(self):
-        # Wren's review of #2125: the name inside a tag object is free text,
+        # From review: the name inside a tag object is free text,
         # and CI logs are public. A name a ref could not hold (a control
         # character, a space) or one holding an address is not printed.
         inner, r = self._wrapped_hand_made(
@@ -491,7 +491,7 @@ class TestTagsCiMode(unittest.TestCase):
         self.assertNotIn(CLEAN, r.stderr)
 
     def test_since_followed_by_another_flag_checked_nothing(self):
-        # Wren's review: "--since --all" never reaches the check, because
+        # From review: "--since --all" never reaches the check, because
         # --all is read first, so this uses a flag the guard does not know.
         r = self.repo.guard("--since", "--verbose")
         self.assertEqual(r.returncode, FAILED, r.stderr)
