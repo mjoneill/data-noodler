@@ -54,6 +54,7 @@ import glob
 import json
 import ntpath
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -63,6 +64,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import codex_cli  # noqa: E402
 import harness_paths  # noqa: E402
 import home as home_mod  # noqa: E402
 import safe_write  # noqa: E402
@@ -261,6 +263,15 @@ def running_servers(venv_dir, ga_home, platform, run_ps=None, launchers=()):
         text = run_ps()
         if text is None:
             return None
+    matches = server_matcher(venv_dir, ga_home, platform, launchers)
+    return [line.strip()[:160] for line in text.splitlines()
+            if matches(line)]
+
+
+def server_matcher(venv_dir, ga_home, platform, launchers=()):
+    """A test for one command line: is it running from this venv or payload,
+    or through one of `launchers`? Shared by running_servers and the
+    who-holds-it lookup (#2132 item 2), so the two count the same processes."""
     # Each needle ends in a separator, so .../venvs/analytics-mcp does not
     # match .../venvs/analytics-mcp-dev or a kept analytics-mcp.old-<stamp>
     # (code review #8). Either separator: Windows command lines use both.
@@ -282,15 +293,147 @@ def running_servers(venv_dir, ga_home, platform, run_ps=None, launchers=()):
         needles += [path + e for e in ('"', "'", " ")]
         bare.append(path)
     fold = (lambda x: x.casefold()) if platform.startswith("win") else str
-    hits = []
-    for line in text.splitlines():
-        folded = fold(line.rstrip())
+
+    def matches(line):
         if "upgrade.py" in line:
+            return False
+        folded = fold(line.rstrip())
+        return (any(fold(n) in folded for n in needles) or
+                any(folded.endswith(fold(b)) for b in bare))
+    return matches
+
+
+def process_table(platform):
+    """{pid: (parent pid, command line)} for every process, or None when the
+    list can't be read. Read-only (#2132 item 2)."""
+    if platform.startswith("win"):
+        cmd = ["powershell", "-NoProfile", "-Command",
+               "Get-CimInstance Win32_Process | ForEach-Object { "
+               "'{0} {1} {2}' -f $_.ProcessId, $_.ParentProcessId, "
+               "$_.CommandLine }"]
+    else:
+        cmd = ["ps", "-axww", "-o", "pid=,ppid=,command="]
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if proc.returncode != 0:
+        return None
+    return parse_process_table(proc.stdout or "")
+
+
+def parse_process_table(text):
+    table = {}
+    for line in text.splitlines():
+        parts = line.split(None, 2)
+        if len(parts) < 2:
             continue
-        if any(fold(n) in folded for n in needles) or \
-                any(folded.endswith(fold(b)) for b in bare):
-            hits.append(line.strip()[:160])
-    return hits
+        try:
+            pid, ppid = int(parts[0]), int(parts[1])
+        except ValueError:
+            continue
+        table[pid] = (ppid, parts[2] if len(parts) > 2 else "")
+    return table
+
+
+# Processes that are never the answer to "which app holds this": shells,
+# the login wrapper, and the Python the servers themselves run on.
+_PASS_THROUGH = {"zsh", "bash", "sh", "fish", "dash", "login", "sudo",
+                 "python", "python3", "pythonw", "py", "uv", "cmd",
+                 "powershell", "pwsh", "conhost"}
+# A .app on macOS that hosts a holder rather than being one.
+_APP_NAMES = {"Claude": "Claude Desktop", "ChatGPT": "the ChatGPT app",
+              "Codex": "the Codex app"}
+
+
+def _identify(command, platform):
+    """("holder" | "host" | "other" | "pass", name) for one command line."""
+    windows = platform.startswith("win")
+    c = command.strip()
+    if c.startswith('"'):
+        exe, _, rest = c[1:].partition('"')
+    else:
+        exe, _, rest = c.partition(" ")
+    pathmod = ntpath if windows else os.path
+    base = pathmod.basename(exe).lstrip("-")
+    stem = base[:-4] if base.lower().endswith(".exe") else base
+    key = stem.lower()
+    if key == "node":
+        args = rest.lower()
+        if "claude" in args:
+            return "holder", "Claude Code"
+        if "codex" in args:
+            return "holder", "Codex"
+        return "pass", stem
+    if windows:
+        low = exe.lower()
+        if key == "claude":
+            desktop = "anthropicclaude" in low or "\\windowsapps\\claude_" in low
+            return "holder", "Claude Desktop" if desktop else "Claude Code"
+        if key == "chatgpt":
+            return "holder", "the ChatGPT app"
+        if key == "codex":
+            return "holder", "Codex"
+        if key in _PASS_THROUGH or not key:
+            return "pass", stem
+        if key in ("windowsterminal", "code", "cursor"):
+            return "host", {"windowsterminal": "Windows Terminal",
+                            "code": "Visual Studio Code"}.get(key, stem)
+        return "other", stem
+    # Codex first: the ChatGPT app's own copy sits inside ChatGPT.app. Then
+    # the .app: Claude Desktop's binary is also named "Claude".
+    if key == "codex":
+        return "holder", "Codex"
+    app = next((a for a in re.findall(r"([^/]+)\.app/", c) if a != "Python"),
+               None)
+    if app in _APP_NAMES:
+        return "holder", _APP_NAMES[app]
+    if key == "claude":
+        return "holder", "Claude Code"
+    if app:
+        return "host", app
+    if key in _PASS_THROUGH or not key or "/Python.app/" in c:
+        return "pass", stem
+    return "other", stem
+
+
+def owner_of(pid, table, platform):
+    """Which app holds the server process `pid`, by walking its parents:
+    "Claude Code (pid 80553, in Terminal)" (#2132 item 2)."""
+    holder = host = other = None
+    seen = {pid}
+    cur = table[pid][0] if pid in table else None
+    if cur is not None and cur > 1 and cur not in table:
+        return f"pid {pid}, whose parent has exited"
+    while cur is not None and cur > 1 and cur in table and cur not in seen:
+        seen.add(cur)
+        kind, name = _identify(table[cur][1], platform)
+        if holder is None:
+            if kind == "holder":
+                holder = (name, cur)
+            elif kind == "other" and other is None:
+                other = (name, cur)
+        elif kind in ("host", "holder") and name != holder[0]:
+            host = name       # a helper's own app is not where it runs
+            break
+        cur = table[cur][0]
+    if holder:
+        where = f", in {host}" if host else ""
+        return f"{holder[0]} (pid {holder[1]}{where})"
+    if other:
+        return f"{other[0]} (pid {other[1]})"
+    return f"pid {pid}, holder unknown"
+
+
+def holders(table, matches, platform):
+    """[(owner description, number of our servers it holds)], first seen
+    first."""
+    counts = {}
+    for pid in sorted(table):
+        if matches(table[pid][1]):
+            who = owner_of(pid, table, platform)
+            counts[who] = counts.get(who, 0) + 1
+    return list(counts.items())
 
 
 PLUGIN_JSON = ("marketplace", "plugins", "data-noodler", ".codex-plugin",
@@ -332,30 +475,23 @@ CODEX_STEP = "see the setup skill's Step 2, \"After\" item 2"
 def list_codex_marketplaces(codex):
     """(returncode, output) of `codex plugin marketplace list`, or None when
     it could not run. Read-only. Tests replace this."""
-    try:
-        proc = subprocess.run([codex, "plugin", "marketplace", "list"],
-                              capture_output=True, text=True, timeout=30)
-    except (OSError, subprocess.SubprocessError):
-        return None
-    return proc.returncode, (proc.stdout or "") + (proc.stderr or "")
+    return codex_cli.run_listing(codex)
 
 
 def codex_has_old_marketplace(codex, lister=None):
     """True or False: does Codex still list the old-named marketplace?
-    None when the listing could not be read (#2132 item 7). A marketplace is
-    the first word of a row, so the old name inside a path is not one."""
-    result = (lister or list_codex_marketplaces)(codex)
-    if not result or result[0] != 0:
-        return None
-    return any(line.split()[:1] == [OLD_CODEX_MARKETPLACE]
-               for line in result[1].splitlines())
+    None when the listing could not be read (#2132 item 7). The names are
+    read by codex_cli, the same code probe.py reports them from."""
+    names = codex_cli.marketplaces(codex, runner=lister or list_codex_marketplaces)
+    return None if names is None else OLD_CODEX_MARKETPLACE in names
 
 
-def codex_detail(codex):
+def codex_detail(codex, via="path"):
     """The Codex row: retiring is named only when there is something to
     retire, and an unread listing says so rather than guessing."""
     old = codex_has_old_marketplace(codex)
-    head = f"installed ({codex}) -- refresh its plugin after"
+    where = ", the ChatGPT app's copy" if via == "chatgpt_app" else ""
+    head = f"installed ({codex}{where}) -- refresh its plugin after"
     if old:
         return (f"{head}, and retire the old-named "
                 f"{OLD_CODEX_MARKETPLACE} marketplace it still lists "
@@ -367,7 +503,7 @@ def codex_detail(codex):
     return f"{head} ({CODEX_STEP})"
 
 
-def preflight(plan, config_paths, running=None):
+def preflight(plan, config_paths, running=None, table=None):
     """[(ok, label, detail)], ready. ok is True, False, or None (info)."""
     checks = []
 
@@ -433,19 +569,41 @@ def preflight(plan, config_paths, running=None):
     if not config_paths:
         add(None, "Claude config", "none found -- the shared servers are "
             "still verified")
-    codex = shutil.which("codex")
-    add(None, "Codex", codex_detail(codex) if codex else "not installed")
+    codex, via = codex_cli.find_codex(plan.platform, which=shutil.which)
+    add(None, "Codex", codex_detail(codex, via) if codex else "not installed")
 
-    hits = (running_servers(plan.venv_dir, plan.ga_home, plan.platform,
-                            launchers=plan.launchers)
-            if running is None else running)
+    built = []
+
+    def matches(cmd):             # built on first use: running= skips it
+        if not built:
+            built.append(server_matcher(plan.venv_dir, plan.ga_home,
+                                        plan.platform, plan.launchers))
+        return built[0](cmd)
+    if table is not None:
+        hits = [cmd.strip()[:160] for _, cmd in table.values() if matches(cmd)]
+    elif running is None:
+        hits = running_servers(plan.venv_dir, plan.ga_home, plan.platform,
+                               launchers=plan.launchers)
+        if hits:
+            table = process_table(plan.platform)
+    else:
+        hits = running
     if hits is None:
         add(None, "apps quit", "could not list processes; make sure every "
             "app is fully quit")
     elif hits:
+        held = holders(table, matches, plan.platform) if table else []
+        if held:
+            # #2132 item 2: name the app holding each server, not a command
+            # line cut at 160 characters.
+            where = "held by " + "; ".join(
+                f"{who}, {n} process{'es' if n != 1 else ''}"
+                for who, n in held)
+        else:
+            where = " | ".join(hits[:3])
         add(False, "apps quit", f"{len(hits)} process(es) are running our "
             "servers -- fully quit Claude Desktop, every Claude Code window, "
-            "Codex and the ChatGPT app first: " + " | ".join(hits[:3]))
+            "Codex and the ChatGPT app first: " + where)
     else:
         add(True, "apps quit", "nothing is running from the venv or payload")
 

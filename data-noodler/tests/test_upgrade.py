@@ -33,6 +33,16 @@ except ImportError:
 POSIX = not sys.platform.startswith("win")
 
 
+def setUpModule():
+    # #2132 item 3: --plan also finds the ChatGPT Mac app's copy of Codex.
+    # The machine running these tests may have that app, so its path is
+    # pointed at nothing here; TestCodexRow covers it on purpose.
+    patcher = mock.patch.object(upgrade.codex_cli, "CHATGPT_APP_CODEX",
+                                os.path.join(tempfile.gettempdir(), "no-such-app", "codex"))
+    patcher.start()
+    unittest.addModuleCleanup(patcher.stop)
+
+
 def _write_wrapper(path, body):
     with open(path, "w") as f:
         f.write("#!/bin/sh\n" + body + "\n")
@@ -953,6 +963,17 @@ class TestCodexRow(unittest.TestCase):
         self.assertIn("ga-tools", detail)
         self.assertNotIn("nothing to retire", detail)
 
+    def test_the_chatgpt_apps_copy_counts_as_codex(self):
+        app = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, app, True)
+        copy = os.path.join(app, "codex")
+        open(copy, "w").close()
+        with mock.patch.object(upgrade.codex_cli, "CHATGPT_APP_CODEX", copy):
+            detail, lister = self._row(None, (0, LISTING_NEW_ONLY))
+        self.assertIn(copy, detail)
+        self.assertIn("the ChatGPT app's copy", detail)
+        lister.assert_called_once_with(copy)
+
     def test_no_codex_lists_nothing(self):
         detail, lister = self._row(None, (0, LISTING_WITH_OLD))
         self.assertEqual(detail, "not installed")
@@ -1057,6 +1078,157 @@ class TestPlanSaysWhichDesktopFolder(unittest.TestCase):
         self.assertEqual((len(desktop), len(code)), (1, 1))
         self.assertIn("Claude-3p", desktop[0])
         self.assertNotIn("Claude-3p", code[0], "only the Desktop row explains")
+
+
+SERVER = ("/opt/homebrew/Cellar/python@3.14/3.14.9/Frameworks/Python.framework/"
+          "Versions/3.14/Resources/Python.app/Contents/MacOS/Python "
+          "/h/.config/data-noodler/server/data_noodler.py")
+# The shape measured on this project's Mac, 2026-11-28: two servers under a
+# Claude Code session in Terminal.
+MAC_TABLE = {
+    22851: (80553, SERVER),
+    80606: (80553, SERVER.replace("/h/.config/data-noodler/server/data_noodler.py",
+                                  "/h/.local/bin/analytics-mcp")),
+    80553: (1523, "claude"),
+    1523: (1517, "-zsh"),
+    1517: (1299, "login -pf someone"),
+    1299: (1, "/System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal"),
+}
+
+
+class TestWhoHoldsEachServer(unittest.TestCase):
+    """#2132 item 2: the apps-quit FIX names the app that holds each server,
+    found by walking parent processes, so nobody has to do that by hand."""
+
+    def owner(self, table, pid, platform="darwin"):
+        return upgrade.owner_of(pid, table, platform)
+
+    def test_the_measured_mac_shape_is_claude_code_in_terminal(self):
+        self.assertEqual(self.owner(MAC_TABLE, 22851),
+                         "Claude Code (pid 80553, in Terminal)")
+
+    def test_claude_desktop_and_its_helpers(self):
+        t = {10: (5, SERVER), 5: (1, "/Applications/Claude.app/Contents/MacOS/Claude")}
+        self.assertEqual(self.owner(t, 10), "Claude Desktop (pid 5)")
+        t = {10: (6, SERVER),
+             6: (5, "/Applications/Claude.app/Contents/Frameworks/Claude Helper.app/"
+                    "Contents/MacOS/Claude Helper --type=utility"),
+             5: (1, "/Applications/Claude.app/Contents/MacOS/Claude")}
+        self.assertEqual(self.owner(t, 10), "Claude Desktop (pid 6)")
+
+    def test_claude_code_installed_through_npm_runs_under_node(self):
+        t = {10: (7, SERVER), 7: (1, "node /usr/local/lib/node_modules/@anthropic-ai/claude-code/cli.js")}
+        self.assertEqual(self.owner(t, 10), "Claude Code (pid 7)")
+        t = {10: (7, SERVER), 7: (1, "node /usr/local/bin/claude")}
+        self.assertEqual(self.owner(t, 10), "Claude Code (pid 7)")
+
+    def test_codex_and_the_chatgpt_app(self):
+        t = {10: (8, SERVER), 8: (3, "/opt/homebrew/bin/codex"),
+             3: (1, "/Applications/iTerm.app/Contents/MacOS/iTerm2")}
+        self.assertEqual(self.owner(t, 10), "Codex (pid 8, in iTerm)")
+        t = {10: (8, SERVER), 8: (1, "/Applications/ChatGPT.app/Contents/MacOS/ChatGPT")}
+        self.assertEqual(self.owner(t, 10), "the ChatGPT app (pid 8)")
+        t = {10: (8, SERVER),
+             8: (2, "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex app-server"),
+             2: (1, "/Applications/ChatGPT.app/Contents/MacOS/ChatGPT")}
+        self.assertEqual(self.owner(t, 10), "Codex (pid 8, in the ChatGPT app)")
+
+    def test_an_app_whose_name_has_spaces(self):
+        t = {10: (9, SERVER), 9: (4, "claude"),
+             4: (1, "/Applications/Visual Studio Code.app/Contents/MacOS/Electron")}
+        self.assertEqual(self.owner(t, 10), "Claude Code (pid 9, in Visual Studio Code)")
+
+    def test_python_app_is_never_the_owner_or_the_host(self):
+        t = {10: (11, SERVER), 11: (1, SERVER)}
+        self.assertNotIn("Python", self.owner(t, 10))
+
+    def test_python_between_the_holder_and_the_terminal_is_skipped(self):
+        t = {10: (9, SERVER), 9: (8, "claude"), 8: (4, SERVER),
+             4: (1, "/System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal")}
+        self.assertEqual(self.owner(t, 10), "Claude Code (pid 9, in Terminal)")
+
+    def test_an_unknown_parent_is_named_as_itself(self):
+        t = {10: (12, SERVER), 12: (1, "/usr/local/bin/some-tool --serve")}
+        self.assertEqual(self.owner(t, 10), "some-tool (pid 12)")
+
+    def test_a_parent_that_has_exited_is_said_plainly(self):
+        self.assertEqual(self.owner({10: (999, SERVER)}, 10),
+                         "pid 10, whose parent has exited")
+
+    def test_a_cycle_in_the_table_ends(self):
+        t = {10: (20, SERVER), 20: (21, "-zsh"), 21: (20, "-zsh")}
+        self.assertIn("pid 10", self.owner(t, 10))
+
+    def test_windows_desktop_and_claude_code_are_told_apart(self):
+        t = {10: (30, r'"C:\Py\python.exe" C:\Users\you\.config\data-noodler\server\data_noodler.py'),
+             30: (1, r'"C:\Users\you\AppData\Local\AnthropicClaude\app-1.2.3\claude.exe" --type=renderer')}
+        self.assertEqual(self.owner(t, 10, "win32"), "Claude Desktop (pid 30)")
+        t[30] = (1, r'C:\Users\you\.local\bin\claude.exe')
+        self.assertEqual(self.owner(t, 10, "win32"), "Claude Code (pid 30)")
+        t[30] = (1, r'"C:\Program Files\WindowsApps\Claude_1.2.3.0_x64__abc\app\Claude.exe"')
+        self.assertEqual(self.owner(t, 10, "win32"), "Claude Desktop (pid 30)")
+
+    def test_the_ps_table_parses(self):
+        text = "  80553  1523 claude\n 1299     1 /System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal\n\nbad line\n"
+        self.assertEqual(upgrade.parse_process_table(text),
+                         {80553: (1523, "claude"),
+                          1299: (1, "/System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal")})
+
+    def _plan(self):
+        return mock.Mock(venv_python="/v/bin/python", base_python="/b/py",
+                         constraints=__file__, dist=ROOT, venv_dir="/v",
+                         ga_home="/h/.config/data-noodler", platform="darwin",
+                         launchers=["/h/.local/bin/analytics-mcp"])
+
+    @staticmethod
+    def _host_paths(table):
+        # The matcher joins ga_home with the HOST's separator, so a darwin
+        # scenario run on Windows needs the server path built the same way
+        # (tests-windows, CI run 46184932848).
+        server = os.path.join("/h/.config/data-noodler", "server", "data_noodler.py")
+        return {pid: (pp, cmd.replace("/h/.config/data-noodler/server/data_noodler.py", server))
+                for pid, (pp, cmd) in table.items()}
+
+    def _fix(self, table, **kw):
+        with mock.patch.object(upgrade, "run", return_value=(0, "3.12\n")), \
+                mock.patch.object(upgrade.shutil, "which", return_value=None):
+            checks, ready = upgrade.preflight(self._plan(), [], **(kw or {"table": self._host_paths(table)}))
+        rows = [(ok, d) for ok, label, d in checks if label == "apps quit"]
+        self.assertEqual(len(rows), 1)
+        return rows[0], ready
+
+    def test_preflight_names_the_holder_once_with_its_count(self):
+        (ok, detail), ready = self._fix(MAC_TABLE)
+        self.assertIs(ok, False)
+        self.assertFalse(ready)
+        self.assertIn("2 process(es)", detail)
+        self.assertEqual(detail.count("Claude Code (pid 80553, in Terminal)"), 1)
+        self.assertIn("2 processes", detail)
+        self.assertNotIn("Python.app", detail, "the cut-off command line is gone")
+
+    def test_a_real_run_with_hits_reads_the_process_table(self):
+        hits = ["/h/.local/bin/analytics-mcp", "data_noodler.py"]
+        with mock.patch.object(upgrade, "running_servers", return_value=hits), \
+                mock.patch.object(upgrade, "process_table",
+                                  return_value=self._host_paths(MAC_TABLE)) as table:
+            (ok, detail), _ = self._fix(None, running=None)
+        table.assert_called_once_with("darwin")
+        self.assertIs(ok, False)
+        self.assertIn("2 process(es)", detail, "the count is running_servers', not the table's")
+        self.assertIn("Claude Code (pid 80553, in Terminal)", detail)
+
+    def test_with_no_table_the_command_lines_are_shown(self):
+        hits = ["python /h/.config/data-noodler/server/data_noodler.py"]
+        with mock.patch.object(upgrade, "running_servers", return_value=hits), \
+                mock.patch.object(upgrade, "process_table", return_value=None):
+            (ok, detail), _ = self._fix(None, running=None)
+        self.assertIs(ok, False)
+        self.assertIn(hits[0], detail)
+        self.assertNotIn("held by", detail)
+
+    def test_preflight_with_nothing_running_is_ok(self):
+        (ok, _), _ = self._fix({1299: (1, "/System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal")})
+        self.assertIs(ok, True)
 
 
 class TestVersionNamedInterpreter(unittest.TestCase):
