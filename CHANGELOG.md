@@ -20,7 +20,7 @@ Two more practice runs of an upgrade reached a correct hand-off and listed the p
 - **After the upgrade:** reopen your apps and paste everything the upgrade printed. Its last line tells the new session where the package is.
 - Smaller: which checks to make before the hand-off; which part of the upgrade script to read; two more keys of the machine check explained; "session" in place of "window" for Claude Code in the Windows notes and in two of the upgrade's messages.
 
-**Surface:** `58684d790cbb`
+**Surface:** `568915c60723`
 
 **Docs checked:** `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `data-noodler/skills/data-noodler-setup/references/windows.md` (changed), `README.md` (changed), `data-noodler/START-HERE.md` (changed), `data-noodler/skills/data-noodler-setup/references/troubleshooting.md`, `data-noodler/skills/data-noodler-setup/references/install-report.md`.
 
