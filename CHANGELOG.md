@@ -16,7 +16,7 @@ Two more practice runs of an upgrade reached a correct hand-off and listed the p
 - **Upgrade or first-time setup** is decided by whether the machine already has an install, and the first page an agent reads now says to check that before anything else.
 - **Your maintainer's details** (`deployment.json`): a copy you already keep has them. For a new copy the agent asks once whether you still have the folder you installed from.
 - **The read-only check:** the instructions say what the Python line means and that it often differs from the Python the check ran under. They also say to give you the full list of apps to quit, even when the check names only the ones holding a server at that moment.
-- **The second command you are handed** is now called the recovery line, and the instructions say what it is for: it finishes an undo that was cut short. After a completed upgrade it changes nothing and says so.
+- **The second command you are handed** is now called the recovery line, and the instructions say what it is for: it undoes an upgrade that was stopped before it finished, or whose own undo could not finish. After a completed upgrade it changes nothing and says so.
 - **After the upgrade:** reopen your apps and paste everything the upgrade printed. Its last line tells the new session where the package is.
 - Smaller: which checks to make before the hand-off; which part of the upgrade script to read; two more keys of the machine check explained; "session" in place of "window" for Claude Code in the Windows notes and in two of the upgrade's messages.
 
