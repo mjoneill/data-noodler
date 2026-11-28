@@ -15,6 +15,7 @@ These are hard rules.
 - The contents of `data-noodler-client.json` or of the credential file. No tokens, no client secret. File paths and `client_id` are fine.
 - Any Google Analytics or Search Console data, including the answers to the test question. Say that a query worked, and give its row count if useful.
 - The user's account name. In paths, write `<user>`: `C:\Users\<user>\...`, `/Users/<user>/...`.
+- The names of Codex marketplaces and MCP servers that are not Data Noodler's (probe.py's `codex.marketplaces` and `harnesses.*.other_servers`). A name can carry an employer's or a project's name. Say how many there are instead.
 - Other personal or identifying details: the user's Google account email, the computer's name, and the name of their organization or network domain. Write `managed` or `personal` instead.
 
 Show the user the finished report before they send it.

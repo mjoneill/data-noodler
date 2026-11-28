@@ -597,7 +597,7 @@ def preflight(plan, config_paths, running=None, table=None):
             # #2132 item 2: name the app holding each server, not a command
             # line cut at 160 characters.
             where = "held by " + "; ".join(
-                f"{who}, {n} server{'s' if n != 1 else ''}"
+                f"{who}, {n} process{'es' if n != 1 else ''}"
                 for who, n in held)
         else:
             where = " | ".join(hits[:3])

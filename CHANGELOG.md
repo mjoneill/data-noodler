@@ -8,13 +8,13 @@ An entry is added whenever something a user or an agent can see changes: a tool,
 
 ## 2026-11-28: The upgrade check names which app holds each server, and probe.py reports Codex
 
-When apps still need quitting, `upgrade.py --plan` used to print up to three command lines, cut off at 160 characters before the part that mattered. Now it names the app holding each of our servers, and where that app runs, for example "held by Claude Code (pid 80553, in Terminal), 2 servers". It finds the app by following each server's parent processes. When it can't name an app, it names the nearest program it found, or says the parent has exited.
+When apps still need quitting, `upgrade.py --plan` used to print up to three command lines, cut off at 160 characters before the part that mattered. Now it names the app holding each of our servers, and where that app runs, for example "held by Claude Code (pid 80553, in Terminal), 2 processes". It finds the app by following each server's parent processes. When it can't name an app, it names the nearest program it found, or says the parent has exited.
 
-`probe.py` has a new `codex` section: whether Codex is installed, the command to use for it (on a Mac with only the ChatGPT app, that app's own copy), and the marketplaces Codex lists. The setup skill reads it in Step 1 and in the upgrade's "Codex installed?" step. `--plan` finds Codex the same way, so a ChatGPT-only Mac no longer shows "not installed".
+`probe.py` has a new `codex` section: whether Codex is installed, the command to use for it (on a Mac with only the ChatGPT app, that app's own copy), and the marketplaces Codex lists. The setup skill reads it in Step 1 and in the upgrade's "Codex installed?" step. The install report keeps the names of other marketplaces and MCP servers out, and gives only how many there are. `--plan` finds Codex the same way, so a ChatGPT-only Mac no longer shows "not installed".
 
-**Surface:** `7ac01806ad08`
+**Surface:** `6b489842a09d`
 
-**Docs checked:** `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `data-noodler/skills/data-noodler-setup/references/troubleshooting.md`, `data-noodler/skills/data-noodler-setup/references/windows.md`, `README.md`. On Windows, Claude Desktop is told apart from Claude Code by its folder: `AnthropicClaude`, the one `harness_paths.py` already looks in, or a Store package under `WindowsApps\Claude_`. That second path is an assumption, and neither has been seen in a process list on a Windows machine.
+**Docs checked:** `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `data-noodler/skills/data-noodler-setup/references/install-report.md` (changed), `data-noodler/skills/data-noodler-setup/references/troubleshooting.md`, `data-noodler/skills/data-noodler-setup/references/windows.md`, `README.md`. On Windows, Claude Desktop is told apart from Claude Code by its folder: `AnthropicClaude`, the one `harness_paths.py` already looks in, or a Store package under `WindowsApps\Claude_`. That second path is an assumption, and neither has been seen in a process list on a Windows machine.
 
 ## 2026-11-28: The upgrade hand-off tells you to save the commands first
 

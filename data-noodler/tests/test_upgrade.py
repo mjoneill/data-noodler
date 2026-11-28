@@ -1174,14 +1174,25 @@ class TestWhoHoldsEachServer(unittest.TestCase):
                          {80553: (1523, "claude"),
                           1299: (1, "/System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal")})
 
-    def _fix(self, table):
-        plan = mock.Mock(venv_python="/v/bin/python", base_python="/b/py",
+    def _plan(self):
+        return mock.Mock(venv_python="/v/bin/python", base_python="/b/py",
                          constraints=__file__, dist=ROOT, venv_dir="/v",
                          ga_home="/h/.config/data-noodler", platform="darwin",
                          launchers=["/h/.local/bin/analytics-mcp"])
+
+    @staticmethod
+    def _host_paths(table):
+        # The matcher joins ga_home with the HOST's separator, so a darwin
+        # scenario run on Windows needs the server path built the same way
+        # (tests-windows, CI run 46184932848).
+        server = os.path.join("/h/.config/data-noodler", "server", "data_noodler.py")
+        return {pid: (pp, cmd.replace("/h/.config/data-noodler/server/data_noodler.py", server))
+                for pid, (pp, cmd) in table.items()}
+
+    def _fix(self, table, **kw):
         with mock.patch.object(upgrade, "run", return_value=(0, "3.12\n")), \
                 mock.patch.object(upgrade.shutil, "which", return_value=None):
-            checks, ready = upgrade.preflight(plan, [], table=table)
+            checks, ready = upgrade.preflight(self._plan(), [], **(kw or {"table": self._host_paths(table)}))
         rows = [(ok, d) for ok, label, d in checks if label == "apps quit"]
         self.assertEqual(len(rows), 1)
         return rows[0], ready
@@ -1192,8 +1203,28 @@ class TestWhoHoldsEachServer(unittest.TestCase):
         self.assertFalse(ready)
         self.assertIn("2 process(es)", detail)
         self.assertEqual(detail.count("Claude Code (pid 80553, in Terminal)"), 1)
-        self.assertIn("2 servers", detail)
+        self.assertIn("2 processes", detail)
         self.assertNotIn("Python.app", detail, "the cut-off command line is gone")
+
+    def test_a_real_run_with_hits_reads_the_process_table(self):
+        hits = ["/h/.local/bin/analytics-mcp", "data_noodler.py"]
+        with mock.patch.object(upgrade, "running_servers", return_value=hits), \
+                mock.patch.object(upgrade, "process_table",
+                                  return_value=self._host_paths(MAC_TABLE)) as table:
+            (ok, detail), _ = self._fix(None, running=None)
+        table.assert_called_once_with("darwin")
+        self.assertIs(ok, False)
+        self.assertIn("2 process(es)", detail, "the count is running_servers', not the table's")
+        self.assertIn("Claude Code (pid 80553, in Terminal)", detail)
+
+    def test_with_no_table_the_command_lines_are_shown(self):
+        hits = ["python /h/.config/data-noodler/server/data_noodler.py"]
+        with mock.patch.object(upgrade, "running_servers", return_value=hits), \
+                mock.patch.object(upgrade, "process_table", return_value=None):
+            (ok, detail), _ = self._fix(None, running=None)
+        self.assertIs(ok, False)
+        self.assertIn(hits[0], detail)
+        self.assertNotIn("held by", detail)
 
     def test_preflight_with_nothing_running_is_ok(self):
         (ok, _), _ = self._fix({1299: (1, "/System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal")})
