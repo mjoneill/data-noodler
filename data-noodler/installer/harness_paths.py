@@ -121,7 +121,7 @@ def claude_desktop_choice(home=None, env=None, platform=None):
     active = _active(found)
     others = [f for f in found if f != active]
     return ("chosen over " + ", ".join(others) +
-            ": its files changed most recently")
+            ": the chosen folder's files changed most recently")
 
 
 def _desktop_folders(home, env, platform):

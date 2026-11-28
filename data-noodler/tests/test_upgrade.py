@@ -904,6 +904,12 @@ class TestCodexRow(unittest.TestCase):
         self.assertFalse(upgrade.codex_has_old_marketplace(
             "/bin/codex", lister=lambda codex: (0, listing)))
 
+    def test_the_old_name_as_a_later_word_is_not_a_marketplace(self):
+        listing = LISTING_NEW_ONLY.replace(
+            "/h/.config/data-noodler/marketplace", "ga-tools")
+        self.assertFalse(upgrade.codex_has_old_marketplace(
+            "/bin/codex", lister=lambda codex: (0, listing)))
+
     def test_a_listing_that_fails_is_unknown_not_nothing(self):
         self.assertIsNone(upgrade.codex_has_old_marketplace(
             "/bin/codex", lister=lambda codex: (1, "error: no such command")))
@@ -1039,7 +1045,8 @@ class TestPlanSaysWhichDesktopFolder(unittest.TestCase):
         plan = mock.Mock(venv_python="/v/bin/python", base_python="/b/py",
                          constraints=__file__, dist=ROOT, venv_dir="/v",
                          ga_home="/g", platform="darwin")
-        with mock.patch.dict(os.environ, {"HOME": home}) as env, \
+        # Windows reads USERPROFILE for "~", not HOME (CI run 46181498312).
+        with mock.patch.dict(os.environ, {"HOME": home, "USERPROFILE": home}) as env, \
                 mock.patch.object(upgrade, "run", return_value=(0, "3.12\n")), \
                 mock.patch.object(upgrade.shutil, "which", return_value=None):
             env.pop("CLAUDE_USER_DATA_DIR", None)

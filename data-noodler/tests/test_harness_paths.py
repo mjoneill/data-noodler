@@ -113,7 +113,7 @@ class TestWhyThisDesktopFolder(unittest.TestCase):
         _make_mac_claude_dir(self.home, "Claude", time.time())
         why = self._why()
         self.assertIn("Claude-3p", why)
-        self.assertIn("most recently", why)
+        self.assertIn("the chosen folder's files changed most recently", why)
 
     def test_the_reason_follows_the_choice_not_the_name(self):
         _make_mac_claude_dir(self.home, "Claude", time.time() - 200 * 86400)
