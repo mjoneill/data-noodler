@@ -6,6 +6,18 @@ What changed in how Data Noodler behaves, newest first, in plain language.
 
 An entry is added whenever something a user or an agent can see changes: a tool, one of its options, the instructions the server gives the agent, a file in either skill, an installer flag, or the version of Google's analytics-mcp that gets installed. Each entry names the documents that were checked against the change and says which of them changed. A test compares the "Surface" code on the newest entry with the software and fails when they differ, so a visible change can't ship without an entry.
 
+## 2026-11-28: Three gaps in the upgrade instructions are closed
+
+A practice run of the upgrade showed three places where the setup instructions left an agent to guess. Nothing changes in the software.
+
+When the upgrade's read-only check runs from inside an app, it always reports that apps still need to be quit, because the agent's own app counts. The instructions told the agent to stop on anything the check marked for fixing, which could stop it on that expected line. They now say that line is expected, that you clear it by quitting your apps before the run, and that the agent should carry on to handing you the command.
+
+When you have no preference for where the new copy goes, the agent now suggests a `data-noodler` folder in your home folder. When the copy you used before held your maintainer's details and you can't remember where it is, the agent asks once, then carries on and tells you the install report will stay on your machine.
+
+**Surface:** `3988b16b548a`
+
+**Docs checked:** `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `data-noodler/skills/data-noodler-setup/references/troubleshooting.md`, `data-noodler/skills/data-noodler-setup/references/windows.md`, `data-noodler/START-HERE.md`, `README.md`.
+
 ## 2026-11-28: An upgrade starts by getting the newest package
 
 To upgrade, point your agent at the Data Noodler repository and ask it to help you upgrade. It now gets the newest copy first, by updating the clone you already keep or making a new one, and follows the instructions that came with that copy. Before this, the instructions never said to do any of that, so an agent could upgrade from an old copy it found on your disk and report success.
