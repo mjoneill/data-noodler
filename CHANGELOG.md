@@ -4,7 +4,23 @@
 
 What changed in how Data Noodler behaves, newest first, in plain language.
 
-An entry is added whenever something a user or an agent can see changes: a tool, one of its options, the instructions the server gives the agent, a file in either skill, an installer flag, or the version of Google's analytics-mcp that gets installed. Each entry names the documents that were checked against the change and says which of them changed. A test compares the "Surface" code on the newest entry with the software and fails when they differ, so a visible change can't ship without an entry.
+An entry is added whenever something a user or an agent can see changes: a tool, one of its options, the instructions the server gives the agent, a file in either skill, an installer flag, or the version of Google's analytics-mcp that gets installed. Each entry names the documents that were checked against the change and says which of them changed. A test compares the "Surface" code on the newest entry with those things and fails when they differ, so a change to any of them can't ship without an entry. Each entry needs a heading, a Surface line and a Docs checked line; the description can be one line. The test does not cover the wording of a tool's reply, the fields in an export's receipt, the upgrade script's messages, or the documents outside the two skills. Changes there are entered by habit.
+
+## 2026-11-28: Places where two documents disagreed now agree
+
+A reader who had written none of the documents read all of them and listed where two of them said different things, or where an agent couldn't follow the text. This entry fixes those. Nothing changes in what the tools do.
+
+In the instructions for answering analytics questions: looking up a property now says to use the lookup tool first and the script only where there is no tool, matching the rest of the page. The script commands name the installed Python, because a Mac can have no plain `python` command. The agent looks for the project notebook in the folder it is working in, before any export exists. The notebook example shows a dated folder, as real ones are. Two instructions the server already gave are now in the skill too: say so when the several-URLs check could not be run, and past 2,500 rows ask you how to cut what is shown.
+
+In the server's own guidance: the two kinds of news traffic in Search Console were described the wrong way round. `news` is the News tab in Search, and `googleNews` is news.google.com and its app. The note on timeouts now names the one call that is slow by design.
+
+In the setup instructions: the Codex steps give the name that works first and put the removal of an old-named plugin before the add. The note on sign-in renewal no longer says a path is never created when Claude Code does have it. The ways to hand over the sign-in file match the other documents.
+
+In the other documents: who runs the upgrade, which skills are copied into Claude Code, when dependencies are scanned, and who writes the install report now read the same everywhere. The README's description of the identity check includes tags. This changelog's introduction now says what its test covers and what it leaves to habit.
+
+**Surface:** `c39fa88468f8`
+
+**Docs checked:** `data-noodler/skills/data-noodler/SKILL.md` (changed), `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `data-noodler/skills/data-noodler-setup/references/troubleshooting.md` (changed), `data-noodler/skills/data-noodler-setup/references/windows.md` (changed), `README.md` (changed), `data-noodler/README.md` (changed), `data-noodler/ARCHITECTURE.md` (changed), `data-noodler/START-HERE.md` (changed), `data-noodler/GOOGLE-CLOUD-SETUP.md` (changed), `CHANGELOG.md` (changed), `data-noodler/BUILD-YOUR-OWN.md`, `SECURITY.md`.
 
 ## 2026-11-28: The upgrade's read-only check says more about what it found
 

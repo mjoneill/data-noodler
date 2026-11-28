@@ -8,7 +8,7 @@ disagree. Four of these cover the facts the docs state most often:
   3. names agree in both directions: every tool a server offers is named in
      the query skill, and every tool, script, flag and config key the docs
      name exists;
-  6. each SKILL.md stays under 500 lines.
+  6. each SKILL.md stays at or under 500 lines.
 
 Gate 4 is for the disagreement these can't see. Each skill tells its reader
 that it can be older than the software, and to follow the software and say

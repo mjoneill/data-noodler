@@ -52,8 +52,8 @@ Say plainly what you found: what this package does well, what it assumes, and an
 Ask, and write the answers into `deployment.json`:
 
 - **Who maintains this deployment?** The person others will get the sign-in file from and send install reports to. Usually the user you are talking to. (`maintainer`, `maintainer_contact`, `install_reports_to`.) Just for yourself: put your own name in `maintainer` and leave the other two blank.
-- **Which Google audience?** Internal (needs Google Workspace and a Cloud project in their organization; no weekly renewal) or External in Testing (works for anyone; 7-day credentials, up to 100 named test users). `GOOGLE-CLOUD-SETUP.md` explains the trade-off. Record the choice in `client_file_source_note`.
-- **Which apps, on which machines?** Claude Desktop, Claude Code, Codex, the ChatGPT app; macOS, Windows. Note anything untested for their mix (see "What is proven" in `ARCHITECTURE.md`).
+- **Which Google audience?** Internal (needs Google Workspace and a Cloud project in their organization; no weekly renewal) or External in Testing (works for anyone; 7-day credentials, up to 100 named test users). `GOOGLE-CLOUD-SETUP.md` walks through External in Testing; for Internal, they follow their organization's own process for creating apps. Record the choice in `client_file_source_note`.
+- **Which apps, on which machines?** Claude Desktop, Claude Code, Codex, the ChatGPT app; macOS, Windows. Note anything untested for their mix (see [What's tested, and where it's in use](ARCHITECTURE.md#whats-tested-and-where-its-in-use)).
 - **Whose Google accounts hold the GA access?** Organization accounts (a team's, company's or institution's Google Workspace), or personal Gmail accounts? This decides who gets added as test users, and whether Internal is even possible. Just for yourself, it is usually your own account.
 
 ### 3. Create the Google sign-in
