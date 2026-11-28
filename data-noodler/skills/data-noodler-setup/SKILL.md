@@ -123,7 +123,7 @@ uv tool update-shell    # puts the tool dir on PATH permanently
 "<base python>" "<repo>/data-noodler/installer/upgrade.py"
 ```
 
-Give them the undo line at the same time, to keep. Quitting this app takes the conversation off their screen, so tell them to copy both lines first to somewhere they can still see: a note, or the Terminal or PowerShell window they will run it in. By the time they need the undo line they will have quit every agent:
+Give them the undo line at the same time, to keep. Quitting this app takes the conversation off their screen, so tell them to copy both lines first to somewhere they can still see, such as a note. They paste only the first line into Terminal or PowerShell, and keep the undo line in case it is needed: a line pasted there runs. By the time they need the undo line they will have quit every agent:
 
 ```
 "<base python>" "<repo>/data-noodler/installer/upgrade.py" --recover

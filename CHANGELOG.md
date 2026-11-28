@@ -10,9 +10,9 @@ An entry is added whenever something a user or an agent can see changes: a tool,
 
 Another practice run of the upgrade found three small gaps at the moment the agent hands you the command to run. Nothing changes in the software.
 
-The agent gives you two lines, the upgrade command and the undo command, and then you quit the app the agent is running in. That takes the conversation off your screen. The agent now tells you to copy both lines first to somewhere you can still see. It also says how to quit Claude Code (`/exit` in each session, background ones included), and that the Terminal app can stay open. If the upgrade reports a failure and no maintainer is named for your setup, it now says where the output goes: into a new session with your agent.
+The agent gives you two lines, the upgrade command and the undo command, and then you quit the app the agent is running in. That takes the conversation off your screen. The agent now tells you to copy both lines first to somewhere you can still see, such as a note, and to paste only the upgrade command into Terminal, because a line pasted there runs. It also says how to quit Claude Code (`/exit` in each session, background ones included), and that the Terminal app can stay open. If the upgrade reports a failure and no maintainer is named for your setup, it now says where the output goes: into a new session with your agent.
 
-**Surface:** `bdffb1d7ed4c`
+**Surface:** `e4853119d086`
 
 **Docs checked:** `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `data-noodler/skills/data-noodler-setup/references/troubleshooting.md`, `data-noodler/skills/data-noodler-setup/references/windows.md`, `data-noodler/START-HERE.md`, `README.md`.
 
