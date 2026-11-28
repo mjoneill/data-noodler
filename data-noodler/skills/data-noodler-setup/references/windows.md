@@ -42,7 +42,7 @@ Then **name the new interpreter by its full path** when creating the venv. A per
 
 `uv` exists in the macOS path for exactly one reason: macOS ships Python 3.9.6 and `analytics-mcp` needs 3.10+. That reason does not apply to a Windows machine with a modern Python already installed.
 
-On the machine measured, `uv` was absent, `pipx` was absent, and software installs needed an administrator. Python 3.12 and `pip` were present. So:
+On the machine measured, `uv` was absent, `pipx` was absent, and software installs needed an administrator. Python 3.12 and `pip` were present, and `python` ran that Python. So (if `python` might be the Store stub, use the interpreter's full path, as above):
 
 ```powershell
 python -m venv "$env:USERPROFILE\.config\data-noodler\venv"

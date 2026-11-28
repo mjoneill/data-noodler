@@ -142,7 +142,7 @@ Then ask your AI app a question such as "Is my Google Analytics credential still
 - `data-noodler-client.json` (from step 4), handed over directly.
 - Confirmation that you've added their Google account as a test user. Do this *before* they install, or sign-in fails with `access_denied`.
 - The package (zip or repository).
-- A name to send their install report to (the installer writes one). That's you.
+- A name to send their install report to (the installing agent writes one). That's you.
 
 ---
 

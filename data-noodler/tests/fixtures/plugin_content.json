@@ -1,5 +1,5 @@
 {
-  "version": "0.9.12",
-  "sha256": "94bb9419cf026eb5febf6a07ab430b74b6dec334bfee638d3f0c1d76733a43c1",
-  "recorded_from": "the repo at #2117's review fix, 2026-11-28 (the total check is for metrics that count events, with the same filters)"
+  "version": "0.9.13",
+  "sha256": "9fdce30881479125e43f456a457b15ba3143d7a4252619c29eacb6198880f9b3",
+  "recorded_from": "the repo at the cold-read doc fixes, 2026-11-28 (the query skill says tool first, names the installed Python, and carries two instructions the server already gave)"
 }

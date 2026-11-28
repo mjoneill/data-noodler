@@ -157,7 +157,7 @@ If you find it, **copy** it into place (create `~/.config/gcloud` first; on Wind
 
 If it is nowhere, **stop and ask the user for it** -- do not try to generate, download or reconstruct one. If they have no maintainer to get it from (they are setting this up just for themselves, or for their own team, organization or institution), point them to `data-noodler/GOOGLE-CLOUD-SETUP.md`: they create their own client once, then come back to this step. It is deliberately not in the repo, and there is nowhere you can fetch it from.
 
-What to tell them: `deployment.json` names the maintainer and says how the file is handed over -- directly, by password manager, AirDrop, or in person, never over Slack or a mailing list. Save it as `data-noodler-client.json` at `~/.config/gcloud/data-noodler-client.json` (`mkdir -p ~/.config/gcloud` first). `START-HERE.md` says what it is and why it is kept out of the package.
+What to tell them: `deployment.json` names the maintainer and says how the file is handed over -- directly, by password manager, a shared drive only the team can open, or in person, never over chat or a mailing list. Save it as `data-noodler-client.json` at `~/.config/gcloud/data-noodler-client.json` (`mkdir -p ~/.config/gcloud` first). `START-HERE.md` says what it is and why it is kept out of the package.
 
 Tell them to ask, in the same message, to be added to the test-user list. It is the other thing only the maintainer can do, and without it Step 5 fails with `access_denied`, which reads like a local fault. Only the maintainer can fix it.
 
@@ -232,7 +232,7 @@ On Windows, give this form instead. The user runs it in an ordinary PowerShell w
 & "<venv_python from config.json>" "<repo>\data-noodler\skills\data-noodler\scripts\mint_adc.py" --force
 ```
 
-Run the copy in the repo checkout, because at this point in the flow the payload step has not run yet, so no copy exists under `~/.config/data-noodler/`. Once the payload is installed, the equivalent installed copy is `~/.config/data-noodler/marketplace/plugins/data-noodler/skills/data-noodler/scripts/mint_adc.py` — which is what `config.json`'s `mint_script` names and what `credential_status` hands the user for weekly renewal. Do not point anyone at `~/.claude/skills/data-noodler/scripts/mint_adc.py`: nothing in this install creates that path.
+Run the copy in the repo checkout, because at this point in the flow the payload step has not run yet, so no copy exists under `~/.config/data-noodler/`. Once the payload is installed, the equivalent installed copy is `~/.config/data-noodler/marketplace/plugins/data-noodler/skills/data-noodler/scripts/mint_adc.py` — which is what `config.json`'s `mint_script` names and what `credential_status` hands the user for weekly renewal. Where Claude Code has the skill, `~/.claude/skills/data-noodler/scripts/mint_adc.py` is one more copy of the same script. Give the user the path `config.json` names: it exists on every install, with or without Claude Code.
 
 Expect a "Google hasn't verified this app" warning: it is the OAuth client in Testing status. Tell the user to click **Continue** (on older versions of the screen, **Advanced** first). The consent screen lists **two** permissions: the script requests both `analytics.readonly` and `webmasters.readonly`, and prints what it actually got; confirm both appear before telling the user it worked. The 7-day expiry comes from Testing status, which is deliberate. Every seven days it will look exactly like a broken install, and the fix is renewal.
 
@@ -299,25 +299,21 @@ If `codex mcp add` isn't available or the servers don't start, fall back to the 
 
 **No `codex` command?** On a Mac with only the ChatGPT app (no separate Codex install), `codex` may not be on the PATH. The app carries its own copy, which reads the same `~/.codex` settings (checked 2026-10-29: it lists the same plugins and marketplaces). Use it in place of `codex` in the commands below: `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex`.
 
-```bash
-codex plugin marketplace add ~/.config/data-noodler/marketplace
-codex plugin add data-noodler
-```
-
-**Installed before the product had one name?** If `codex plugin marketplace list` shows a marketplace called `ga-tools`, Codex still has the old plugin under the old name. Remove both first, then add as above, so Codex shows only Data Noodler:
+**Installed before the product had one name?** Check first: if `codex plugin marketplace list` shows a marketplace called `ga-tools`, Codex still has the old plugin under the old name. Remove both before adding, so Codex shows only Data Noodler:
 
 ```bash
 codex plugin remove ga-analytics@ga-tools
 codex plugin marketplace remove ga-tools
 ```
 
-The bare name `data-noodler` is rejected once the marketplace is registered more than once, or ambiguously named — Codex wants the marketplace-qualified form:
+With no old one left, add the marketplace and the plugin:
 
 ```bash
+codex plugin marketplace add ~/.config/data-noodler/marketplace
 codex plugin add data-noodler@data-noodler
 ```
 
-If the bare `codex plugin add data-noodler` fails, use the qualified form above; it is what actually works.
+Use the marketplace-qualified name `data-noodler@data-noodler` as written. Codex rejects the bare `data-noodler` once the marketplace is registered more than once, or ambiguously named.
 
 Let the codex CLI write `~/.codex/config.toml`. **Never edit that file directly** — it holds trust levels for every project the user has opened, plus live plugin state.
 
@@ -369,7 +365,7 @@ Use the template in [`references/install-report.md`](references/install-report.m
 
 1. Show the user the report, or a short summary of it, and the path.
 2. Ask them to send the file to the maintainer, the way `deployment.json`'s `install_reports_to` says. It contains no credentials, which is why it is safe to send that way. **If `install_reports_to` is blank** (set up just for themselves), there is no one to send it to: keep the report where it was saved, as their own record, and skip sending.
-3. **Either way, mention once that Data Noodler itself welcomes install reports while it is in preview**: as a GitHub issue on the public `data-noodler` repository (its README links the issues page), or by email to `mjoneill+noodlerfeedback@gmail.com` for anyone without a GitHub account. It is the user's choice. Never send it yourself, and don't ask twice.
+3. **Either way, mention once that Data Noodler itself welcomes install reports**: as a GitHub issue on the public `data-noodler` repository (its README links the issues page), or by email to `mjoneill+noodlerfeedback@gmail.com` for anyone without a GitHub account. It is the user's choice. Never send it yourself, and don't ask twice.
 
 Write what actually happened, not what should have happened. If you deviated from this document, that deviation is a finding: name it, along with why you did it.
 
