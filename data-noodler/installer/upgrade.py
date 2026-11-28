@@ -662,10 +662,42 @@ def rebuild_venv(plan, log):
            run([py, "-m", "pip", "install", "--disable-pip-version-check",
                 "-c", plan.constraints, ANALYTICS_MCP,
                 "google-auth-oauthlib"]))
+    keep_tool_receipts(plan.old_venv, plan.venv_dir)
+
+
+def refresh_uv_receipt(text, requirement):
+    """The receipt with its analytics-mcp pin set to `requirement`'s
+    (#2132 item 5). Only a `{ name = "analytics-mcp", specifier = ... }`
+    entry changes: an unpinned one stays unpinned, and every other byte is
+    kept, because uv owns this file."""
+    name, sep, spec = requirement.partition("==")
+    if not sep:
+        return text
+    pattern = re.compile(r'(\{\s*name\s*=\s*"' + re.escape(name) +
+                         r'"\s*,\s*specifier\s*=\s*")[^"]*(")')
+    return pattern.sub(lambda m: m.group(1) + "==" + spec + m.group(2), text)
+
+
+def keep_tool_receipts(old_venv, venv_dir):
+    """Carry the tool manager's bookkeeping into the new venv, so `uv tool
+    list` and `pipx list` still recognize it. The uv receipt's pin is set to
+    what was just installed. A receipt that can't be rewritten is copied as
+    it was: it is bookkeeping, and never a reason to fail the upgrade."""
     for name in TOOL_RECEIPTS:
-        src = os.path.join(plan.old_venv, name)
-        if os.path.exists(src):
-            shutil.copy2(src, os.path.join(plan.venv_dir, name))
+        src = os.path.join(old_venv, name)
+        if not os.path.exists(src):
+            continue
+        dst = os.path.join(venv_dir, name)
+        if name == "uv-receipt.toml":
+            try:
+                with open(src, encoding="utf-8") as f:
+                    text = f.read()
+                with open(dst, "w", encoding="utf-8") as f:
+                    f.write(refresh_uv_receipt(text, ANALYTICS_MCP))
+                continue
+            except (OSError, UnicodeDecodeError):
+                pass
+        shutil.copy2(src, dst)
 
 
 def prove_venv(plan, log):
