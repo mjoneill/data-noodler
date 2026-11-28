@@ -3,8 +3,7 @@
 install.py writes <home>/install-record.json when it finishes: the package
 version, the folder it was installed from, the git commit when that folder
 is a clone, and the time. --plan and probe.py read the version from it.
-Writing it can never fail an install that otherwise succeeded (Wren's
-condition 1, decision on #2132)."""
+Writing it can never fail an install that otherwise succeeded."""
 
 import json
 import os
@@ -45,7 +44,7 @@ class TestBuild(unittest.TestCase):
         self.assertEqual(rec["recorded_at"], "2026-11-28T20:00:00Z")
 
     def test_a_relative_folder_is_recorded_whole(self):
-        # Wren's survivor on PR #66.
+        # A mutation that survived review of the install-record change.
         here = os.getcwd()
         self.addCleanup(os.chdir, here)
         os.chdir(os.path.dirname(self.repo))
