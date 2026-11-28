@@ -123,7 +123,7 @@ uv tool update-shell    # puts the tool dir on PATH permanently
 "<base python>" "<repo>/data-noodler/installer/upgrade.py"
 ```
 
-Give them the undo line at the same time, to keep. By the time they need it they will have quit every agent:
+Give them the undo line at the same time, to keep. Quitting this app takes the conversation off their screen, so tell them to copy both lines first to somewhere they can still see, such as a note. They paste only the first line into Terminal or PowerShell, and keep the undo line in case it is needed: a line pasted there runs. By the time they need the undo line they will have quit every agent:
 
 ```
 "<base python>" "<repo>/data-noodler/installer/upgrade.py" --recover
@@ -131,7 +131,7 @@ Give them the undo line at the same time, to keep. By the time they need it they
 
 Before they quit, tell them what to do afterwards: reopen the app, say the Data Noodler upgrade finished, and paste what it printed. The reopened session will not remember this one.
 
-They fully quit Claude Desktop (from its icon by the clock on Windows, Cmd-Q on a Mac), every Claude Code window, Codex and the ChatGPT app first. It checks again and refuses -- changing nothing -- if anything is still running. "Upgrade complete" means every check passed. "UPGRADE FAILED" or "INTERRUPTED" followed by "Restored" means it already put everything back: send the output to the maintainer and stop. If the run was killed, the window closed, or it ends "MOST of it was put back", the user runs the `--recover` line (troubleshooting.md has the details). Do not finish or undo an upgrade by hand.
+They fully quit Claude Desktop (from its icon by the clock on Windows, Cmd-Q on a Mac), every Claude Code session (`/exit` in each, this one and any running in the background included; the Terminal app itself can stay open), Codex and the ChatGPT app first. It checks again and refuses -- changing nothing -- if anything is still running. "Upgrade complete" means every check passed. "UPGRADE FAILED" or "INTERRUPTED" followed by "Restored" means it already put everything back: send the output to the maintainer and stop. Where `deployment.json` names no maintainer, the user pastes the output into a new session. If the run was killed, the window closed, or it ends "MOST of it was put back", the user runs the `--recover` line (troubleshooting.md has the details). Do not finish or undo an upgrade by hand.
 
 **After -- you, in a reopened app:**
 
