@@ -1,5 +1,5 @@
 {
-  "version": "0.9.15",
-  "sha256": "42ee085f26526e5c8981494419b64529881699590dce5601f4669a04559c4aa2",
-  "recorded_from": "the repo at the upgrade's remaining list, 2026-11-28 (#2132 item 6; only plugin.json changed inside the plugin)"
+  "version": "0.9.16",
+  "sha256": "9e0d7a407edb5bcff406c00d85c68cd319d47691881b0739e93702c808d1cbff",
+  "recorded_from": "the repo at the upgrade-path docs pass, 2026-11-28 (only plugin.json changed inside the plugin)"
 }

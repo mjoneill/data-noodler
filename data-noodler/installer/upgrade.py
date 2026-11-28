@@ -42,10 +42,11 @@ installed, so the undo removes it and the plugin's version speaks instead.
 The old venv is left where it is and its path printed; the agent offers to
 delete it, and only the user's yes removes it.
 
-Run it with the BASE Python (the one the venv was made from), never the
-venv's own -- that venv is what gets replaced:
+Run the upgrade with the BASE Python (the one the venv was made from),
+never the venv's own -- that venv is what gets replaced. --plan is
+read-only and runs under any Python 3; it prints the base Python to use:
 
-    <base python> <package>/installer/upgrade.py --plan    (read-only)
+    <any python 3> <package>/installer/upgrade.py --plan    (read-only)
     <base python> <package>/installer/upgrade.py
 
 Standard library only. Commands go through run(), which tests replace.
@@ -618,7 +619,7 @@ def preflight(plan, config_paths, running=None, table=None):
         else:
             where = " | ".join(hits[:3])
         add(False, "apps quit", f"{len(hits)} process(es) are running our "
-            "servers -- fully quit Claude Desktop, every Claude Code window, "
+            "servers -- fully quit Claude Desktop, every Claude Code session, "
             "Codex and the ChatGPT app first: " + where)
     else:
         add(True, "apps quit", "nothing is running from the venv or payload")
@@ -1389,7 +1390,7 @@ def recover(ga_home, log=print, running=None, platform=None,
             if running is None else running)
     if hits:
         log("NOT NOW: our servers are still running from the venv or "
-            "payload. Fully quit Claude Desktop, every Claude Code window, "
+            "payload. Fully quit Claude Desktop, every Claude Code session, "
             "Codex and the ChatGPT app, then run this again. Nothing was "
             "changed:")
         for hit in hits[:3]:

@@ -6,7 +6,7 @@ This package puts Google Analytics 4 and Google Search Console tools into the Cl
 
 This document is written for an AI agent to facilitate installation of Data Noodler. Installation should be conducted in active collaboration/conversation between the agent and the primary person/user the agent works with. There are a limited number of steps that require the person to perform. 
 
-**If you are an agent, read this whole page before doing anything.** Then open `deployment.json`, which decides which of two situations you are in.
+**If you are an agent, read this whole page before doing anything.** Then check "Already installed?" just below. On a machine with no install, open `deployment.json`, which decides which of two situations you are in.
 
 ## Already installed?
 
