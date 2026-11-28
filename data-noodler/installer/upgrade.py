@@ -34,9 +34,13 @@ What the run does:
     6. Any failure: removes only what this run built and renames the
        originals back.
 
-It never deletes anything that existed before it started. The old venv is
-left where it is and its path printed; the agent offers to delete it, and
-only the user's yes removes it.
+It never deletes anything that existed before it started, with one
+exception: an install record (install-record.json) that could not be read
+as text when the run began. install.py overwrites it, the old bytes were not
+kept, and an undo that left the new one would name a version that is not
+installed, so the undo removes it and the plugin's version speaks instead.
+The old venv is left where it is and its path printed; the agent offers to
+delete it, and only the user's yes removes it.
 
 Run it with the BASE Python (the one the venv was made from), never the
 venv's own -- that venv is what gets replaced:
@@ -1132,6 +1136,10 @@ def restore(state, log):
                 return
             path = install_record.path_in(ga_home)
             before = state["install_record"]
+            # Untouched by this run (it failed before install.py): nothing
+            # to put back, and nothing to remove if a write were to fail.
+            if before is not None and _record_text(ga_home) == before:
+                return
             try:
                 if before is None:
                     if os.path.isfile(path):

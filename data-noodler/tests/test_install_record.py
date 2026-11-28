@@ -44,6 +44,15 @@ class TestBuild(unittest.TestCase):
         self.assertEqual(rec["source"], self.repo)
         self.assertEqual(rec["recorded_at"], "2026-11-28T20:00:00Z")
 
+    def test_a_relative_folder_is_recorded_whole(self):
+        # Wren's survivor on PR #66.
+        here = os.getcwd()
+        self.addCleanup(os.chdir, here)
+        os.chdir(os.path.dirname(self.repo))
+        rec = install_record.build(os.path.basename(self.repo))
+        self.assertTrue(os.path.isabs(rec["source"]))
+        self.assertEqual(os.path.realpath(rec["source"]), os.path.realpath(self.repo))
+
     def test_a_folder_that_is_not_a_clone_has_no_commit(self):
         rec = install_record.build(self.repo, git=lambda repo: self.fail("asked git"))
         self.assertIsNone(rec["commit"])

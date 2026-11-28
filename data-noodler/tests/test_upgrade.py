@@ -473,6 +473,42 @@ class TestUpgrade(unittest.TestCase):
         self.assertEqual(self._marker(self.venv), "old")
         self.assertTrue(any("could not be put back" in line for line in self.log), "\n".join(self.log))
 
+    def test_a_normal_upgrade_says_nothing_about_the_record(self):
+        # Wren's survivor on PR #66: the warning printed on every run.
+        plan, ok = self._upgrade()
+        self.assertTrue(ok, "\n".join(self.log))
+        self.assertFalse([l for l in self.log if "install record" in l], "\n".join(self.log))
+        with open(self._record_path()) as f:
+            self.assertEqual(json.load(f)["version"], upgrade._plugin_version(plan.dist))
+
+    def test_a_record_this_run_never_touched_is_left_alone(self):
+        # Failed before install.py ran: the record is what it was, so the
+        # undo has nothing to write, and nothing to remove if a write fails.
+        before = self._previous_record()
+        self.fail_on = "google-auth-oauthlib"
+        real = upgrade.safe_write.write_atomically
+
+        def refuse_record(path, *a, **kw):
+            if path.endswith("install-record.json"):
+                raise OSError("simulated: cannot write the record")
+            return real(path, *a, **kw)
+        with mock.patch.object(upgrade.safe_write, "write_atomically", refuse_record):
+            plan, ok = self._upgrade()
+        self.assertFalse(ok)
+        with open(self._record_path()) as f:
+            self.assertEqual(f.read(), before)
+
+    def test_an_unreadable_record_is_removed_by_the_undo(self):
+        # The one thing the undo deletes that existed before the run: install.py
+        # has overwritten it, and the old bytes could not be kept, so removing
+        # it lets the plugin's version speak rather than a wrong one.
+        with open(self._record_path(), "wb") as f:
+            f.write(b"\xff\xfe not text")
+        self.fail_on = "claude.json"
+        plan, ok = self._upgrade()
+        self.assertFalse(ok)
+        self.assertFalse(os.path.exists(self._record_path()))
+
     def test_a_record_that_cannot_be_written_never_fails_the_upgrade(self):
         os.makedirs(self._record_path())       # a folder where the file goes
         plan, ok = self._upgrade()
