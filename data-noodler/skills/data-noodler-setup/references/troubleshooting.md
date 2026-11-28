@@ -153,7 +153,7 @@ ls -l ~/.local/bin/analytics-mcp
 
 ## The credential expired again — is something broken?
 
-No. Google issues 7-day refresh tokens to OAuth apps in Testing publishing status, and this app stays in Testing on purpose: Google enforces the expiry, so a credential that leaks stops working within a week (see BUILD-YOUR-OWN.md). Expect to run `mint_adc.py --force` about once a week. This is normal operation.
+No. Google issues 7-day refresh tokens to OAuth apps in Testing publishing status, and this app stays in Testing on purpose: Google enforces the expiry, so a credential that leaks stops working within a week (see `BUILD-YOUR-OWN.md` in the `data-noodler/` folder of the Data Noodler repository). Expect to run `mint_adc.py --force` about once a week. This is normal operation.
 
 ## Codex will not start: "failed to parse model_catalog_json"
 

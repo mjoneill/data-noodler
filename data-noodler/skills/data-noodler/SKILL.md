@@ -17,7 +17,7 @@ Machine-specific paths live in `~/.config/data-noodler/config.json`. If that fil
 
 Keep a notebook for each project, the way a scientist keeps a lab notebook, so the thinking outlives the session and the exported files. It is one Markdown file, `data-noodler-notebook.md`, in the project folder: the folder you are working in, which is the one that holds `_outputs/`. Where `start_session` reports no project folder, there is no notebook.
 
-**At the start, read it for awareness.** When this skill is first used in a session, look for the notebook. If it exists, read it and tell the user in one line that you have, for example "There are notes here from July about AI referral traffic; I've read them." The user's new question sets the direction. Bring up an earlier finding only when it bears on what they are asking now. When the notebook is longer than 400 lines, read the last 150 and search the rest for entries marked `Decision:` or `Correction:`.
+**At the start, read it for awareness.** When this skill is first used in a session, look for the notebook in the folder you are working in. It can be there before this session has an `_outputs/` folder or has called `start_session`. If it exists, read it and tell the user in one line that you have, for example "There are notes here from July about AI referral traffic; I've read them." The user's new question sets the direction. Bring up an earlier finding only when it bears on what they are asking now. When the notebook is longer than 400 lines, read the last 150 and search the rest for entries marked `Decision:` or `Correction:`.
 
 **Write as the work happens.** Add a short entry at the moment each of these occurs, in the order they occur. Waiting until the work is finished loses them, because a session often has no clear end.
 
@@ -41,7 +41,7 @@ Notes written during analytics work in this project, oldest first. Entries are a
 
 - 10:02 **Intent:** Find out whether traffic from AI assistants grew this spring.
 - 10:05 **Plan:** Export sessions by source for March through June and compare the months.
-- 10:07 **Ran:** property 123456789, sessions by sessionSource, 2026-03-01 to 2026-06-30. Receipt and script are in `_outputs/ai-referrals/`.
+- 10:07 **Ran:** property 123456789, sessions by sessionSource, 2026-03-01 to 2026-06-30. Receipt and script are in `_outputs/2026-07-14-ai-referrals/`.
 - 10:11 **Result:** 1,240 sessions from AI assistants in June, up from 310 in March.
 - 10:12 **Hypothesis (user's):** The growth is mostly one assistant.
 - 10:20 **Decision:** Count chatgpt.com and chat.openai.com as one source.
@@ -55,19 +55,18 @@ Notes written during analytics work in this project, oldest first. Entries are a
 
 ## Resolving property names to IDs
 
-Reports need a numeric property ID, but users name properties by domain or title. Resolve them with the bundled script rather than the MCP server:
+Reports need a numeric property ID, but users name properties by domain or title. Resolve them with the `lookup_property` tool. Where there is a shell and no data-noodler server, the bundled script does the same job. Run it with the venv's Python, the `venv_python` value in `~/.config/data-noodler/config.json`, because a Mac can have no bare `python`:
 
 ```bash
-python <skill>/scripts/lookup_property.py example.edu
+"<venv_python>" <skill>/scripts/lookup_property.py example.edu
 ```
 
-`get_account_summaries` returns every account and property, which on a large account is ~20k tokens for a fact you needed one line of. The script reads a local snapshot and prints only matches — usually under 300 tokens. Reserve `get_account_summaries` for when the snapshot genuinely can't answer, such as a property created since the last refresh.
+`get_account_summaries` returns every account and property, which on a large account is ~20k tokens for a fact you needed one line of. The tool and the script read a local snapshot and return only matches, usually under 300 tokens. Reserve `get_account_summaries` for when the snapshot genuinely can't answer, such as a property created since the last refresh.
 
-If the script reports no matches on something that should exist, the snapshot is stale. Rebuild it:
+If the lookup reports no matches on something that should exist, the snapshot is stale. Rebuild it with `refresh_property_snapshot`, or from a shell:
 
 ```bash
-"$(python -c "import json,os;print(os.path.expanduser(json.load(open(os.path.expanduser('~/.config/data-noodler/config.json')))['venv_python']))")" \
-  <skill>/scripts/refresh_properties.py
+"<venv_python>" <skill>/scripts/refresh_properties.py
 ```
 
 Reading the whole snapshot file is a poor substitute for searching it — the file is thousands of tokens and the model then has to scan hundreds of rows to find one. Search it.
@@ -120,7 +119,7 @@ The two look almost identical in a list. Call `gsc_list_sites` and read the `typ
 
 **`gsc_search_analytics` reports web search unless told otherwise.** Discover, News, image and video are separate `search_type`s, and their traffic is not in the web numbers. Google's AI Overviews and AI Mode reports exist only in the Search Console web interface -- no API reaches them, so say that rather than presenting web numbers as an answer about AI search.
 
-**Export the full data, then analyze only from the file.** Export the full data to a file unless the user explicitly asks otherwise: `export_report`, the other `export_*` tools, `gsc_inspect_urls` and `gsc_search_analytics` all write CSV and return a receipt (row count, columns, whether it was sampled or truncated) rather than the rows. Call `start_session` first so there's a folder to write into. Analyze only from the exported file, never from rows read into the conversation, however few: an in-conversation `run_report` is for a single figure, such as one total, never the input to an analysis.
+**Export the full data, then analyze only from the file.** Export the full data to a file unless the user explicitly asks otherwise: `export_report`, the other `export_*` tools, `gsc_inspect_urls` and `gsc_search_analytics` all write CSV and return a receipt (row count, columns, whether it was sampled or truncated) rather than the rows. Call `start_session` first so there's a folder to write into. Analyze only from the exported file, never from rows read into the conversation, however few: an in-conversation `run_report` is for a single figure, such as one total, never the input to an analysis. Past 2,500 rows, ask the user how to cut what you show; the file keeps every row.
 
 **Never analyze truncated data unless the user specifically asks for it.** If a receipt says `row_limit_hit` or `sampled`, the file is not the whole answer: say so, narrow the query (shorter dates, a filter) and export again.
 
@@ -155,13 +154,13 @@ Most computers have no data libraries, so plain Python is the usual answer. If a
 
 ## One page under several URLs
 
-**Before reporting by page, check whether one page appears under several URLs.** The kinds: protocol (http beside https), www, a trailing slash, letter case, a ?query, a #fragment. Run the check as a script over the exported file, once per page-level export. Totals by date, country or device don't need it.
+**Before reporting by page, check whether one page appears under several URLs.** The kinds: protocol (http beside https), www, a trailing slash, letter case, a ?query, a #fragment. Run the check as a script over the exported file, once per page-level export. Totals by date, country or device don't need it. Where no code can reach the file, say the check was not run.
 
 For each kind, count the pages that have variants and the views or clicks the variants themselves carry: every URL in a group except the one with the most. Counting every page that has a variant makes a small effect look large.
 
 **Show what you found and ask how to treat each kind.** Give the counts, the variants' share and a few examples, then ask: merge, keep separate, or flag as something to fix on the site. The choice is the user's. A #fragment is the same page, `?page=2` may be a different one, and http beside https may be a migration problem they care about. Name the pages with the most ?query variants too: one page spread over thousands of URLs deserves the user's attention. If the variants carry too little to change the answer, say so and carry on.
 
-**Record the choice so a rerun makes it again.** Restate it with the result, and write it in the project notebook as a `Decision:` entry.
+**Record the choice so a rerun makes it again.** Restate it with the result. Where there is a project notebook, write it there as a `Decision:` entry.
 
 **In GA4, the page field you export decides what the file can show.** GA4 keeps letter case and trailing slashes as recorded, so `/About`, `/about` and `/about/` are three rows.
 
@@ -243,4 +242,4 @@ Weekly renewal is deliberate: the setup stays in Google's Testing status on purp
 
 ## First-time setup
 
-Setting up is the `data-noodler-setup` skill's job: it runs the tested installer and verifies the result. A person can follow the same skill by hand, and `GOOGLE-CLOUD-SETUP.md` covers creating the Google App (the OAuth client). Use them when `~/.config/data-noodler/config.json` is absent, when setting up a new machine, or when the user hits an auth error that isn't simple expiry.
+Setting up is the `data-noodler-setup` skill's job: it runs the tested installer and verifies the result. A person can follow the same skill by hand, and `GOOGLE-CLOUD-SETUP.md`, in the `data-noodler/` folder of the Data Noodler repository, covers creating the Google App (the OAuth client). Use them when `~/.config/data-noodler/config.json` is absent, when setting up a new machine, or when the user hits an auth error that isn't simple expiry.

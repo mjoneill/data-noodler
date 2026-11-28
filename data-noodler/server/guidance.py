@@ -172,8 +172,9 @@ nothing running in between that could have stalled or crashed on its own.
 Measured cold and warm timings, so "slow" has a number attached: ~0.6s to
 handshake, ~1s for the first GA call in a fresh process (it pays the Google
 client import), ~0.2s once warm, and ~1.5s for a 90-day page-path export
-returning about 2,300 rows. Nothing in this package is slow enough to explain
-a timeout.
+returning about 2,300 rows. One call is slow by design: gsc_list_sites with
+enrich=true makes a request per site and can take minutes on a large
+account. Nothing else in this package is slow enough to explain a timeout.
 
 So treat a timed-out call as a transport hiccup, not evidence of a crash:
 retry once. If it fails again, call credential_status -- it touches no
@@ -243,7 +244,7 @@ each covers. Never choose for them, and never quietly report from one.
 different responses and a binary indexed/not-indexed cannot tell them apart:
 
 - **"Crawled - currently not indexed"** — Google fetched the page and chose
-  not to index it. That is a quality or duplication judgement. Re-submitting
+  not to index it. That is a quality or duplication judgment. Re-submitting
   will not change it; the page needs to be different.
 - **"Discovered - currently not indexed"** — Google knows the URL exists and
   has not fetched it. That is a crawl-budget or internal-linking problem.
@@ -271,10 +272,11 @@ which when reporting.
 ## "Search traffic" means web search unless you ask for more
 
 gsc_search_analytics queries one search_type at a time, and the default is
-web. Discover, News (news.google.com), Google News, image and video are
-separate types, and none of their traffic is in the web numbers. For "how
-much traffic does Google send us", check Discover too -- on a news-heavy site
-it can rival web search. State the search_type with every figure.
+web. Discover, News (the News tab in Search), Google News (news.google.com
+and its app), image and video are separate types, and none of their traffic
+is in the web numbers. For "how much traffic does Google send us", check
+Discover too -- on a news-heavy site it can rival web search. State the
+search_type with every figure.
 
 Google's generative AI reports (AI Overviews, AI Mode) exist only in the
 Search Console web interface. No API, search_type or searchAppearance value
