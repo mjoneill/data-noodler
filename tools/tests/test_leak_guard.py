@@ -25,7 +25,7 @@ API_KEY = "AI" + "za" + "SyD3f8Kq2Lm9Np4Rs7Tv1Wx6Yz0Ab5Cd8E"
 REFRESH = "1" + "//0" + "gH5kL9mN2pQ7rS4tU8vW1xY6zA3bC0dE"
 PEM = "-----BEGIN " + "PRIVATE KEY-----\nMIIEvQIBADANBg\n-----END " + "PRIVATE KEY-----\n"
 CLIENT_ID = "4071" + "93285516" + "-" + "k3j9vq2m8r1t7w4y6z0b5n8c2x4l9p3a" + ".apps.google" + "usercontent.com"
-REAL_NAME = "pat" + "ricia"
+SAMPLE_USER = "acct" + "4821"
 
 
 def rules(files):
@@ -165,11 +165,11 @@ class DeploymentProfile(unittest.TestCase):
 
 class HomePaths(unittest.TestCase):
     def test_a_real_home_folder_is_refused(self):
-        for text in ("/Users/" + REAL_NAME + "/Library",
-                     "C:\\Users\\" + REAL_NAME + "\\AppData",
-                     "C:\\\\Users\\\\" + REAL_NAME + "\\\\AppData",
-                     "c:\\users\\" + REAL_NAME.upper() + "\\.SSH",   # Windows ignores case
-                     "/home/" + REAL_NAME + "/.config"):
+        for text in ("/Users/" + SAMPLE_USER + "/Library",
+                     "C:\\Users\\" + SAMPLE_USER + "\\AppData",
+                     "C:\\\\Users\\\\" + SAMPLE_USER + "\\\\AppData",
+                     "c:\\users\\" + SAMPLE_USER.upper() + "\\.SSH",   # Windows ignores case
+                     "/home/" + SAMPLE_USER + "/.config"):
             with self.subTest(text=text):
                 self.assertIn("home-path", rules({"docs/notes.md": text + "\n"}))
 
@@ -188,11 +188,11 @@ class Reporting(unittest.TestCase):
 
     def test_no_report_line_repeats_the_value_it_found(self):
         planted = {"a.md": CLIENT_SECRET, "b.md": API_KEY, "c.md": REFRESH, "d.md": CLIENT_ID,
-                   "e.md": "/Users/" + REAL_NAME + "/x"}
+                   "e.md": "/Users/" + SAMPLE_USER + "/x"}
         findings = leak_guard.scan_tree(planted)
         self.assertEqual(len({f.path for f in findings}), len(planted))
         report = "\n".join(leak_guard.format_finding(f) for f in findings)
-        for value in (CLIENT_SECRET, API_KEY, REFRESH, CLIENT_ID, REAL_NAME):
+        for value in (CLIENT_SECRET, API_KEY, REFRESH, CLIENT_ID, SAMPLE_USER):
             self.assertNotIn(value, report)
         self.assertIn("d.md:1", report)
 
