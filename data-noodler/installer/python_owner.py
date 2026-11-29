@@ -85,6 +85,8 @@ def warning(o):
     return (f"Homebrew installed {o['formula']} only as another formula's "
             "dependency, so a later brew install, upgrade or clean-up can "
             "remove it once nothing needs it, and the venv built on it would "
-            f"stop starting. `brew install {o['formula']}` marks it as "
-            "wanted, which keeps it; nothing is downloaded when it is "
-            "already installed. That is the user's call.")
+            f"stop starting. `brew tab --installed-on-request {o['formula']}` "
+            "marks it as wanted and changes nothing else. (`brew install` "
+            "marks it too, but it also upgrades the formula when it is "
+            "outdated, which would replace the Python the venv runs on.) "
+            "That is the user's call.")

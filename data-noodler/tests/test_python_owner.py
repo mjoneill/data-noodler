@@ -108,7 +108,17 @@ class TestOwner(FakeBrew):
         o = python_owner.owner(self.brew_python(False))
         text = python_owner.warning(o)
         self.assertIn("python@3.14", text)
-        self.assertIn("brew install python@3.14", text)
+        # Marks it and changes nothing else; `brew install` would also
+        # upgrade an outdated formula, which is the Python the venv runs on.
+        self.assertIn("brew tab --installed-on-request python@3.14", text)
+        self.assertNotIn("brew install python@3.14`", text)
+
+    def test_uvs_own_tool_venv_is_not_a_uv_managed_python(self):
+        d = os.path.join(self.root, ".local", "share", "uv", "tools",
+                         "analytics-mcp", "bin")
+        os.makedirs(d)
+        self.assertEqual(
+            python_owner.owner(os.path.join(d, "python"))["kind"], "other")
 
     def test_the_note_says_installed_on_request(self):
         o = python_owner.owner(self.brew_python(True))
@@ -159,7 +169,7 @@ class TestThePlanAndTheProbeSayIt(FakeBrew):
         self.assertEqual(len(warn), 1, rows)
         self.assertIsNone(warn[0][0])            # information: never blocks
         self.assertIn("WARNING", warn[0][2])
-        self.assertIn("brew install python@3.14", warn[0][2])
+        self.assertIn("brew tab --installed-on-request python@3.14", warn[0][2])
 
     def test_the_probe_reports_the_venvs_base_python(self):
         import probe

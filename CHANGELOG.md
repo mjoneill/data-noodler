@@ -10,9 +10,9 @@ An entry is added whenever something a user or an agent can see changes: a tool,
 
 **Version:** 0.9.21
 
-The README says a temporary folder won't do for the package, but `upgrade.py --plan` still said "ok" for one. It now adds a `package place` row with a warning when the package sits in a folder the system may empty: Python's temporary folder, TMPDIR, TEMP or TMP, `/tmp`, `/var/tmp`, or macOS's `/var/folders`. The steps after the upgrade, and the next upgrade, run from the package. The warning never blocks the upgrade. The setup skill tells the agent to move to a copy in a folder the user keeps before the hand-off.
+The README says a temporary folder won't do for the package, but `upgrade.py --plan` still said "ok" for one. It now adds a `package place` row with a warning when the package sits in a folder the system may empty: Python's temporary folder, TMPDIR, TEMP or TMP, `/tmp`, `/var/tmp`, or macOS's `/var/folders`. The steps after the upgrade, and the next upgrade, run from the package. The warning never blocks the upgrade. The setup skill tells the agent to move to a copy in a folder the user keeps before the hand-off. Also in this release: the base Python warning (0.9.20) now offers `brew tab --installed-on-request`, which only marks the formula, in place of `brew install`, which would upgrade an outdated one.
 
-**Surface:** `0b593be277c7`
+**Surface:** `84e1a66226c1`
 
 **Docs checked:** `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `README.md`, `data-noodler/START-HERE.md`, `data-noodler/skills/data-noodler-setup/references/troubleshooting.md`.
 
@@ -20,7 +20,7 @@ The README says a temporary folder won't do for the package, but `upgrade.py --p
 
 **Version:** 0.9.20
 
-The servers' venv is built on an existing Python. When that is a Homebrew Python Homebrew installed only because another formula needed it, a later `brew install`, `brew upgrade` or clean-up can remove it once nothing needs it, and both servers then stop starting. This has happened on a real machine. The machine check (`probe.py`) now has a `base_python` section saying which Python the venv is built on and who owns it, with `at_risk` set when Homebrew says it is only a dependency. `upgrade.py --plan` names the owner on its base Python row and adds a warning row in that case. The fix it names, `brew install <formula>`, marks the formula as wanted and downloads nothing when it is already installed. It is the user's call, and nothing is run for them. The warning never blocks the upgrade. Everything is read from files: no brew command runs and nothing is fetched.
+The servers' venv is built on an existing Python. When that is a Homebrew Python Homebrew installed only because another formula needed it, a later `brew install`, `brew upgrade` or clean-up can remove it once nothing needs it, and both servers then stop starting. This has happened on a real machine. The machine check (`probe.py`) now has a `base_python` section saying which Python the venv is built on and who owns it, with `at_risk` set when Homebrew says it is only a dependency. `upgrade.py --plan` names the owner on its base Python row and adds a warning row in that case. The fix it names, `brew tab --installed-on-request <formula>`, marks the formula as wanted and changes nothing else (`brew install` would also upgrade an outdated formula, replacing that Python). It is the user's call, and nothing is run for them. The warning never blocks the upgrade. Everything is read from files: no brew command runs and nothing is fetched.
 
 **Surface:** `e5e818301757`
 
