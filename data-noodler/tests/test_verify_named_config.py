@@ -59,9 +59,13 @@ class TestANamedConfigResolvesLikeTheInstall(unittest.TestCase):
     def test_a_path_is_still_a_path(self):
         p = os.path.join(self.root, "x.json")
         self.assertEqual(verify.resolve_config(p), p)
-        with mock.patch.dict(os.environ, {"HOME": self.root}):
-            self.assertEqual(verify.resolve_config("~/x.json"),
-                             os.path.join(os.path.expanduser("~"), "x.json"))
+        # Compared after normpath: expanduser keeps the separator the
+        # caller wrote, so on Windows "~/x.json" comes back with one "/".
+        got = verify.resolve_config("~/x.json")
+        self.assertNotIn("~", got)
+        self.assertEqual(os.path.normpath(got),
+                         os.path.normpath(os.path.join(
+                             os.path.expanduser("~"), "x.json")))
 
     def test_the_same_resolver_reads_a_store_install(self):
         # End to end through harness_paths, no mock: a Store-style folder with
