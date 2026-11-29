@@ -1,4 +1,4 @@
-"""Where an install came from (#2132 item 4).
+"""Where an install came from.
 
 install.py writes <home>/install-record.json when it finishes: the package
 version, the folder it was installed from, the git commit when that folder
@@ -24,7 +24,7 @@ PLUGIN_JSON = ("data-noodler", "marketplace", "plugins", "data-noodler",
 
 
 def package_version(repo_root):
-    """The package's one version number: its plugin's (#2132 item 1)."""
+    """The package's one version number: its plugin's."""
     try:
         with open(os.path.join(repo_root, *PLUGIN_JSON), encoding="utf-8") as f:
             version = json.load(f).get("version")
@@ -98,7 +98,7 @@ def _now():
 
 
 def add_remaining(ga_home, items, now=None, log=print):
-    """Add what remained when an upgrade finished (#2132 item 6): a
+    """Add what remained when an upgrade finished: a
     snapshot with its time, which the next session reads first and then
     checks against the machine. It replaces any earlier one whole and is
     never ticked off. True when written; never raises. With no record

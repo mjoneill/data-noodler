@@ -5,7 +5,7 @@ register.py and bootstrap_config.py used to write `<path>.ga-tmp` with a
 plain open(tmp, "w") and os.replace() it over the original. The temp file
 got the umask's 0644, so a 0600 ~/.claude.json -- which can hold API keys
 and other MCP servers' secrets -- came out readable by every account on the
-machine (reproduced 2026-10-25, #157). A plain open() also follows a symlink
+machine. A plain open() also follows a symlink
 planted at the temp name, and replacing a symlinked config (dotfile
 managers do this) swapped the link for a plain file.
 
@@ -22,7 +22,7 @@ import tempfile
 # The temp file gets an unpredictable name from mkstemp, in the target's own
 # folder. It used to be the fixed `<target>.ga-tmp`, opened with O_EXCL (and
 # O_NOFOLLOW where it exists), and on Windows a DANGLING link planted at that
-# name was followed: the write created the link's target (#2011). With no
+# name was followed: the write created the link's target. With no
 # fixed name there is nothing to plant a link at ahead of time.
 TEMP_SUFFIX = ".ga-tmp"
 
@@ -95,7 +95,7 @@ def backup_copy(path):
 
     Never overwrites an earlier backup: stamps are to the second, and a
     second write in the same second used to replace the first backup -- the
-    only copy of the original -- with the second (#2009). A taken name gets
+    only copy of the original -- with the second. A taken name gets
     a -2, -3, ... suffix.
 
     The bytes go to a mkstemp temp file first, then os.link gives it the

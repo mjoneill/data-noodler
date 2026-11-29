@@ -2,7 +2,7 @@
 
 Asserts the structure a skill needs and the specific traps it must warn
 about -- each one cost real debugging time and would otherwise be rediscovered
-by every colleague.
+by every user.
 """
 
 import os
@@ -19,8 +19,8 @@ SKILL_MD = os.path.join(SKILL_DIR, "SKILL.md")
 # parse shell, only to pull out path-shaped tokens rooted at data-noodler/ so
 # that a stale or wrong path (like the bug this test was added to catch) is
 # caught mechanically rather than by a human re-reading the prose.
-# A repo path starts the token or follows "<repo>/". Since #1999 the skill is
-# also called data-noodler, so ".../skills/data-noodler/scripts/x.py" and
+# A repo path starts the token or follows "<repo>/". Since the rename the skill
+# is also called data-noodler, so ".../skills/data-noodler/scripts/x.py" and
 # "~/.claude/skills/data-noodler/..." are installed paths, not repo paths.
 REPO_PATH_RE = re.compile(
     r"(?:(?<=<repo>/)|(?<![\w/.~-]))data-noodler/[A-Za-z0-9_./-]+\.(?:py|md|sh)")
@@ -46,7 +46,7 @@ class TestSetupSkillStructure(unittest.TestCase):
         # bootstrap_config.py belongs in this list: every step after it
         # substitutes <venv_python> or reads adc_file out of
         # ~/.config/data-noodler/config.json, and nothing else in the flow creates
-        # that file. Without it the skill stalls on a colleague's machine with
+        # that file. Without it the skill stalls on a user's machine with
         # no interpreter path to put in the command.
         for step in ("uv tool install", "bootstrap_config.py", "mint_adc.py",
                      "install.py", "verify.py", "codex plugin"):
@@ -90,9 +90,9 @@ class TestSetupSkillStructure(unittest.TestCase):
                                "troubleshooting.md")) as f:
             body = f.read()
         # access_denied belongs here with the rest: it is the one failure a
-        # colleague cannot fix on their own machine, so a reader who does not
+        # user cannot fix on their own machine, so a reader who does not
         # find it will keep re-running consent and reinstalling instead of
-        # asking the maintainer for the one thing that works.
+        # asking whoever manages the Google app for the one thing that works.
         for trap in ("invalid_grant", "GRPC_DNS_RESOLVER", "stdout",
                      "access_denied", "Test users"):
             self.assertIn(trap, body, trap)
@@ -238,8 +238,8 @@ class TestSkillUsesTheToolsItShips(unittest.TestCase):
         self.assertIn("--require data-noodler=", self.text)
 
     def test_every_documented_tool_count_matches_the_server(self):
-        # Card #130 added a tenth tool. A verify command still demanding nine
-        # fails a correct install, and the person running it is told the
+        # When a tool is added, a verify command still demanding the old
+        # count fails a correct install, and the person running it is told the
         # install is broken. So the count in every document must follow the
         # server, not be updated by hand and hoped for.
         import ast
@@ -302,8 +302,8 @@ class TestConstraintsFile(unittest.TestCase):
 class TestClientFileIsAnnouncedNotShipped(unittest.TestCase):
     """The OAuth client file is kept out of the repo, and that must be SAID.
 
-    Decided 2026-10-01: out of band, from the maintainer directly. Out of the
-    repo must not mean out of sight -- a required file nobody is told about
+    It is delivered out of band, by whoever manages the Google app. Out of
+    the repo must not mean out of sight -- a required file nobody is told about
     produces an install that stops at sign-in and reads as a local fault.
 
     So two properties are asserted together: the file is announced where a
@@ -361,7 +361,7 @@ class TestClientFileIsAnnouncedNotShipped(unittest.TestCase):
 
 
 class TestDocumentedVerifyChecksTheSkill(unittest.TestCase):
-    """Issue #5's fix only works if the documented command uses it.
+    """The skill check only works if the documented command uses it.
 
     A --require-skill flag nobody's verify line passes would leave exactly the
     gap the report described: every check green, the skill never installed.
@@ -407,7 +407,7 @@ class TestSecondWindowsInstallLessons(unittest.TestCase):
         self.assertIsNotNone(m, "no Step %d" % n)
         return m.group(0)
 
-    # -- the install report (#145) ---------------------------------------
+    # -- the install report ----------------------------------------------
 
     def test_the_last_step_is_the_install_report_and_it_is_required(self):
         steps = [int(n) for n in re.findall(r"^## Step (\d+):", self.skill, re.M)]
@@ -435,7 +435,7 @@ class TestSecondWindowsInstallLessons(unittest.TestCase):
         before = self.skill.split("## Step 1:")[0]
         self.assertIn("Keep notes", before)
 
-    # -- clean-up with consent (#139 upgrades, #144) ---------------------
+    # -- clean-up with consent -------------------------------------------
 
     def test_cleanup_never_removes_without_asking(self):
         step = self._step(9).lower()
@@ -459,7 +459,7 @@ class TestSecondWindowsInstallLessons(unittest.TestCase):
 
     def test_the_client_file_search_has_one_depth_limit_in_both_steps(self):
         # On a real upgrade the Step 9 search of a large Documents folder
-        # took over two minutes (#2034). Steps 3 and 9 search the same
+        # took over two minutes. Steps 3 and 9 search the same
         # places, so both state the same limit.
         limit = "two levels of subfolders"
         self.assertIn(limit, self._step(3))
@@ -479,7 +479,7 @@ class TestSecondWindowsInstallLessons(unittest.TestCase):
         self.assertIn(".claude/skills", step6)
         self.assertIn("data-noodler", step6)
 
-    # -- the Desktop container (#140, #141) ------------------------------
+    # -- the Desktop container -------------------------------------------
 
     def test_desktop_registration_is_handed_over_from_inside_desktop(self):
         step = self._step(7)
@@ -492,7 +492,7 @@ class TestSecondWindowsInstallLessons(unittest.TestCase):
         self.assertIn("ordinary PowerShell", self.windows)
         self.assertIn("2203", self.windows)
 
-    # -- Defender (#139, #142) -------------------------------------------
+    # -- Defender --------------------------------------------------------
 
     def test_windows_page_explains_the_python_m_entry(self):
         self.assertIn("-m analytics_mcp.server", self.windows)
@@ -508,7 +508,7 @@ class TestSecondWindowsInstallLessons(unittest.TestCase):
 
 
 class TestUpgradeIsSupervisedNotImprovised(unittest.TestCase):
-    """The agent supervises upgrade.py; it never re-creates its steps (#33)."""
+    """The agent supervises upgrade.py; it never re-creates its steps."""
 
     def setUp(self):
         with open(SKILL_MD, encoding="utf-8") as f:
@@ -537,7 +537,7 @@ class TestUpgradeIsSupervisedNotImprovised(unittest.TestCase):
 
 
 class TestTheGoogleCloudGuideMatchesTheCode(unittest.TestCase):
-    """GOOGLE-CLOUD-SETUP.md must ask for exactly what the code needs (#171)."""
+    """GOOGLE-CLOUD-SETUP.md must ask for exactly what the code needs."""
 
     GUIDE = os.path.join(ROOT, "GOOGLE-CLOUD-SETUP.md")
 
@@ -607,7 +607,7 @@ class TestChatGPTSurfacesAreStatedHonestly(unittest.TestCase):
 
 
 class TestEveryCommandBlockStandsOnItsOwn(unittest.TestCase):
-    """Review, 2026-11-09. An agent runs each step as its own shell call, so
+    """An agent runs each step as its own shell call, so
     a variable set in one fenced block is empty in the next: Step 5 ran
     `"$PY3"` that only Step 4 had set. And Step 1 said `python3`, which a
     python.org install on Windows does not have."""

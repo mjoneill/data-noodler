@@ -22,7 +22,7 @@ import register
 
 PAYLOAD = ("server", "bin", "marketplace")
 
-# #2106: the analytics skill's one copy in the repo is skills/data-noodler/,
+# The analytics skill's one copy in the repo is skills/data-noodler/,
 # beside the setup skill. Codex needs it INSIDE its plugin, so the install
 # places it there while it builds marketplace/. The installed path is the same
 # as before, so configs that name its mint_adc.py keep working.
@@ -35,14 +35,14 @@ def place_plugin_skill(src_root, marketplace_dir):
     shutil.copytree(os.path.join(src_root, *SKILL_SRC),
                     os.path.join(marketplace_dir, *SKILL_IN_PLUGIN),
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-# #1999: the server folder's name before the product had one name. An install
+# The server folder's name before the product had one name. An install
 # of ours under that name is moved aside (never deleted) by install_payload.
 LEGACY_PAYLOAD = ("companion",)
 # Entries an install of ours may hold that the current source no longer
-# ships: the pre-#1999 launcher and server-file names, and the bytecode cache
-# Python writes beside the server at run time. A marker-less (pre-2026-09-14)
-# install is "ours" when it holds only shipped entries and these (#1999,
-# review of PR #4).
+# ships: the launcher and server-file names from before the rename, and the
+# bytecode cache Python writes beside the server at run time. An install with
+# no marker (older installs wrote none) is "ours" when it holds only shipped
+# entries and these.
 LEGACY_ENTRIES = frozenset({"launch-ga-mcp", "launch-ga-companion",
                             "ga_companion.py", "__pycache__"})
 
@@ -52,7 +52,7 @@ class InstallError(Exception):
 
 
 MARKER = ".data-noodler-payload"
-# #1999: the marker's name before the product had one name. An install that
+# The marker's name before the product had one name. An install that
 # carries it is just as much ours.
 LEGACY_MARKERS = (".ga-" "mcp-payload",)
 
@@ -132,9 +132,9 @@ def find_backups(ga_home, config_paths):
     registration backups register.py writes beside each harness config, and
     the config.json backups bootstrap_config.py writes on --force.
 
-    This only LOOKS. Michael, 2026-10-06: "I just don't want to be in the
-    business of removing something like that via script." The installer used
-    to prune payload rollbacks to the three most recent; that code is gone.
+    This only LOOKS. Removing backups is left to a person, never to a
+    script. The installer used to prune payload rollbacks to the three most
+    recent; that code is gone.
     """
     patterns = [os.path.join(ga_home, f"{name}.ga-old-*")
                 for name in PAYLOAD + LEGACY_PAYLOAD]
@@ -224,7 +224,7 @@ def install_payload(repo_root, ga_home, home=None, platform=None):
 
     # Every refusal before any write: checked one folder at a time, a
     # refusal of bin/ came after server/ was already replaced, leaving a
-    # half-old, half-new install (review of PR #4).
+    # half-old, half-new install.
     for name in PAYLOAD:
         src = os.path.join(src_root, name)
         dest = os.path.join(ga_home, name)
@@ -286,7 +286,7 @@ def install_payload(repo_root, ga_home, home=None, platform=None):
 
         written.append(dest)
 
-    # #1999: retire the payload folders this package used to install under
+    # Retire the payload folders this package used to install under
     # old names, so nothing is left running from them. Ours only (the marker,
     # or every entry also in the folder that replaced it); renamed aside with
     # the same .ga-old-<stamp> suffix, so backups and upgrade's undo find it.
@@ -425,7 +425,7 @@ def explain_missing_desktop(home=None, env=None, platform=None,
     """A refusal message if Claude Desktop is installed but its config is not
     found, or None when it genuinely is not installed.
 
-    Round 3, defect 2: on a Microsoft Store install, run from ordinary
+    On a Microsoft Store install, run from ordinary
     PowerShell, this used to print "not installed, skipping" and exit 0 while
     the app sat right there. A skip reads to an agent as success.
     """

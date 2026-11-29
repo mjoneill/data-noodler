@@ -1,4 +1,4 @@
-"""#2105: every document has one place in the documentation tree, and can be reached.
+"""Every document has one place in the documentation tree, and can be reached.
 
 The rule: each Markdown file has exactly one parent. Its breadcrumb, on the
 line under its title, names the path from the front-page README down to it,

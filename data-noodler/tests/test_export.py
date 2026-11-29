@@ -156,8 +156,7 @@ class TestTheTempFileHasNoPredictableName(unittest.TestCase):
     O_CREAT|O_EXCL. A symlink planted at that name was refused on POSIX, but
     on Windows a DANGLING link was followed: the write created the link's
     target, full of report data, and os.replace then moved the link itself
-    into place as the user's export (#2011, windows-latest runs 44835530029
-    and 44836263798).
+    into place as the user's export (seen on windows-latest).
 
     The fix is not a better check on the fixed name. It is having no fixed
     name: tempfile.mkstemp picks an unpredictable one, so there is nothing to
@@ -326,11 +325,10 @@ class TestTheReceiptKeepsTheTotal(unittest.TestCase):
 class TestNextStep(unittest.TestCase):
     """What the model should do with this export, as the first thing it reads.
 
-    Michael, 2026-10-05: "most analysts will actually WANT the full data, and
-    cutoffs are going to be a headache." A model given rows decides by itself
-    whether to cut them, and a model given a limit parameter invents a number --
-    a colleague's session announced it had "only the first 1000 rows" of
-    something.
+    Most analysts want the full data, and cutoffs cause trouble. A model given
+    rows decides by itself whether to cut them, and a model given a limit
+    parameter invents a number -- one session announced it had "only the first
+    1000 rows" of something.
 
     The receipt is the one channel that reliably arrives at the moment of
     decision: descriptions can be deferred and instructions dropped, but a tool's
@@ -370,7 +368,7 @@ class TestNextStep(unittest.TestCase):
         self.assertEqual(export.CHAT_ROW_THRESHOLD, 2500)
         self.assertIsNone(self._receipt(self._rows(2500))["next_step"])
 
-    # From review: duplicate_rows must reach the FIRST field, or a
+    # duplicate_rows must reach the FIRST field, or a
     # doubled file still reads all-clear to an agent that stops there.
     def test_repeated_rows_say_do_not_analyze_first(self):
         step = self._receipt(self._rows(4), duplicate_rows=2)["next_step"]

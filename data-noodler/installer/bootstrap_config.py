@@ -2,8 +2,8 @@
 """Generate a machine's ~/.config/data-noodler/config.json.
 
 Every other module in this package reads its paths from that file, which is
-what makes them portable. Nothing until now created it — the author's was
-written by hand months ago, so a colleague had no way to get one.
+what makes them portable. Before this script, nothing created it: the only
+way to get one was to write it by hand.
 
 The interpreter is discovered by reading the console script's shebang rather
 than searching a list of known locations. pipx and uv both put the binary at
@@ -33,7 +33,7 @@ import security_floors  # noqa: E402
 # this string was not, so anyone who hit this wall was handed a command that
 # could not work. google-auth-oauthlib rides along via --with because the
 # consent script needs it and the server itself does not depend on it.
-# -c pins the libraries underneath to the tested, scanned set (#151).
+# -c pins the libraries underneath to the tested, scanned set.
 INSTALL_HINT = (
     "Install it first:\n"
     "  uv tool install analytics-mcp==1.1.0 --with google-auth-oauthlib "
@@ -83,7 +83,7 @@ def detect_analytics_mcp(home=None, platform=None, which=None):
     Searches PATH, then where each platform's documented install puts it. On
     Windows that is the venv windows.md creates -- which is on neither PATH nor
     ~/.local/bin, the only two places this used to look, so the documented
-    Windows install failed at its first real step (round 3, defect 1).
+    Windows install failed at its first real step.
 
     `which` is injectable so a test is not satisfied by whatever analytics-mcp
     happens to be installed on the machine running it.
@@ -102,7 +102,7 @@ def detect_analytics_mcp(home=None, platform=None, which=None):
         candidates = [
             os.path.join(home_mod.new_home(home), "venv", "Scripts",
                          "analytics-mcp.exe"),
-            # #1999: migrate_home.py never moves a venv (it holds absolute
+            # migrate_home.py never moves a venv (it holds absolute
             # paths), so an install from before the rename keeps it here.
             os.path.join(home_mod.legacy_home(home), "venv", "Scripts",
                          "analytics-mcp.exe"),
@@ -234,7 +234,7 @@ def interpreter_can_run_the_servers(interpreter, timeout=60):
 def mint_script_for(home):
     """Absolute path to the consent script the payload installs under home."""
     # An install from before the rename keeps its old home until
-    # migrate_home.py moves it (#1999), so the script is under whichever home
+    # migrate_home.py moves it, so the script is under whichever home
     # this machine has.
     return os.path.join(home_mod.default_home(home), *MINT_SCRIPT_PARTS[2:])
 
@@ -246,7 +246,7 @@ def build_config(home, quota_project=None, binary=None, venv_python=None,
     quota_project is omitted unless explicitly given. Both the GA Data API
     and the GA Admin API work with no quota-project header at all, so there
     is no project that is a correct default for everyone -- and defaulting
-    to the author's own Cloud project would require every colleague to hold
+    to one person's Cloud project would require every user to hold
     serviceusage.services.use there, which they don't and shouldn't need to.
     Pass --quota-project only if you own a Cloud project and want usage
     billed/reported against it.
@@ -302,7 +302,7 @@ def build_config(home, quota_project=None, binary=None, venv_python=None,
     }
     # Optional in config.json: the launchers fall back to searching, and on
     # Windows nothing reads it -- the entry runs venv_python -m
-    # analytics_mcp.server, because Defender can refuse the .exe (#139).
+    # analytics_mcp.server, because Defender can refuse the .exe.
     # Recorded only when actually located, never guessed.
     if binary:
         cfg["analytics_mcp_bin"] = binary
@@ -355,7 +355,7 @@ def write_config(path, cfg, force=False):
             f"({exc}). {path} left untouched.")
     try:
         # 0600 for a new file, the original's mode otherwise; never follows
-        # a planted temp symlink (#157).
+        # a planted temp symlink.
         safe_write.write_atomically(path, text, private=True)
     except safe_write.SafeWriteError as exc:
         raise BootstrapError(str(exc))

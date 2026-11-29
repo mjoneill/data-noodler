@@ -1,10 +1,9 @@
-"""#1998 and #1999: one name for everything that is ours.
+"""One name for everything that is ours.
 
-The package folder was renamed from its working name to data-noodler/ (#1998),
-then every product name followed (#1999). Michael, 2026-11-20: "we can't have
-multiple different names for the same thing. Google names their piece...we
-won't touch that." So analytics-mcp, Google's server, keeps its name, and
-nothing tracked may use one of our old names, except where it names them to
+The package folder was renamed from its working name to data-noodler/, then
+every product name followed. One thing gets one name, and Google's own
+components keep the names Google gave them. So analytics-mcp, Google's
+server, keeps its name, and nothing tracked may use one of our old names, except where it names them to
 retire them from an existing install.
 """
 
@@ -23,7 +22,7 @@ OLD_NAMES = [
     "launch-" + "ga-",
     # google-analytics, except Google's own packages of that name.
     r"google-" + r"analytics(?!-(?:admin|data))",
-    # #1999 slice 2: the install home, its env vars and the sign-in files.
+    # The install home, its env vars and the sign-in files.
     "ga-" + "mcp", "(?-i:GA_" + "MCP_)", r"(?-i:\bGA_" + r"HOME\b)",
     "adc-ga-" + "personal",
 ]
@@ -39,12 +38,12 @@ RETIREMENT = {
     "data-noodler/tests/test_install_payload.py",
     "data-noodler/tests/test_upgrade.py",
     "data-noodler/tests/test_register.py",
-    # slice 2: finding and moving an install whose home has the old name.
+    # Finding and moving an install whose home has the old name.
     "data-noodler/installer/home.py",
     "data-noodler/installer/migrate_home.py",
     "data-noodler/installer/bootstrap_config.py",
     "data-noodler/installer/probe.py",
-    # #2130: reads an old-named install's plugin to report its version.
+    # Reads an old-named install's plugin to report its version.
     "data-noodler/installer/upgrade.py",
     "data-noodler/server/config.py",
     "data-noodler/server/sessions.py",
@@ -66,7 +65,7 @@ def _grep(pattern):
     r = subprocess.run(["git", "grep", "-n", "-I", "-P", pattern], cwd=TOP,
                        capture_output=True, text=True)
     # 0 = matches, 1 = no matches. Anything else means the search did not run,
-    # and an empty result from a search that did not run proves nothing (#2014).
+    # and an empty result from a search that did not run proves nothing.
     if r.returncode not in (0, 1):
         raise RuntimeError("git grep failed (exit %d) for %r: %s"
                            % (r.returncode, pattern, r.stderr.strip()[:200]))
@@ -77,7 +76,7 @@ def _ls_files(*args):
     r = subprocess.run(["git", "ls-files", *args], cwd=TOP, capture_output=True,
                        text=True)
     # A failed ls-files prints nothing, and an empty list of tracked paths
-    # would pass every check below (#2015).
+    # would pass every check below.
     if r.returncode != 0:
         raise RuntimeError("git ls-files failed (exit %d): %s"
                            % (r.returncode, r.stderr.strip()[:200]))

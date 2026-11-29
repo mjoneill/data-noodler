@@ -1,4 +1,4 @@
-"""Doc gates 1, 2, 3, 4 and 6 (decision ce112917, cards #2123 and #2117).
+"""Doc gates 1, 2, 3, 4 and 6.
 
 A fact a program can look up gets a test that fails when a doc and the code
 disagree. Four of these cover the facts the docs state most often:

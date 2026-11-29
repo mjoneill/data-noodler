@@ -1,9 +1,8 @@
-"""#2000: one site in several Search Console forms is the user's choice.
+"""One site in several Search Console forms is the user's choice.
 
-Michael, 2026-11-20: "when working in GSC to always double-check whether the
-user wants the domain data or the property data (if both a domain and a
-property exist). This should be extended to disambiguate between domain and
-http and https versions of a property if all three exist."
+When a site is listed as both a domain property and a URL-prefix property,
+the agent asks which one the user wants, and the same holds across the
+domain, http and https forms when all three exist.
 
 What happened: asked about a site listed as sc-domain:, https:// and http://,
 the agent picked the domain itself and reported from it. The three cover

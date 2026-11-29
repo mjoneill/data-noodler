@@ -11,7 +11,7 @@ set -eu
 
 # The home is the folder this launcher was installed into: bin/'s parent.
 # So a launcher runs from ~/.config/data-noodler after the move and from an
-# install that predates the rename before it, with no fallback logic (#1999).
+# install that predates the rename before it, with no fallback logic.
 DN_HOME="${DATA_NOODLER_HOME:-$(cd "$(dirname "$0")/.." && pwd)}"
 CONFIG="${DATA_NOODLER_CONFIG:-$DN_HOME/config.json}"
 SETUP_HINT="Run the data-noodler-setup skill from Claude Code or Codex to finish installation."
@@ -44,7 +44,7 @@ read_key() {
   # plutil ships with every Mac and reads JSON. /usr/bin/python3 does not
   # always work: on a Mac without the Command Line Tools it is a stub that
   # pops an install dialog and fails, so the servers never started there
-  # (#154; a ChatGPT-only partner Mac, 2026-10-29). A missing or null key is
+  # (seen on a Mac with only the ChatGPT app installed). A missing or null key is
   # an empty string; a leading ~ is expanded as Python's expanduser did.
   v=$(/usr/bin/plutil -extract "$1" raw -o - "$CONFIG" 2>/dev/null) || v=""
   case "$v" in
@@ -82,7 +82,7 @@ fi
 export GRPC_DNS_RESOLVER=native
 # mcp 2.x parses W3C trace context from every inbound message; nothing here
 # exports traces, and opentelemetry-api's tracestate parser had an advisory
-# (CVE-2026-114603, fixed in the pins since #1986). Parsing stays off (#162).
+# (CVE-2026-114603, fixed in the pinned versions). Parsing stays off.
 export OTEL_PROPAGATORS=none
 export DATA_NOODLER_CONFIG="$CONFIG"
 

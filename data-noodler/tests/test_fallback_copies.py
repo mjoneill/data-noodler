@@ -1,13 +1,12 @@
-"""The skill's fallback scripts must fail as gracefully as the server (#2007 R2, R3).
+"""The skill's fallback scripts must fail as gracefully as the server.
 
 The skill ships its own copies of two things the server also does: loading
 config.json (scripts/ga_config.py vs server/config.py) and rendering property
 matches (scripts/lookup_property.py vs server/matching.py). The scripts are
 what an agent falls back on when the MCP tools are unavailable -- usually in a
 terminal, during setup, exactly when a config is most likely to be half
-written. An outside review (2026-11-20) found the server copies had been
-hardened and the script copies had not: a malformed config.json or a short
-snapshot row gave the server a sentence and the scripts a traceback.
+written. The server copies were once hardened and the script copies were
+not: a malformed config.json or a short snapshot row gave the server a sentence and the scripts a traceback.
 
 These tests run the scripts as a user would, as subprocesses, and require a
 plain message and no traceback. The malformed-config cases run against BOTH
@@ -88,7 +87,7 @@ class TestLookupSurvivesADamagedSnapshot(unittest.TestCase):
             f.write(text)
 
     def test_a_short_row_is_shown_with_a_rebuild_hint_not_a_type_error(self):
-        # The row the review named: the name matches, the id is missing.
+        # A short row: the name matches, the id is missing.
         self._snapshot("property_name,account_name,property_id\n"
                        "example.edu,Example\n")
         r = _run("lookup_property.py", ["example.edu"], self.config)
@@ -103,7 +102,7 @@ class TestLookupSurvivesADamagedSnapshot(unittest.TestCase):
     def test_an_empty_id_is_never_offered_as_the_answer(self):
         # A trailing comma -- the most likely hand edit -- gives an EMPTY id,
         # not a missing one. Without the strip() half of property_id() this
-        # printed "Unambiguous: use properties/" (a review mutation).
+        # printed "Unambiguous: use properties/".
         self._snapshot("property_name,account_name,property_id\n"
                        "example.edu,Example,\n")
         r = _run("lookup_property.py", ["example.edu"], self.config)

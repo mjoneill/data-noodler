@@ -43,7 +43,7 @@ class TestCredentialReport(unittest.TestCase):
         self.assertEqual(r["renewal_command"], CMD)
 
     def test_every_renewal_message_names_the_shell_given(self):
-        # #2017: a Windows line runs only in PowerShell, so the message must
+        # A Windows line runs only in PowerShell, so the message must
         # say so rather than "a terminal".
         for age in (None, 6.0, 9.0):
             if age is None:

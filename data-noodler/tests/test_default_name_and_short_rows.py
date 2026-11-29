@@ -1,4 +1,4 @@
-"""Two of the outside review's nits that turned out to matter (#2007).
+"""Default export names stay inside the place; short Search Console rows are padded.
 
 resolve() is the boundary that keeps exports inside approved places. Its
 out_file and session_dir branches check containment; its default-name branch
@@ -45,7 +45,7 @@ class TestTheDefaultNameCannotLeaveThePlace(unittest.TestCase):
     def test_a_plain_name_that_is_a_symlink_out_is_refused(self):
         # The one case only _inside()'s realpath catches: no separator, so
         # basename and dirname both pass it, but base/<name> already exists as
-        # a symlink pointing outside the place (from review).
+        # a symlink pointing outside the place.
         outside = os.path.join(self.home, "outside.csv")
         open(outside, "w").close()
         os.symlink(outside, os.path.join(self.session, "trap.csv"))

@@ -1,4 +1,4 @@
-"""Cohort, realtime and funnel reports to file, and pivoting. Cards #135, #136.
+"""Cohort, realtime and funnel reports to file, and pivoting.
 
 Each returns (columns, rows, meta) for export.write_export, like ga_export.
 None pages: cohort and funnel tables are small by construction, and realtime

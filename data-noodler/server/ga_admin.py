@@ -1,4 +1,4 @@
-"""GA4 property setup and field compatibility. Read-only. Cards #133, #134.
+"""GA4 property setup and field compatibility. Read-only.
 
 Both answer "why does this number look wrong" questions that run_report
 cannot: which fields can be combined at all, and how the property is set up --

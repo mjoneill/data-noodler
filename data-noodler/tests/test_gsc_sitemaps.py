@@ -1,6 +1,6 @@
 """Sitemaps a Search Console property has been sent, read-only.
 
-Card #130. The Sitemaps API was the one read surface of Search Console this
+The Sitemaps API was the one read surface of Search Console this
 package did not reach. It answers "did Google fetch our sitemap, and did it
 choke on it" -- the question that comes right after a page turns out to be
 "Discovered - currently not indexed".

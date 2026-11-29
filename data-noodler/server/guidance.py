@@ -6,7 +6,7 @@ OPPOSITE ways, so a rule that decides which tool gets used belongs in both.
 Some clients drop or truncate server `instructions`, which is why
 SERVER_INSTRUCTIONS is kept short.
 
-Claude Code does the reverse (issue #1). It DEFERS tools: at session start the
+Claude Code does the reverse. It DEFERS tools: at session start the
 model sees only tool names, and a tool's description loads once the tool has
 been chosen. Server instructions are in context all session. So advice placed
 only in a tool's description -- "use export_report instead of run_report" --
@@ -412,8 +412,7 @@ BEHAVIORAL_CONTRACT = """\
 def guide_for(topic):
     """The guidance for one source, or both."""
     # The working rules (export the full data, analyze only from the file)
-    # ride with every topic: a single-source request must not skip them
-    # (#1992).
+    # ride with every topic: a single-source request must not skip them.
     if topic == "ga":
         return f"{REPORTING_GUIDE}\n\n---\n\n{BEHAVIORAL_CONTRACT}"
     if topic == "gsc":

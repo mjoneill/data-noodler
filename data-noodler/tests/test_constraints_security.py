@@ -1,10 +1,9 @@
 """constraints.txt must never pin back below a version known to be vulnerable.
 
-On 2026-10-23 a security review found that the pins captured 2026-09-14 had
-aged into PyJWT 2.13.0 (critical), urllib3 2.7.0, cryptography 49.0.0,
-aiohttp 3.14.3 and a certifi that still trusted the compromised
+An earlier set of pins had aged into PyJWT 2.13.0 (critical), urllib3
+2.7.0, cryptography 49.0.0, aiohttp 3.14.3 and a certifi that still trusted the compromised
 eMudhra/emSign roots. constraints.txt *is* the Windows install path, so every
-Windows install was forced onto them (#151).
+Windows install was forced onto them.
 
 The real check is the OSV scan named in the file's header, run before every
 zip; it needs the network and finds tomorrow's advisories. This test is the
@@ -23,11 +22,11 @@ CONSTRAINTS = os.path.join(ROOT, "installer", "constraints.txt")
 sys.path.insert(0, os.path.join(ROOT, "installer"))
 from security_floors import FLOORS, below_floor, version_key as _version_key  # noqa: E402
 
-# The advisory that was accepted until google-adk 2.15.0 allowed its fix
-# (#1986, 2026-11-20). It must not be ignored again.
+# The advisory that was accepted until google-adk 2.15.0 allowed its fix.
+# It must not be ignored again.
 FORMERLY_ACCEPTED = "CVE-2026-114603"
 
-# The 2026-11-19 scan's findings and the versions that fixed them (#1986).
+# The 2026-11-19 scan's findings and the versions that fixed them.
 # opentelemetry-sdk had no advisory of its own: it moves in lockstep with
 # opentelemetry-api, so it is floored with it.
 FIXED_2026_11 = {"oauthlib": "4.0.1", "pyasn1": "0.6.5",
@@ -87,7 +86,7 @@ class TestTheHeaderCarriesTheScan(unittest.TestCase):
         self.assertIn("-s osv", self.text)
 
     def test_no_advisory_is_ignored_any_more(self):
-        # #1986: every finding now has a fix inside the pins, so the scan
+        # Every finding now has a fix inside the pins, so the scan
         # line carries no exception, and a new advisory fails it.
         self.assertNotIn("--ignore-vuln", self.text)
         self.assertNotIn("ACCEPTED EXCEPTION", self.text)
@@ -118,9 +117,8 @@ class TestTheHeaderCarriesTheScan(unittest.TestCase):
 class TestEveryInstallPathUsesThePins(unittest.TestCase):
     """The pins only protect an install whose commands actually name them.
 
-    Before 2026-10-23 the macOS commands did not, so a Mac got whatever was
-    newest that day and kept it; and no upgrade path touched the libraries at
-    all (#152).
+    The macOS commands once did not, so a Mac got whatever was newest that
+    day and kept it; and no upgrade path touched the libraries at all.
     """
 
     DIST = ROOT
@@ -149,7 +147,7 @@ class TestEveryInstallPathUsesThePins(unittest.TestCase):
         self.assertTrue(pip_lines)
         for line in pip_lines:
             if '"pip @ ' in line:
-                # pip itself is installed by exact URL and sha256 (#163) --
+                # pip itself is installed by exact URL and sha256 --
                 # stronger than a constraint, since the starting pip cannot
                 # be trusted to download anything.
                 self.assertIn("#sha256=", line, line)

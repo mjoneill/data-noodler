@@ -25,8 +25,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 # propagators (the launchers and Windows entries set it too). mcp 2.x parses
 # traceparent/tracestate from every inbound message's _meta, and
 # opentelemetry-api 1.44.0's tracestate parser had a quadratic-regex
-# advisory (CVE-2026-114603), fixed in the pins since #1986. Nothing here
-# exports traces, so the parsing buys nothing and stays off (#162).
+# advisory (CVE-2026-114603), fixed in the pinned versions. Nothing here
+# exports traces, so the parsing buys nothing and stays off.
 os.environ.setdefault("OTEL_PROPAGATORS", "none")
 
 import config
@@ -110,7 +110,7 @@ def _cfg():
 
 
 # The folder the app started this server in. Set by the app, never by the
-# model, so it can name a place to write (#156). Measured 2026-10-25: Claude
+# model, so it can name a place to write. Measured 2026-10-25: Claude
 # Code starts each session's server in that session's project; Claude
 # Desktop chat starts it in "/", which never qualifies.
 try:
@@ -422,7 +422,7 @@ def _write_pivot(path, columns, rows, meta, pivot_on, metrics, overwrite):
                                                      metrics)
         # The true name stays in the sidecar (pivot_on below); the filename
         # gets a Windows-legal spelling, because custom dimensions are named
-        # customEvent:<x> and a colon cannot be in a Windows filename (#2007).
+        # customEvent:<x> and a colon cannot be in a Windows filename.
         safe = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "-", pivot_on)
         wide_path = f"{path[:-len('.csv')]}-by-{safe}.csv"
         r = export.write_export(
@@ -569,7 +569,7 @@ def gsc_list_sites(enrich: bool = False, contains: str = "") -> str:
                 line += f"\n    impressions: {s['impressions']:,}"
         line += f"\n    covers {s['covers']}"
         lines.append(line)
-    # #2000: several forms of one site are several answers. Saying so here,
+    # Several forms of one site are several answers. Saying so here,
     # where the forms are listed, is what stops an agent choosing for them.
     groups = gsc.site_form_groups(sites)
     if len(groups) > AMBIGUOUS_LINES_MAX:

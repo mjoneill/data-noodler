@@ -242,7 +242,7 @@ class TestRun(unittest.TestCase):
 
     def test_row_limit_hit_is_true_when_the_server_cannot_supply_every_row(self):
         # No limit passed, so the export pages to the end -- but this server
-        # holds 1 row while claiming 12,000. Before issue #6 an unlimited query
+        # holds 1 row while claiming 12,000. An unlimited query once
         # was truncated at GA4's default of 10,000; it is now paged instead,
         # and this is the case that is left: a file that still cannot hold
         # every row the query matched must say so rather than look complete.
@@ -368,7 +368,7 @@ class TestExportReportToolWiring(unittest.TestCase):
         import data_noodler
         self.mod = data_noodler
         self.d = tempfile.mkdtemp()
-        # Exports only go to approved places (#156); approve this temp folder.
+        # Exports only go to approved places; approve this temp folder.
         from unittest import mock as _mock
         _p = _mock.patch.object(data_noodler, "_places", return_value=(
             {"sessions": self.d}, "test: sessions folder only"))
@@ -493,7 +493,7 @@ class TestExportReportToolLayerWithTheRealReportCode(unittest.TestCase):
         import data_noodler
         self.mod = data_noodler
         self.d = tempfile.mkdtemp()
-        # Exports only go to approved places (#156); approve this temp folder.
+        # Exports only go to approved places; approve this temp folder.
         from unittest import mock as _mock
         _p = _mock.patch.object(data_noodler, "_places", return_value=(
             {"sessions": self.d}, "test: sessions folder only"))
@@ -539,14 +539,14 @@ def _numbered_response(total, sampled=False, other_row_loss=False):
 
 
 class TestExportFetchesEveryRow(unittest.TestCase):
-    """Issue #6: an export with no limit must contain every row.
+    """An export with no limit must contain every row.
 
     It used to make one request. With no limit GA4 applied its own default of
     10,000, so any larger report produced a CSV that looked complete and was
     not. The receipt flagged it, but a file outlives its receipt -- and the
     people this tool is given to are exactly the ones with large properties.
 
-    This mattered more than it looked: issue #1 routes agents AWAY from the
+    This mattered more than it looked: the guidance routes agents AWAY from the
     upstream run_report because it truncates. Routing them to an export with
     the same flaw would only have moved the problem.
     """
@@ -624,7 +624,7 @@ class TestExportFetchesEveryRow(unittest.TestCase):
 
 
 class TestExportCanDoWhatRunReportCan(unittest.TestCase):
-    """Card #131. The complete-data policy sends models to export_report, but
+    """The complete-data policy sends models to export_report, but
     export_report could not filter on a metric, sort, or compare date ranges.
     run_report could. So a model asked for "pages over 100 views, this year
     against last" either broke the policy -- run_report with a row limit --
@@ -792,7 +792,7 @@ class _TotalsClient:
     With several date ranges GA4 adds a dateRange column, returns one row per
     range, says row_count = the number of ranges, and hands the same rows
     back whatever the offset. The old loop counted that as one combination
-    against a goal of two, fetched again, and wrote every row twice (#1993).
+    against a goal of two, fetched again, and wrote every row twice.
     """
 
     def __init__(self, ranges=("current", "prior30")):
@@ -811,7 +811,7 @@ class _TotalsClient:
 
 
 class TestATotalsExportIsOnePageAndNoDuplicates(unittest.TestCase):
-    """#1993: the fleshandsyntax totals file held each range twice."""
+    """A totals export must not hold each range twice."""
 
     CMP = [{"start_date": "2026-09-20", "end_date": "2026-10-19",
             "name": "prior30"}]
@@ -868,7 +868,7 @@ class TestTheReceiptSaysWhenRowsRepeat(unittest.TestCase):
 
 
 class TestTheExportToolTellsTheAgentAboutRepeats(unittest.TestCase):
-    """#1993: the receipt field only helps if the agent reading it knows
+    """The receipt field only helps if the agent reading it knows
     what a non-zero value means."""
 
     def test_the_tool_doc_names_duplicate_rows_and_forbids_analysis(self):

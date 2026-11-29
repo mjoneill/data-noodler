@@ -1,4 +1,4 @@
-"""Finding Codex and reading its marketplaces (#2132 item 3).
+"""Finding Codex and reading its marketplaces.
 
 probe.py and upgrade.py both ask "is Codex here, and what does it list?".
 One module answers, so the two can't disagree. Everything here is

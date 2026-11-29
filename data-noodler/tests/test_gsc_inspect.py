@@ -77,7 +77,7 @@ class TestInspectRow(unittest.TestCase):
             "https://example.edu/explore",
             "https://search.google.com/search-console/inspect"
             "?resource_id=sc-domain%3Aexample.edu&id=abc",
-            "", "", "",          # rich results: none on this page (#132)
+            "", "", "",          # rich results: none on this page
         ])
 
     def test_a_reorder_of_one_side_only_is_visible_as_a_mismatch(self):
@@ -219,7 +219,7 @@ class TestInspectUrls(unittest.TestCase):
 
 
 class TestRichResults(unittest.TestCase):
-    """Card #132. inspectionResult.richResultsResult was dropped, so "why did
+    """inspectionResult.richResultsResult was dropped, so "why did
     our rich snippets disappear" could not be answered. Shape as returned live
     on 2026-10-07 for a video page; issues sit under each item.
     """

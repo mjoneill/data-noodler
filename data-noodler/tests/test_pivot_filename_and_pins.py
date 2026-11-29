@@ -1,21 +1,21 @@
-"""Three findings from the 2026-11-20 outside review (#2007 R4, R5, R6).
+"""A pivot's Windows filename, the aiohttp floor, and the analytics-mcp pin.
 
-R4  A pivot's filename was built from the raw dimension name. GA custom
+1.  A pivot's filename was built from the raw dimension name. GA custom
     dimensions are named customEvent:<x> / customUser:<x>, and a colon is
     illegal in a Windows filename. The long export already survived (export
     wraps the OSError as ExportError, which _write_pivot catches), so only the
     pivot was lost -- on Windows, for exactly the dimensions people define
     themselves.
 
-R5  security_floors.py carries an aiohttp floor, but aiohttp is not in the
+2.  security_floors.py carries an aiohttp floor, but aiohttp is not in the
     supported install: only optional extras (google-auth[aiohttp],
     google-adk[mcp], ...) ask for it, and constraints.txt does not pin it.
-    A reviewer recommended, and the maintainer adopted: do not add an unused
-    dependency to make the floor "fire". Keep the floor -- probe.py applies it to whatever is installed --
-    and make the contract explicit: if aiohttp ever enters the pins, this
-    fails, and whoever re-captured them decides on purpose.
+    An unused dependency is not added just to make the floor "fire". The
+    floor stays -- probe.py applies it to whatever is installed -- and the
+    contract is explicit: if aiohttp ever enters the pins, this fails, and
+    whoever re-captured them decides on purpose.
 
-R6  analytics-mcp's version is written in seven code and workflow sites. A
+3.  analytics-mcp's version is written in seven code and workflow sites. A
     bump that missed upgrade.py would install a different analytics-mcp from
     the one the pins were captured and tested against, and nothing would fail.
 """

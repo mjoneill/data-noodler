@@ -137,7 +137,7 @@ class TestTheInstallerAcceptsBlankTeamFields(unittest.TestCase):
 
 
 class TestBlankTeamFieldsAreAFinishedSetup(unittest.TestCase):
-    """Review of a3a95e3: docs that route on "blank" or say "fill every
+    """Docs that route on "blank" or say "fill every
     blank" make an intentionally blank just-me profile look unfinished, and the
     report step must not ask a just-me user to send a report to nobody."""
 
@@ -156,7 +156,7 @@ class TestBlankTeamFieldsAreAFinishedSetup(unittest.TestCase):
         self.assertRegex(text, r"(?is)if `install_reports_to` is blank.{0,200}skip sending")
 
     def test_a_just_me_report_can_still_reach_the_project_by_the_users_choice(self):
-        # #2007: in the public preview, a stranger's report is the most useful
+        # In the public preview, a stranger's report is the most useful
         # feedback there is, and not everyone has a GitHub account. The skill
         # offers both doors, once, and never sends anything itself.
         text = read("skills", "data-noodler-setup", "SKILL.md")

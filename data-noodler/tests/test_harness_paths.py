@@ -98,7 +98,7 @@ class TestClaudeDesktopOnMacOS(unittest.TestCase):
 
 
 class TestWhyThisDesktopFolder(unittest.TestCase):
-    """#2132 item 8: when two Claude Desktop data folders exist, the upgrade
+    """When two Claude Desktop data folders exist, the upgrade
     plan says which one it chose and why, instead of naming one silently."""
 
     def setUp(self):
@@ -221,7 +221,7 @@ class TestPlatformDefaulting(unittest.TestCase):
 
 
 class TestMicrosoftStoreClaudeDesktop(unittest.TestCase):
-    """Round 3, defect 2: a Store-packaged Claude Desktop was invisible.
+    """A Store-packaged Claude Desktop must be found.
 
     MSIX virtualises AppData. %APPDATA%\\Claude resolves ONLY for processes
     inside the app container; the real directory is

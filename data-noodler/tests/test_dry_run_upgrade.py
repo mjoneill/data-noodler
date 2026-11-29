@@ -1,4 +1,4 @@
-"""The upgrade rehearsal's own logic, without installing anything (#2108).
+"""The upgrade rehearsal's own logic, without installing anything.
 
 tests/dry_run_upgrade.sh builds an old install and upgrades it for real, with
 real downloads, so it runs outside this suite. It failed before it began,
@@ -90,8 +90,8 @@ class TestFindingABasePython(unittest.TestCase):
         return _lib("find_base_python", env=env)
 
     def test_homebrews_python_is_found_with_nothing_set(self):
-        # The first failure in #2108: python3.12 in Homebrew's folder, not on
-        # PATH, no variable naming it.
+        # python3.12 in Homebrew's folder, not on PATH, no variable naming it.
+        # The rehearsal once failed here.
         brewed = _fake_python(os.path.join(self.brew, "python3.12"), "3.12\n")
         p = self._find()
         self.assertEqual(p.returncode, 0, p.stderr)
@@ -250,8 +250,7 @@ class TestTheOldCommit(unittest.TestCase):
                 self.assertEqual(p.stdout.strip(), self.first)
 
     def test_a_commit_that_is_not_there_is_a_failure(self):
-        # The second failure in #2108: the old default named a commit this
-        # repository never had.
+        # The old default once named a commit this repository never had.
         for given in ("be5bc78", "0" * 40, "", "--all", "no such thing"):
             with self.subTest(given=given):
                 p = self._resolve(given)
@@ -271,8 +270,7 @@ class TestTheOldCommit(unittest.TestCase):
             self._call(has, self.repo, self.before).returncode, 0)
 
     def test_the_pin_comes_from_the_old_commits_own_constraints(self):
-        # The third failure in #2108: analytics-mcp==0.7.0 was written into
-        # the script. Each commit says which version it installs.
+        # analytics-mcp==0.7.0 was once written into the script. Each commit says which version it installs.
         read = ('git -C "$1" show "$2:%s" > "$3"; '
                 'pinned_requirement "$3" analytics-mcp' % PACKAGE_FILE)
         d = tempfile.mkdtemp()

@@ -87,7 +87,7 @@ class TestLoad(unittest.TestCase):
         self.assertIn("must be a string", str(ctx.exception))
 
     def test_quota_project_is_not_required(self):
-        # A colleague does not own the author's Cloud project, so a config
+        # A user does not own anyone else's Cloud project, so a config
         # generated for them has no quota_project at all. Requiring it here
         # would make every such install fail to load.
         self.assertNotIn("quota_project", config.REQUIRED)
@@ -135,7 +135,7 @@ class TestRenewalCommand(unittest.TestCase):
         self.assertNotIn(".claude/skills", cmd)
 
     def test_a_mint_script_under_the_old_plugin_layout_is_followed(self):
-        # #1999: config.json written before the rename names the script under
+        # A config.json written before the rename names the script under
         # plugins/ga-analytics/skills/google-analytics/. The reinstall renames
         # those folders, so the command must name where it now is.
         cfg = dict(GOOD)
@@ -146,7 +146,7 @@ class TestRenewalCommand(unittest.TestCase):
                       "/skills/data-noodler/scripts/mint_adc.py", cmd)
 
     def test_a_windows_mint_script_under_the_old_plugin_layout_is_followed(self):
-        # #2055: the pre-rename installer built mint_script with os.path.join,
+        # The pre-rename installer built mint_script with os.path.join,
         # so a Windows config.json holds backslashes, and the reinstall keeps
         # that config. The rename must be followed in that form too.
         old = ("C:\\Users\\you\\.config\\x\\marketplace\\plugins\\ga-" "analytics"
@@ -157,7 +157,7 @@ class TestRenewalCommand(unittest.TestCase):
             "\\skills\\data-noodler\\scripts\\mint_adc.py")
 
     def test_an_already_renamed_mint_script_is_left_alone(self):
-        # #2055: following the rename must not touch a path that has none.
+        # Following the rename must not touch a path that has none.
         for path in ("/h/.config/data-noodler/marketplace/plugins/data-noodler"
                      "/skills/data-noodler/scripts/mint_adc.py",
                      "C:\\Users\\you\\.config\\data-noodler\\marketplace\\plugins"
@@ -165,7 +165,7 @@ class TestRenewalCommand(unittest.TestCase):
             self.assertEqual(config.mint_script({"mint_script": path}), path)
 
     def test_the_fallback_follows_an_install_that_predates_the_rename(self):
-        # #1999: until migrate_home.py moves it, the payload is in the old
+        # Until migrate_home.py moves it, the payload is in the old
         # home, so that is where the renewal command must point.
         h = tempfile.mkdtemp()
         old = os.path.join(h, ".config", "ga-" "mcp")
@@ -176,7 +176,7 @@ class TestRenewalCommand(unittest.TestCase):
             old + os.sep), config.default_mint_script(home=h))
         new = os.path.join(h, ".config", "data-noodler")
         os.makedirs(new)
-        # An empty new folder changes nothing (review of PR #5).
+        # An empty new folder changes nothing.
         self.assertTrue(config.default_mint_script(home=h).startswith(old + os.sep))
         with open(os.path.join(new, "config.json"), "w") as f:
             f.write("{}")
@@ -223,7 +223,7 @@ class TestRenewalCommand(unittest.TestCase):
 
 
 class TestTheRenewalLineRunsInTheShellTheUserIsSentTo(unittest.TestCase):
-    """#2017, measured on windows-latest (run 44884961837): the quoted line
+    """Measured on windows-latest: the quoted line
     is a parse error in Windows PowerShell 5.1 and pwsh 7, and runs with a
     leading "& " in both; cmd.exe runs it bare and rejects the "& ". The
     Windows guide sends users to PowerShell, so that is the form given."""
@@ -254,7 +254,7 @@ class TestSessionsRoot(unittest.TestCase):
         cfg = dict(GOOD)
         cfg["sessions_root"] = "~/Desktop/work"
         # normpath, as sessions_root does: expanduser alone gives
-        # C:\Users\x/Desktop/work on Windows (#2008).
+        # C:\Users\x/Desktop/work on Windows.
         self.assertEqual(config.sessions_root(cfg),
                          os.path.normpath(os.path.expanduser("~/Desktop/work")))
 

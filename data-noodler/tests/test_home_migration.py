@@ -1,4 +1,4 @@
-"""#1999 slice 2: the install home is ~/.config/data-noodler.
+"""The install home is ~/.config/data-noodler.
 
 An existing machine has ~/.config/ga-mcp, holding config.json (which names
 the person's Google sign-in), the installed servers and the personal guard's
@@ -93,9 +93,8 @@ class TestEveryReaderFindsTheHome(unittest.TestCase):
 
 
 class AnEmptyNewHomeChangesNothing(unittest.TestCase):
-    """Review of PR #5: readers chose the new home on isdir(), so
-    an empty ~/.config/data-noodler flipped them all away from the real
-    install. They decide on what a home holds, not on whether it exists."""
+    """Readers once chose the new home on isdir(), so an empty
+    ~/.config/data-noodler flipped them all away from the real install. They decide on what a home holds, not on whether it exists."""
 
     def setUp(self):
         self.h = _fake_home()
@@ -131,7 +130,7 @@ class TheGuardDiffersOnPurpose(unittest.TestCase):
 
 
 class TheRenamedScriptFoldersAreFollowedInEitherForm(unittest.TestCase):
-    # #2055: a Windows config.json from before the rename holds backslashes.
+    # A Windows config.json from before the rename holds backslashes.
     def _rewrite(self, value):
         return migrate_home._rewrite(value, "/nowhere", "/nowhere2",
                                      "~/nowhere", "~/nowhere2")
@@ -241,7 +240,7 @@ class TestTheMove(unittest.TestCase):
 
 
 class UndoIsAsCarefulAsTheMove(unittest.TestCase):
-    """#2009: undo() renames the home back out from under anything running
+    """undo() renames the home back out from under anything running
     from it, so it refuses for the same reason migrate() does."""
 
     def setUp(self):
@@ -261,7 +260,7 @@ class UndoIsAsCarefulAsTheMove(unittest.TestCase):
 
     def test_undo_restores_config_json_atomically(self):
         # A kill mid-copy truncated config.json; the backup survived, but
-        # the home was left unreadable (PR #22 review).
+        # the home was left unreadable.
         from unittest import mock
         with mock.patch.object(migrate_home.safe_write, "write_atomically",
                                wraps=migrate_home.safe_write.write_atomically
@@ -274,7 +273,7 @@ class UndoIsAsCarefulAsTheMove(unittest.TestCase):
 
 
 class TheMoveWritesAtomically(unittest.TestCase):
-    """#2009: config.json and the move record were written with a plain
+    """config.json and the move record were written with a plain
     open(), so a kill mid-write left a truncated file. The rollback path
     cannot help with a kill; only an atomic write can."""
 
@@ -364,7 +363,7 @@ class TestThePersonalGuardFollowsTheHome(unittest.TestCase):
              os.path.join(REPO, "tools")],
             capture_output=True, text=True,
             # USERPROFILE too: expanduser reads it, not HOME, on Windows,
-            # so without it "~" stayed unexpanded there (#2008).
+            # so without it "~" stayed unexpanded there.
             env={"HOME": h, "USERPROFILE": h,
                  "PATH": os.environ.get("PATH", "")})
         return out.stdout.strip()

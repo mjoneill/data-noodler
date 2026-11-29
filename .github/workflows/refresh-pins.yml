@@ -22,7 +22,7 @@ permissions:
 
 env:
   # EDIT BUMPS AND RELEASE FOR EACH REFRESH. As committed they describe the
-  # last one (#1986 slice 2, 2026-11-20: analytics-mcp 0.8.0 -> 1.1.0, whose
+  # last one (analytics-mcp 0.8.0 -> 1.1.0, whose
   # requirements the existing pins already met); pushing a refresh/** branch
   # unedited just re-runs it.
   # name==version, space-separated: the only pins this run changes.

@@ -1,9 +1,9 @@
-"""#2018: every documented consent line has a PowerShell form that runs.
+"""Every documented consent line has a PowerShell form that runs.
 
 The consent script (mint_adc.py) is the one step a person runs by hand,
 at setup and again every week. The documents gave it only as a bash block:
 a quoted path at the start of a line is a parse error in Windows PowerShell
-5.1 and pwsh 7 (measured for #2017), and "~" is not expanded in an argument
+5.1 and pwsh 7 (measured), and "~" is not expanded in an argument
 to a native program. The Windows guide sends people to PowerShell, so each
 bash consent line needs a PowerShell twin, and that twin must run.
 
@@ -26,7 +26,7 @@ DOCS = (os.path.join("skills", "data-noodler-setup", "SKILL.md"),)
 FENCE = re.compile(r"^```(\w*)\n(.*?)^```", re.S | re.M)
 SCRIPT_TAIL = ("marketplace", "plugins", "data-noodler", "skills",
                "data-noodler", "scripts", "mint_adc.py")
-# #2106: in the repo, before anything is installed, the skill is at
+# In the repo, before anything is installed, the skill is at
 # skills/data-noodler/; the install places it inside the plugin.
 REPO_SCRIPT_TAIL = ("skills", "data-noodler", "scripts", "mint_adc.py")
 

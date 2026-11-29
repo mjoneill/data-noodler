@@ -1,8 +1,8 @@
-"""#1994: a Search Console export that repeats rows says so.
+"""A Search Console export that repeats rows says so.
 
-#1993 taught GA exports to count rows that repeat a full key, because a
+GA exports count rows that repeat a full key, because a
 server that ignores or resets its paging offset writes a doubled file whose
-sums are inflated, and the receipt read all-clear. Search Console pages with
+sums are inflated, and the receipt would read all-clear. Search Console pages with
 its own startRow loop, which had neither that count nor a way out: a server
 that ignored startRow and kept sending the same full page would be asked
 again forever.

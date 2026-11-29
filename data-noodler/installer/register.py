@@ -19,16 +19,16 @@ GRPC_RESOLVER = "native"
 
 # mcp 2.x parses W3C trace context (traceparent/tracestate) from every inbound
 # message. Nothing here exports traces, and opentelemetry-api's tracestate
-# parser had an advisory (CVE-2026-114603), fixed in the pins since #1986,
+# parser had an advisory (CVE-2026-114603), fixed in the pinned versions,
 # and both servers still run with the parsing off, as defence in depth.
 # On POSIX the launchers export it
-# too; on Windows the entry is the only place it can be set (#162).
+# too; on Windows the entry is the only place it can be set.
 OTEL_PROPAGATORS = "none"
 
 # analytics-mcp 1.0+ enables its write tools, and asks Google for the edit
 # scope, when ANALYTICS_MCP_ALLOW_WRITE is truthy. This package is read-only
 # by design, so every entry sets it false: an inherited variable must not be
-# able to turn writes on (#1986).
+# able to turn writes on.
 ANALYTICS_MCP_ALLOW_WRITE = "false"
 
 
@@ -47,7 +47,7 @@ def _windows_entries(ga_home, venv_python, adc_file):
     pip builds venv\\Scripts\\analytics-mcp.exe on each machine, so no other
     machine has ever seen it, and Defender's "block low-prevalence
     executables" ASR rule refuses it: "[WinError 5] Access is denied" on a
-    managed machine, 2026-10-09 (#139). python.exe is a signed, widely seen
+    managed machine, 2026-10-09. python.exe is a signed, widely seen
     program and analytics_mcp/server.py has a __main__ guard, so `-m` starts
     the same server the console script would.
 
@@ -167,7 +167,7 @@ def _backup(path):
             "backup in place.")
 
 
-# #1999: names this package used to register under. Each install removes
+# Names this package used to register under. Each install removes
 # them, so an app never shows the old name beside the new one.
 LEGACY_SERVERS = ("ga-companion",)
 
@@ -209,7 +209,7 @@ def register_json(config_path, servers):
 
     if not added and not updated and not removed:
         # Nothing to write -- but still undo what earlier versions did: their
-        # plain open() left this file readable by every account (#157).
+        # plain open() left this file readable by every account.
         _make_private(config_path)
         return {"changed": False, "backup": None, "added": [], "updated": [],
                 "removed": []}
@@ -230,7 +230,7 @@ def register_json(config_path, servers):
                             + (f"; backup at {backup}." if backup else "."))
     try:
         # Keeps the original's permissions (0600 stays 0600), refuses a
-        # planted symlink, and writes through a symlinked config (#157).
+        # planted symlink, and writes through a symlinked config.
         safe_write.write_atomically(config_path, text, private=True)
     except safe_write.SafeWriteError as exc:
         raise RegisterError(

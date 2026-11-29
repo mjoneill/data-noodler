@@ -1,7 +1,7 @@
-"""The identity guard's controls (#1996), against real git pushes to a local
+"""The identity guard's controls, against real git pushes to a local
 bare remote and against the CI mode. Every identity here is invented.
 
-The tag controls (#2003) are written against one trap: a refusal can
+The tag controls are written against one trap: a refusal can
 masquerade as coverage. A push that fails because git itself failed looks,
 to a test that only asks for "non-zero", exactly like a guard that refused.
 So each refusal here is pinned to the guard's own sentence and its own exit
@@ -22,14 +22,13 @@ HOOKS = os.path.join(TOOLS, "hooks")
 
 NOREPLY = "12345+someone@users.noreply.github.com"
 MACHINE = "someone@someones-Mac-mini.local"
-# #2001: a seat's plus-address is the project's identity (as in manyhands);
-# a bare mailbox is not.
+# A plus-address is an accepted project identity; a bare mailbox is not.
 SEAT = "someone+seat@" + "example.com"
 MAILBOX = "someone@" + "example.com"
 MACHINE_TAGGED = "someone+seat@someones-Mac-mini.local"
 ZERO = "0" * 40
 
-# The guard's own words (#2003). A test that only sees a non-zero exit cannot
+# The guard's own words. A test that only sees a non-zero exit cannot
 # tell these three outcomes apart; these strings and the exit codes can.
 TAGGER_REFUSAL = "the tagger email is not a seat or noreply address"
 ERROR = "IDENTITY-GUARD error"
@@ -155,7 +154,7 @@ class TestPrePush(unittest.TestCase):
         self.assertIn("IDENTITY-GUARD", r.stderr)
 
     def test_a_mailbox_committer_is_refused_even_with_a_noreply_author(self):
-        # The #1989 case: a rebase restamped only the committer.
+        # A rebase can restamp only the committer.
         self.repo.commit("a.txt", "a\n", "bad", NOREPLY, committer=MAILBOX)
         r = self.repo.push()
         self.assertNotEqual(r.returncode, 0)
@@ -174,8 +173,7 @@ class TestPrePush(unittest.TestCase):
         self.assertIn("+<seat>@", r.stderr)
         self.assertIn("users.noreply.github.com", r.stderr)
 
-    def test_a_seat_plus_address_goes_through(self):
-        # #2001: the same identity the seats use in manyhands.
+    def test_a_plus_address_goes_through(self):
         self.repo.commit("a.txt", "a\n", "ok", SEAT)
         r = self.repo.push()
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -193,7 +191,7 @@ class TestPrePush(unittest.TestCase):
 
 
 class TestAllowed(unittest.TestCase):
-    """The rule itself, address by address (#2001)."""
+    """The rule itself, address by address."""
 
     def setUp(self):
         sys.path.insert(0, TOOLS)
@@ -263,7 +261,7 @@ class TestCiMode(unittest.TestCase):
 
 
 class TestTagsPrePush(unittest.TestCase):
-    """#2003: an annotated tag is its own object with its own tagger, and a
+    """An annotated tag is its own object with its own tagger, and a
     push publishes it. Real tags, pushed to a real bare remote through the
     real hook."""
 
@@ -367,7 +365,7 @@ class TestTagsPrePush(unittest.TestCase):
         self.assertRefusedByTheGuard(self.repo.push_tag("outer"), "inner")
 
     def test_a_wrapped_bad_tag_is_named_beside_its_own_id(self):
-        # #2125: the bad tagger is on the inner tag, so the refusal names the
+        # The bad tagger is on the inner tag, so the refusal names the
         # inner tag with the inner tag's id, and says which pushed tag led to
         # it. Naming the outer tag sent the fixer to the wrong object.
         inner = self.repo.tag("inner", MACHINE)
@@ -405,7 +403,7 @@ class TestTagsPrePush(unittest.TestCase):
         return inner, r
 
     def test_a_wrapped_tags_own_name_is_printed_only_when_it_is_plain(self):
-        # From review: the name inside a tag object is free text,
+        # The name inside a tag object is free text,
         # and CI logs are public. A name a ref could not hold (a control
         # character, a space) or one holding an address is not printed.
         inner, r = self._wrapped_hand_made(
@@ -445,7 +443,7 @@ class TestTagsPrePush(unittest.TestCase):
 
 
 class TestTagsCiMode(unittest.TestCase):
-    """#2003: both CI modes read every annotated tag the checkout holds."""
+    """Both CI modes read every annotated tag the checkout holds."""
 
     def setUp(self):
         self.root = tempfile.mkdtemp()
@@ -480,7 +478,7 @@ class TestTagsCiMode(unittest.TestCase):
         self.assertIn("0 of 0 commit(s) and 1 of 1 annotated tag(s)", r.stderr)
 
     def test_since_with_no_value_checked_nothing_and_says_so(self):
-        # #2125: a missing value is a case where nothing was checked, so it is
+        # A missing value is a case where nothing was checked, so it is
         # the "failed" outcome (2) with a usage line, not a refusal (1) and
         # not a traceback.
         r = self.repo.guard("--since")
@@ -491,7 +489,7 @@ class TestTagsCiMode(unittest.TestCase):
         self.assertNotIn(CLEAN, r.stderr)
 
     def test_since_followed_by_another_flag_checked_nothing(self):
-        # From review: "--since --all" never reaches the check, because
+        # "--since --all" never reaches the check, because
         # --all is read first, so this uses a flag the guard does not know.
         r = self.repo.guard("--since", "--verbose")
         self.assertEqual(r.returncode, FAILED, r.stderr)
@@ -506,7 +504,7 @@ class TestTagsCiMode(unittest.TestCase):
 
 
 class TestAFailureIsNotAPass(unittest.TestCase):
-    """#2003: when git cannot answer, the guard has checked nothing. That is
+    """When git cannot answer, the guard has checked nothing. That is
     reported as an error with its own exit code (2), distinct both from a
     refusal (1) and from a clean pass (0)."""
 

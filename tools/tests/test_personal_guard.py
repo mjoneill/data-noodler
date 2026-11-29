@@ -33,7 +33,7 @@ class Repo:
         self.work = os.path.join(root, "work")
         git(root, "init", "-q", "--bare", self.bare)
         git(root, "init", "-q", "-b", "main", self.work)
-        # A noreply identity: the same pre-push hook runs the identity guard (#1996).
+        # A noreply identity: the same pre-push hook runs the identity guard.
         for k, v in (("user.name", "t"), ("user.email", "1+t@users.noreply.github.com"),
                      ("commit.gpgsign", "false")):
             git(self.work, "config", k, v)
@@ -252,7 +252,7 @@ class TheGuardFollowsTheInstallHome(unittest.TestCase):
         self._assert_refused(self._repo_with_home("data-noodler"))
 
     def test_an_empty_new_home_does_not_hide_the_lists_in_the_old(self):
-        # Review of PR #5: a mkdir, an aborted move or any tool
+        # A mkdir, an aborted move or any tool
         # creating the folder used to flip the guard to an empty home.
         self._assert_refused(self._repo_with_home("ga-" "mcp", empty_new=True))
 

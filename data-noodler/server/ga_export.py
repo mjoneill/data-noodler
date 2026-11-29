@@ -310,13 +310,13 @@ def run(property_id, start_date, end_date, metrics, dimensions,
     # Page with offset until every row the query matched is in hand, or the
     # caller's own limit is reached. This used to be a single request, so an
     # export with no limit got GA4's default of 10,000 rows and wrote a CSV
-    # that looked complete and was not (issue #6).
+    # that looked complete and was not.
     #
     # Paging counts dimension COMBINATIONS, not rows. With one date range they
     # are the same. With several, GA4's limit, offset and row_count all count
     # combinations and each comes back as one row per range -- measured
     # 2026-10-07: row_count 1,831, rows 3,662. Offsetting by rows returned
-    # skipped half the data without an error (card #131).
+    # skipped half the data without an error.
     columns, rows = None, []
     row_count, pages, quota, units = 0, 0, None, 0
     sampled = other_row_loss = False
@@ -347,7 +347,7 @@ def run(property_id, start_date, end_date, metrics, dimensions,
             # No dimensions means one combination: every range's total, all
             # on this page. GA4's row_count here counts the ranges, and it
             # hands the same rows back at any offset, so paging on wrote every
-            # row twice (#1993, measured 2026-11-20).
+            # row twice (measured 2026-11-20).
             row_count = 1 if page_rows else 0
             break
 
@@ -360,7 +360,7 @@ def run(property_id, start_date, end_date, metrics, dimensions,
 
     # A GA4 report never repeats a full dimension key (dateRange included),
     # so a repeat means paging went wrong. Counted so the receipt says so
-    # instead of reading all-clear over a doubled file (#1993).
+    # instead of reading all-clear over a doubled file.
     duplicate_rows = 0
     if rows:
         duplicate_rows = len(rows) - len({tuple(r[:n_dim_cols]) for r in rows})

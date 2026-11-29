@@ -32,7 +32,7 @@ def make_repo(root=None, extra=None):
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, f"{name}.txt"), "w", encoding="utf-8") as f:
             f.write(name)
-    # #2106: the analytics skill, which the install places inside the plugin.
+    # The analytics skill, which the install places inside the plugin.
     skill = os.path.join(dist, *install.SKILL_SRC)
     os.makedirs(skill, exist_ok=True)
     with open(os.path.join(skill, "SKILL.md"), "w", encoding="utf-8") as f:
@@ -215,9 +215,9 @@ class TestPayloadCopyLeavesARollback(unittest.TestCase):
 class TestDryRun(unittest.TestCase):
     """Show every path that would be touched, then touch nothing.
 
-    Asked for by Michael on card #68: "I worry about any script removing
-    files, overwriting anything... I am concerned about ooopsies." An install
-    that can be read before it is run is the answer to that, and it is also
+    A script that removes or overwrites files can make mistakes nobody sees
+    until afterward. An install that can be read before it is run guards
+    against that, and it is also
     what lets a Claude Code session review the plan rather than discover it.
     """
 
@@ -261,8 +261,7 @@ class TestDryRun(unittest.TestCase):
 
 
 class TestTheInstallerNeverRemovesBackups(unittest.TestCase):
-    """Michael, 2026-10-06: "I just don't want to be in the business of removing
-    something like that via script."
+    """Removing backups is left to a person, never to a script.
 
     The installer used to prune payload rollbacks to the three most recent --
     shutil.rmtree of whatever was older. It now removes no backup of any kind.

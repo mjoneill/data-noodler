@@ -18,7 +18,7 @@ def credential_report(adc_path, renewal_command, now=None, shell="a terminal"):
     """Describe the credential's remaining life and what to do about it.
 
     `shell` names where `renewal_command` runs ("PowerShell" on Windows,
-    where the line only runs there -- #2017)."""
+    where the line only runs there)."""
     now = time.time() if now is None else now
 
     if not os.path.exists(adc_path):

@@ -21,8 +21,8 @@ LAUNCHERS = ["launch-data-noodler", "launch-analytics-mcp"]
 def setUpModule():
     # The launchers are POSIX sh scripts and nothing on Windows runs them:
     # a Windows registration names the venv interpreter directly
-    # (register._windows_entries). Codex on Windows, which would run them,
-    # is #2012 (#2008).
+    # (register._windows_entries). The Codex plugin's entries do run them,
+    # and that path is not tested on Windows.
     if sys.platform.startswith("win"):
         raise unittest.SkipTest("the launchers are POSIX sh scripts")
 
@@ -94,8 +94,7 @@ class TestNoUnpinnedFallback(unittest.TestCase):
 
     Its last resort used to be `uv tool run analytics-mcp`: unpinned, so a
     machine that reached it resolved the newest release at every launch -- a
-    supply-chain exposure, and a version nobody had tested (#153, 2026-10-23
-    security review). An install that reaches that point is not one the docs
+    supply-chain exposure, and a version nobody had tested. An install that reaches that point is not one the docs
     describe, so the launcher now fails with the setup hint instead.
     """
 
@@ -136,7 +135,7 @@ class TestNoUnpinnedFallback(unittest.TestCase):
 
 
 class TestNoPythonNeededToReadTheConfig(unittest.TestCase):
-    """#154, measured 2026-10-29 on a ChatGPT-only partner Mac: without
+    """Seen on a Mac with only the ChatGPT app installed: without
     Apple's command-line tools /usr/bin/python3 is a stub that pops an
     install dialog and fails, so launchers that read config.json with it
     never started a server there. They now use /usr/bin/plutil."""
@@ -204,9 +203,8 @@ class TestNoPythonNeededToReadTheConfig(unittest.TestCase):
 
 
 class TestTheLauncherSaysWhatIsActuallyWrong(unittest.TestCase):
-    """Review, 2026-11-09: read_key maps every plutil failure to an empty
-    string, so a damaged config.json, or a macOS without `plutil -extract
-    ... raw`, was reported as a missing interpreter or credential with a
+    """read_key used to map every plutil failure to an empty string, so a
+    damaged config.json, or a macOS without `plutil -extract ... raw`, was reported as a missing interpreter or credential with a
     blank path -- which sends people to reinstall or re-mint."""
 
     def _run(self, name, config_text, **env):
