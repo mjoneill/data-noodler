@@ -7,14 +7,17 @@ on its own. Idempotent: safe to re-run after editing the source.
 
 import argparse
 import glob
+import json
 import datetime
 import os
 import re
 import shutil
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import codex_cli  # noqa: E402
 import harness_paths
 import install_record
 import home as home_mod
@@ -210,6 +213,25 @@ def describe_payload_plan(repo_root, ga_home, home=None):
     return lines
 
 
+PLUGIN_SERVERS = ("plugins", "data-noodler", ".mcp.json")
+
+
+def empty_plugin_servers(marketplace_dir):
+    """Give the installed Codex plugin an empty server list.
+
+    The plugin's servers start through /bin/sh, which native Windows does
+    not have, and a plugin's servers take their start command from the
+    plugin, so a server added to Codex directly under the same name may
+    not replace them. On Windows the servers are added directly instead
+    (register.codex_add_commands), and the plugin keeps only the skill.
+    The file stays, empty, because plugin.json names it.
+    """
+    with open(os.path.join(marketplace_dir, *PLUGIN_SERVERS), "w",
+              encoding="utf-8") as f:
+        json.dump({"mcpServers": {}}, f, indent=2)
+        f.write("\n")
+
+
 def install_payload(repo_root, ga_home, home=None, platform=None):
     """Copy server/, bin/ and marketplace/ into ga_home. Returns paths.
 
@@ -260,6 +282,8 @@ def install_payload(repo_root, ga_home, home=None, platform=None):
                             ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
             if name == "marketplace":
                 place_plugin_skill(src_root, staging)
+                if platform.startswith("win"):
+                    empty_plugin_servers(staging)
             with open(os.path.join(staging, MARKER), "w", encoding="utf-8") as f:
                 f.write("Written by Data Noodler's install.py. Its presence is what "
                         "permits this directory to be replaced by a reinstall.\n")
@@ -463,6 +487,27 @@ def _print_backup_report(ga_home, targets):
         print(report)
 
 
+def print_codex_commands(entries, platform=None, find=None):
+    """Print the commands that add both servers to Codex, on Windows.
+
+    Printed, never run: the agent runs them with the user, so a refusal from
+    Codex is read where it happens. Elsewhere Codex gets the servers from its
+    plugin and there is nothing to print.
+    """
+    platform = sys.platform if platform is None else platform
+    if not platform.startswith("win"):
+        print("codex: its servers come from the plugin on this system; "
+              "nothing to add")
+        return
+    codex, _ = (find or codex_cli.find_codex)(platform)
+    if not codex:
+        print("codex: not installed, skipping")
+        return
+    print("codex: run each of these, then `codex mcp list`:")
+    for argv in register.codex_add_commands(codex, entries):
+        print("  " + subprocess.list2cmdline(argv))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--repo-root", default=os.path.dirname(os.path.dirname(
@@ -470,7 +515,8 @@ def main():
     ap.add_argument("--home", "--ga-home", dest="ga_home",
                     default=home_mod.default_home())
     ap.add_argument("--targets", default="claude_code,claude_desktop",
-                    help="comma-separated: claude_code, claude_desktop")
+                    help="comma-separated: claude_code, claude_desktop, "
+                         "codex (Windows only: prints its commands)")
     ap.add_argument("--payload-only", action="store_true",
                     help="copy files but register nothing")
     ap.add_argument("--dry-run", action="store_true",
@@ -527,6 +573,9 @@ def main():
     targets = [t.strip() for t in args.targets.split(",") if t.strip()]
 
     for target in targets:
+        if target == "codex":
+            print_codex_commands(entries)
+            continue
         try:
             path = config_path_for(target)
         except InstallError as exc:

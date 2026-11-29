@@ -145,6 +145,30 @@ def server_entries(ga_home, platform=None, venv_python=None, adc_file=None):
     return _posix_entries(ga_home)
 
 
+def codex_add_commands(codex, entries):
+    """The `codex mcp add` command for each entry, as argument lists.
+
+    Codex on native Windows cannot start the plugin's servers: the plugin
+    starts them through /bin/sh, which Windows does not have. So there the
+    servers are added to Codex directly, with the same interpreter, script
+    and environment as the Windows entries the Claude apps get. The Codex
+    command writes ~/.codex/config.toml itself, as it does for plugins, so
+    this package still never writes that file.
+
+    A server added this way has no working folder set, and Codex then
+    starts it in its own working folder, the same folder the plugin's
+    /bin/sh start inherits on a Mac.
+    """
+    commands = []
+    for name, entry in entries.items():
+        argv = [codex, "mcp", "add", name]
+        for key in sorted(entry.get("env", {})):
+            argv += ["--env", f"{key}={entry['env'][key]}"]
+        argv += ["--", entry["command"], *entry.get("args", [])]
+        commands.append(argv)
+    return commands
+
+
 def _make_private(path):
     """Remove group/other access from an existing harness config."""
     if os.name == "nt":

@@ -203,7 +203,7 @@ The lesson that outlasts both: **an agent running the install from inside Claude
 ## Still unproven
 
 - **Paths containing spaces.** Everything installed so far sits under space-free paths, though real machines have projects under paths like `OneDrive - Example Org`.
-- **Codex on Windows.** Users report Data Noodler working in the ChatGPT desktop app on Windows 11. Codex in the terminal on Windows hasn't been tried yet. Codex runs natively on Windows (in PowerShell, without WSL), and the Codex plugin starts its servers through `/bin/sh` (so that Codex runs them in the project folder), which native Windows doesn't have. How that worked on the machines that reported success hasn't been recorded; we suspect the installing agent adapted it at install time. SKILL.md Step 7 has the installing agent try `codex mcp add` first and fall back to the plugin. Either way, record what was done in the install report. A GitHub issue saying what you found would help too.
+- **Codex on Windows.** Users report Data Noodler working in the ChatGPT desktop app on Windows 11. Codex runs natively on Windows (in PowerShell, without WSL), and the Codex plugin starts its servers through `/bin/sh`, which native Windows doesn't have. So on Windows the install empties the installed plugin's server list, and `install.py --targets codex` prints the `codex mcp add` commands that add both servers directly, with the same interpreter, script and environment the Claude entries use (SKILL.md Step 7). A server added that way starts in Codex's own working folder, as the plugin's servers do on a Mac. This hasn't been tried on a Windows machine yet, so record what was done in the install report. A GitHub issue saying what you found would help too.
 
 ## Credential file permissions
 
