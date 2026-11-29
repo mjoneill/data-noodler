@@ -1,5 +1,5 @@
 {
-  "version": "0.9.16",
-  "sha256": "9e0d7a407edb5bcff406c00d85c68cd319d47691881b0739e93702c808d1cbff",
-  "recorded_from": "the repo at the upgrade-path docs pass, 2026-11-28 (only plugin.json changed inside the plugin)"
+  "version": "0.9.17",
+  "sha256": "fd5104d5cc83d45edf78061d12dfe639c701ca1851dcddb4bb8f3b6dc9255aea",
+  "recorded_from": "the repo at the wording fixes after two upgrades, 2026-11-28 (the query skill's notebook and script instructions)"
 }

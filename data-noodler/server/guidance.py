@@ -375,7 +375,8 @@ BEHAVIORAL_CONTRACT = """\
   When a check fails, find out why before you report anything.
 - **Save the script and show it.** Save it in the same folder as the export
   it reads, tell the user where it is, and show the script with the result,
-  so they can rerun it or question it.
+  so they can rerun it or question it. Showing it means its full text in
+  your reply; naming the file is not enough.
 - **Small sums by hand are fine when you say so.** Working out one figure
   from two or three others, such as the percentage change between two
   totals, you may do yourself, saying that you did.

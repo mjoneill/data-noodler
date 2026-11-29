@@ -6,7 +6,7 @@ This is a design brief for building a similar system yourself. (To install Data 
 
 What gets built: the ability to ask a desktop AI app questions about your Google Analytics 4 and Search Console data, answered from live data, and to export full results to files. It runs on each person's own machine, under their own Google account, read-only, with no administrator rights and no server to host.
 
-The design is in daily use on macOS in Claude Code, Claude Desktop, Codex and the ChatGPT desktop app, and on Windows 11, without administrator rights, in Claude Desktop. Users report it working in the ChatGPT desktop app on Windows 11, including its built-in Codex. Claude Code and Codex in the terminal haven't been tried on Windows yet. If you try either, [let us know](../README.md#feedback). It went through two redesigns, several reviews and installs on other people's machines. Most of this document is what those installs taught.
+The design is in daily use on macOS in Claude Code and Claude Desktop, and on Windows 11, without administrator rights, in Claude Desktop. It is tested on macOS in Codex and the ChatGPT desktop app. Users report it working on Windows 11 in the ChatGPT desktop app, including its built-in Codex, and in Claude Code. Codex in the terminal hasn't been tried on Windows yet. If you try either, [let us know](../README.md#feedback). It went through two redesigns, several reviews and installs on other people's machines. Most of this document is what those installs taught.
 
 ---
 
