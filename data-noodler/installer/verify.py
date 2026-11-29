@@ -198,6 +198,29 @@ def legacy_entries(config_path):
             for name in register.LEGACY_SERVERS if name in servers]
 
 
+NAMED_CONFIGS = ("claude_desktop", "claude_code")
+
+
+def resolve_config(value):
+    """The config file to read. `claude_desktop` or `claude_code` resolves
+    with the same harness_paths function install.py registers with, so the
+    check reads the file the registration wrote; anything else is a path."""
+    if value not in NAMED_CONFIGS:
+        return os.path.expanduser(value)
+    import harness_paths
+    if value == "claude_code":
+        path = harness_paths.claude_code_config()
+    else:
+        path = harness_paths.claude_desktop_config()
+        if path is None:
+            raise VerifyError(
+                "Claude Desktop is not installed for this user: no data "
+                "folder was found. If it is installed somewhere unusual, set "
+                "CLAUDE_USER_DATA_DIR to that folder and run this again.")
+    print(f"{value}: using {path}")
+    return path
+
+
 def parse_requirements(specs):
     """["data-noodler=9", ...] -> {"data-noodler": 9}.
 
@@ -299,7 +322,9 @@ def missing_skills(names, skills_dir=None):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--config", required=True,
-                    help="path to a JSON config containing mcpServers")
+                    help="path to a JSON config containing mcpServers, or "
+                         "claude_desktop / claude_code to read the config "
+                         "install.py registers in")
     ap.add_argument("--name", action="append", dest="names",
                     help="probe only this server (repeatable)")
     ap.add_argument("--require", action="append", dest="requirements",
@@ -318,6 +343,7 @@ def main():
     args = ap.parse_args()
 
     try:
+        args.config = resolve_config(args.config)
         requirements = parse_requirements(args.requirements)
         # With --require and no --name, probe only what is required. A config
         # also holds the user's other MCP servers, and one of those being

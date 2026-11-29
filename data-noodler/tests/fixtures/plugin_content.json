@@ -1,5 +1,5 @@
 {
-  "version": "0.9.24",
-  "sha256": "6b1853644397f3846c183cc10bd14543b34c992a0b10ac16e20d413195fe3971",
-  "recorded_from": "the repo at the Windows commands in the setup skill, 2026-11-29"
+  "version": "0.9.25",
+  "sha256": "04cbfcffe32fb75ae18887085ac119a6e3d45a3f713df2a9abe5916f5641facb",
+  "recorded_from": "the repo at verify.py taking a config by name, 2026-11-29"
 }
