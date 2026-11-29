@@ -25,7 +25,7 @@ import register  # noqa: E402
 DN_HOME = r"C:\Users\example\.config\data-noodler"
 VENV_PY = r"C:\Users\example\.config\data-noodler\venv\Scripts\python.exe"
 ADC = r"C:\Users\example\.config\gcloud\data-noodler-credential.json"
-CODEX = r"C:\Users\Pat Example\AppData\Roaming\npm\codex.cmd"
+CODEX = r"C:\Users\Jane Doe\AppData\Roaming\npm\codex.cmd"
 
 
 def windows_entries():
@@ -72,7 +72,7 @@ class TestTheCodexCommands(unittest.TestCase):
         for line in lines:
             # PowerShell reads a line starting with a quoted path as an
             # expression; the call operator makes it a command.
-            self.assertTrue(line.strip().startswith('& "C:\\Users\\Pat Example'), line)
+            self.assertTrue(line.strip().startswith('& "C:\\Users\\Jane Doe'), line)
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             install.print_codex_commands(self.entries, platform="darwin",
