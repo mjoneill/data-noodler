@@ -1698,6 +1698,15 @@ class TestATemporaryPackageFolderIsNamed(unittest.TestCase):
         self.assertIn("WARNING", rows[0][2])
         self.assertIn("temporary", rows[0][2])
 
+    def test_macos_real_temporary_folders_are_known_without_resolving(self):
+        # On a host where /tmp is not a link to /private/tmp (Windows, Linux)
+        # the macOS paths must still read as temporary.
+        with mock.patch.object(upgrade.os.path, "realpath",
+                               side_effect=lambda p: os.path.abspath(p)):
+            for p in ("/private/tmp/c/data-noodler",
+                      "/private/var/folders/ab/T/c/data-noodler"):
+                self.assertTrue(upgrade.in_temporary_folder(p), p)
+
     def test_the_usual_temporary_folders_are_known(self):
         for p in ("/tmp/c/data-noodler", "/private/tmp/c/data-noodler",
                   "/var/folders/ab/cd/T/c/data-noodler"):

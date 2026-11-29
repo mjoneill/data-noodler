@@ -180,9 +180,13 @@ def old_copies_line(ga_home, venv_dir):
 
 def in_temporary_folder(path):
     """True when path is inside a folder the system may empty: the
-    temporary folder Python reports, TMPDIR/TEMP/TMP, /tmp, /var/tmp, or
-    macOS's per-user /var/folders. Compared as whole path parts."""
-    roots = {tempfile.gettempdir(), "/tmp", "/var/tmp", "/var/folders"}
+    temporary folder Python reports, TMPDIR/TEMP/TMP, /tmp, /var/tmp,
+    macOS's per-user /var/folders, and those under /private where macOS
+    keeps them. Compared as whole path parts."""
+    # macOS's real paths are named too, not only reached by resolving
+    # /tmp, so the answer does not depend on the host the check runs on.
+    roots = {tempfile.gettempdir(), "/tmp", "/var/tmp", "/var/folders",
+             "/private/tmp", "/private/var/tmp", "/private/var/folders"}
     roots.update(v for v in (os.environ.get(k) for k in
                              ("TMPDIR", "TEMP", "TMP")) if v)
     seen = set()
