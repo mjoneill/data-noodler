@@ -391,6 +391,13 @@ def registration_inputs(config_path=None, platform=None):
     platform = sys.platform if platform is None else platform
     if not platform.startswith("win"):
         return {}
+    # The config reader is the server's own, so the two read the same file
+    # the same way. Its folder is put on the path here rather than relied on
+    # from an earlier step: --codex-commands reaches this first.
+    server_dir = os.path.join(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__))), "server")
+    if server_dir not in sys.path:
+        sys.path.insert(0, server_dir)
     import config as server_config
     try:
         cfg = server_config.load(config_path)

@@ -129,8 +129,30 @@ class TestTheInstalledPluginOnWindows(unittest.TestCase):
                         "--home", ga_home, "--codex-commands"],
                        capture_output=True, text=True, timeout=60,
                        env=dict(os.environ, HOME=home, USERPROFILE=home))
-            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            out = r.stdout + r.stderr
+            self.assertNotIn("Traceback", out)
+            if sys.platform.startswith("win"):
+                # No machine config in an empty home: a Windows registration
+                # needs its paths, so it refuses and names the step that
+                # writes them.
+                self.assertIn("bootstrap_config.py", out)
+            else:
+                self.assertEqual(r.returncode, 0, out)
             self.assertFalse(os.path.exists(ga_home), "the payload was installed")
+
+    def test_on_windows_the_inputs_load_without_an_earlier_step(self):
+        # Run in a fresh interpreter so nothing else has put the server
+        # folder on the path first; a missing config is the expected stop.
+        import subprocess as sp
+        code = ("import sys; sys.path.insert(0, %r); import install\n"
+                "try:\n    install.registration_inputs(%r, platform='win32')\n"
+                "except install.InstallError as e:\n    print('refused:', e)\n"
+                % (os.path.join(ROOT, "installer"),
+                   os.path.join(tempfile.gettempdir(), "no-such", "config.json")))
+        r = sp.run([sys.executable, "-I", "-c", code], capture_output=True,
+                   text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("refused:", r.stdout)
 
 
 class TestTheSkillSaysSo(unittest.TestCase):
