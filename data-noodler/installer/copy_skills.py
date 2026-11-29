@@ -13,8 +13,11 @@ replace them. (The skills' source is the repo's skills/ folder, #2106.)
 Those are reported, never touched; the agent tells the user and, only on a
 yes, re-runs with --replace NAME.
 
-Nothing is ever deleted. Files the new version no longer ships are reported,
-not removed.
+Nothing is ever deleted. In a folder with the marker, a file the new version
+no longer ships is moved out to <home>/retired-skills/, because left in place
+it can still be read as guidance; a folder that only empties because of the
+move is removed. In a folder refreshed on --replace, such files were the
+user's, so they are reported and left where they are.
 
     python copy_skills.py   exit 0: done
                             exit 2: a folder this package did not install
@@ -102,8 +105,27 @@ DECIDE = ("not-ours-differs", "legacy-not-ours")
 FAILED = ("missing-source", "blocked")
 
 
-def install_skill(name, src, skills_dir, replace=False):
-    """(status, detail); status is one of DONE, DECIDE or FAILED."""
+def _retire_extra(src, dest, extra, retire_dir):
+    """Move each extra file (relative to dest) under retire_dir, keeping its
+    relative path, then remove folders the moves left empty that src does not
+    have. Returns the folder the files went to."""
+    for rel in extra:
+        target = os.path.join(retire_dir, rel)
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        shutil.move(os.path.join(dest, rel), target)
+    for root, _dirs, _files in os.walk(dest, topdown=False):
+        rel = os.path.relpath(root, dest)
+        if rel != "." and not os.listdir(root) \
+                and not os.path.isdir(os.path.join(src, rel)):
+            os.rmdir(root)
+    return retire_dir
+
+
+def install_skill(name, src, skills_dir, replace=False, retire_to=None):
+    """(status, detail); status is one of DONE, DECIDE or FAILED.
+
+    retire_to: the folder that files a marked folder no longer ships are
+    moved into. None reports them and leaves them in place."""
     dest = os.path.join(skills_dir, name)
     if not os.path.isdir(src):
         return "missing-source", f"nothing to install from {src}"
@@ -150,6 +172,13 @@ def install_skill(name, src, skills_dir, replace=False):
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     _mark(dest)
     extra = _extra_files(src, dest)
+    if extra and marked and retire_to:
+        import datetime
+        stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+        moved_to = _retire_extra(src, dest, extra, os.path.join(
+            retire_to, f"{name}.no-longer-shipped-{stamp}"))
+        return "refreshed", (f"{dest} (moved out, no longer shipped: "
+                             f"{', '.join(extra)} -> {moved_to})")
     return "refreshed", dest + (
         f" (not removed, no longer shipped: {', '.join(extra)})" if extra
         else "")
@@ -212,8 +241,10 @@ def main():
     statuses = []
     for name, src in sources(os.path.normpath(args.ga_home),
                              args.dist).items():
-        status, detail = install_skill(name, src, args.skills_dir,
-                                       replace=name in args.replace)
+        status, detail = install_skill(
+            name, src, args.skills_dir, replace=name in args.replace,
+            retire_to=os.path.join(os.path.normpath(args.ga_home),
+                                   "retired-skills"))
         print(f"{status:<16} {name}: {detail}")
         statuses.append(status)
     for status, detail in retire_legacy(args.skills_dir,
