@@ -4,7 +4,7 @@ Shape confirmed by inspecting OpenAI's own bundled plugins on this machine:
 .mcp.json takes env_vars as a pass-through list of NAMES, not values, which is
 why the servers are launched through scripts that set the values themselves.
 The entries run the installed launchers under ~/.config/data-noodler/bin by
-absolute path, with no "cwd", so Codex starts them in the project (#165).
+absolute path, with no "cwd", so Codex starts them in the project.
 """
 
 import json
@@ -80,8 +80,8 @@ class TestMcpManifest(unittest.TestCase):
 
     def test_servers_start_in_the_project_not_the_plugin_folder(self):
         # With "cwd": "." Codex started our servers in its plugin cache, so
-        # data-noodler could never see the project (#165, measured
-        # 2026-10-25). A plugin server WITHOUT cwd starts in the folder Codex
+        # data-noodler could never see the project (measured 2026-10-25).
+        # A plugin server WITHOUT cwd starts in the folder Codex
         # was opened in -- measured with a probe plugin the same day.
         for name, entry in self.mcp["mcpServers"].items():
             with self.subTest(server=name):
@@ -100,9 +100,9 @@ class TestMcpManifest(unittest.TestCase):
                 self.assertIn("/bin/" + launchers[name], entry["args"][1])
 
     @unittest.skipIf(sys.platform.startswith("win"),
-                     "runs the entry through /bin/sh; Codex on Windows is #2012")
+                     "runs the entry through /bin/sh, which Windows does not have")
     def test_codex_runs_an_install_that_predates_the_rename(self):
-        # #1999: until migrate_home.py moves it, the payload is in the old
+        # Until migrate_home.py moves it, the payload is in the old
         # home. The plugin's command must find it there, and prefer the new
         # home once it exists.
         import subprocess
@@ -116,8 +116,7 @@ class TestMcpManifest(unittest.TestCase):
                     with open(os.path.join(h, ".config", where, "config.json"), "w") as f:
                         f.write("{}")
                     if empty_new:
-                        # Review of PR #5: an empty new folder must
-                        # not pull Codex away from a working install.
+                        # An empty new folder must not pull Codex away from a working install.
                         os.makedirs(os.path.join(h, ".config", "data-noodler"))
                     launcher = os.path.join(b, os.path.basename(
                         entry["args"][1].split("/bin/")[1].split('"')[0]))
@@ -141,7 +140,7 @@ class TestMcpManifest(unittest.TestCase):
 
 
 @unittest.skipIf(sys.platform.startswith("win"),
-                 "the entries exec through /bin/sh; Codex on Windows is #2012")
+                 "the entries exec through /bin/sh, which Windows does not have")
 class TestTheEntriesActuallyRun(unittest.TestCase):
     """Run each .mcp.json command the way Codex would, from a project."""
 
@@ -201,7 +200,7 @@ def plugin_digest(root):
 
 def built_plugin(test):
     """The plugin as an install builds it: its own files plus the analytics
-    skill, which the install places inside it (#2106). This is what Codex
+    skill, which the install places inside it. This is what Codex
     installs, so it is what the fingerprint must cover."""
     import shutil
     sys.path.insert(0, os.path.join(ROOT, "installer"))

@@ -11,7 +11,7 @@ import os
 import sys
 
 HOME_NAME = "data-noodler"
-# #1999: installs from before the product had one name live here until
+# Installs from before the product had one name live here until
 # installer/migrate_home.py moves them, and keep working meanwhile.
 LEGACY_HOME_NAME = "ga-" "mcp"
 
@@ -87,13 +87,13 @@ DEFAULT_MINT_SCRIPT = ("~/.config/data-noodler/marketplace/plugins/data-noodler"
 def default_mint_script(home=None):
     """DEFAULT_MINT_SCRIPT under the home this machine actually has: an
     install from before the rename keeps the old one until migrate_home.py
-    moves it (#1999), and a renewal command naming the new home there would
+    moves it, and a renewal command naming the new home there would
     point at nothing."""
     base = os.path.dirname(default_config_path(env={}, home=home))
     return os.path.join(base, *DEFAULT_MINT_SCRIPT.split("/")[3:])
 
 
-# #1999: the plugin and skill folders' names before the product had one name.
+# The plugin and skill folders' names before the product had one name.
 # A config.json written then names the consent script under them; the
 # reinstall renamed the folders, so the path is followed to where it is now.
 _OLD_SCRIPT_DIRS = "/plugins/ga-" "analytics/skills/google-" "analytics/"
@@ -103,7 +103,7 @@ _NEW_SCRIPT_DIRS = "/plugins/data-noodler/skills/data-noodler/"
 def _follow_script_rename(path):
     """The path with the pre-rename folders replaced, in whichever separator
     the path uses: the old installer built it with os.path.join, so a
-    Windows config.json holds backslashes (#2055)."""
+    Windows config.json holds backslashes."""
     for sep in ("/", "\\"):
         path = path.replace(_OLD_SCRIPT_DIRS.replace("/", sep),
                             _NEW_SCRIPT_DIRS.replace("/", sep))
@@ -129,7 +129,7 @@ def renewal_command(cfg, platform=None):
     quoted path at the start of a line is a parse error in Windows
     PowerShell 5.1 and pwsh 7 alike, and the Windows guide sends users to
     PowerShell; cmd.exe runs the bare form but rejects the "& " (all six
-    measured on windows-latest, run 44884961837, #2017). renewal_shell
+    measured on windows-latest). renewal_shell
     names the shell the line is for, so the message can say so.
     """
     script = mint_script(cfg)

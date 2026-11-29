@@ -1,4 +1,4 @@
-"""#2010: on Windows a project on another drive from the home folder must not
+"""On Windows a project on another drive from the home folder must not
 crash start_session. ntpath.commonpath raises "Paths don't have the same
 drive" for C: and D:, and project_reason called it before any other check."""
 import ntpath

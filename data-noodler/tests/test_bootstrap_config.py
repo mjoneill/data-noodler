@@ -1,4 +1,4 @@
-"""Generating a colleague's config.json without clobbering an existing one.
+"""Generating a user's config.json without clobbering an existing one.
 
 The interpreter is discovered from the console script's shebang rather than
 guessed from a list of known locations: pipx and uv put the binary in the same
@@ -24,7 +24,7 @@ QUOTA = "data-noodler-123456"
 # The shebang-reading tests describe console scripts as pipx and uv make them
 # on macOS. Windows console scripts are compiled wrappers with no shebang,
 # and have their own tests below (TestWindowsInterpreterDiscovery), so these
-# name the platform rather than inheriting the running one (#2008).
+# name the platform rather than inheriting the running one.
 POSIX = "darwin"
 
 
@@ -143,7 +143,7 @@ class TestBuildConfig(unittest.TestCase):
         # which is the destination install.py copies "marketplace" into.
         parts = bootstrap_config.MINT_SCRIPT_PARTS
         self.assertEqual(parts[:3], (".config", "data-noodler", "marketplace"))
-        # #2106: the install builds marketplace/ from the repo's marketplace
+        # The install builds marketplace/ from the repo's marketplace
         # tree plus the analytics skill, which it places inside the plugin.
         sys.path.insert(0, os.path.join(dist_root, "installer"))
         import install
@@ -186,8 +186,8 @@ class TestBuildConfig(unittest.TestCase):
         self.assertIn("interpreter", str(ctx.exception))
 
     def test_omits_quota_project_by_default(self):
-        # The author's Cloud project must not become every colleague's
-        # default -- they don't own it, so Google would refuse their calls
+        # One person's Cloud project must not become every user's
+        # default -- other users don't own it, so Google would refuse their calls
         # for lack of serviceusage.services.use on a project that isn't
         # theirs. Both GA APIs work with no quota project header at all.
         d = tempfile.mkdtemp()
@@ -484,7 +484,7 @@ class TestInterpreterValidation(unittest.TestCase):
 
 
 class TestWindowsVenvIsFound(unittest.TestCase):
-    """Round 3, defect 1: the documented Windows install failed at its first step.
+    """The documented Windows install must not fail at its first step.
 
     windows.md installs into %USERPROFILE%\\.config\\data-noodler\\venv. That venv's
     Scripts\\ is neither on PATH nor ~/.local/bin, which were the only two

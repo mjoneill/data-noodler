@@ -1,4 +1,4 @@
-"""eMudhra/emSign (October 2026): no venv step may trust its starting pip (#163).
+"""eMudhra/emSign (October 2026): no venv step may trust its starting pip.
 
 A new venv's pip comes from the Python installer (pip 25.0.1 on 3.12.13,
 measured) and still trusts the compromised CA keys, so it must not download

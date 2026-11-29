@@ -3,7 +3,7 @@
 One list, read by two things: tests/test_constraints_security.py, which keeps
 constraints.txt from pinning back below any of them, and probe.py, which
 reports when an installed venv is below them -- the state every install made
-before about 2026-10-19 was found in (#151, #152).
+before these floors existed was found in.
 
 Each floor is the version that fixed what that scan found. Raise a floor
 whenever a later scan finds something new; never lower one. Standard library
@@ -20,7 +20,7 @@ FLOORS = {
     "aiohttp": "3.14.4",
     "mcp": "1.30.0",
     "pip": "26.2.2",
-    # 2026-11-19 OSV scan (#1986)
+    # 2026-11-19 OSV scan
     "oauthlib": "4.0.1",
     "pyasn1": "0.6.5",
     "opentelemetry-api": "1.45.2",
@@ -55,7 +55,7 @@ def below_floor(versions):
             if name in found and version_key(found[name]) < version_key(floor)}
 
 
-# The pip every new venv must be upgraded to FIRST, by URL and sha256 (#163).
+# The pip every new venv must be upgraded to FIRST, by URL and sha256.
 #
 # eMudhra/emSign, 2026-10: eight intermediate CA keys were compromised, and
 # pip always trusts its vendored certifi -- so a venv's starting pip (from

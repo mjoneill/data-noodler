@@ -1,6 +1,6 @@
-"""Config rewrites must not loosen permissions or follow planted symlinks (#157).
+"""Config rewrites must not loosen permissions or follow planted symlinks.
 
-Reproduced 2026-10-25: register_json turned a 0600 ~/.claude.json into 0644.
+register_json once turned a 0600 ~/.claude.json into 0644.
 That file can hold API keys and other MCP servers' secrets.
 """
 
@@ -53,7 +53,7 @@ class TestPermissionsSurviveARewrite(unittest.TestCase):
         self.assertEqual(_mode(path), 0o600)
 
     def test_a_config_an_earlier_version_loosened_is_made_private_again(self):
-        # Earlier installs left ~/.claude.json 0644; every partner machine
+        # Earlier installs left ~/.claude.json 0644; every machine
         # installed before this release has that. Registration repairs it.
         path = self._config(0o644)
         register.register_json(path, {"x": {"command": "y"}})
@@ -104,7 +104,7 @@ class TestSymlinks(unittest.TestCase):
 
 class TestTheTempNameIsUnpredictable(unittest.TestCase):
     """Runs on every platform, Windows included: Windows is where a link at
-    the old fixed name was followed (#2011)."""
+    the old fixed name was followed."""
 
     def setUp(self):
         self.d = tempfile.mkdtemp()
@@ -118,7 +118,7 @@ class TestTheTempNameIsUnpredictable(unittest.TestCase):
     def test_a_link_planted_at_the_old_temp_name_is_never_followed(self):
         # The temp name used to be fixed (`<path>.ga-tmp`), so a link could
         # be planted there ahead of time; on Windows a dangling one was
-        # followed (#2011). The name is now unpredictable, so the planted
+        # followed. The name is now unpredictable, so the planted
         # link is simply never used.
         path = os.path.join(self.d, "claude.json")
         with open(path, "w") as f:
@@ -182,7 +182,7 @@ def _one_second():
 class TestBackupsNeverOverwriteEachOther(unittest.TestCase):
     """Backups were stamped to the second and copied over whatever was there,
     so a second write in the same second replaced the first backup -- the
-    only copy of the original -- with the second (#2009)."""
+    only copy of the original -- with the second."""
 
     def setUp(self):
         self.d = tempfile.mkdtemp()
@@ -230,7 +230,7 @@ class TestBackupsNeverOverwriteEachOther(unittest.TestCase):
     def test_a_backup_made_after_the_name_check_is_still_not_overwritten(self):
         # The free-name check and the final rename are two steps. Simulate a
         # backup appearing between them by making the check miss it; the
-        # rename must still refuse the taken name (PR #22 review).
+        # rename must still refuse the taken name.
         from unittest import mock
         path = self._start("claude.json")
         earlier = path + ".ga-backup-20261121-020000"

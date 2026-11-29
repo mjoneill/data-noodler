@@ -2,7 +2,7 @@
 #
 # WHY THIS EXISTS
 # Installing without constraints made pip backtrack through roughly 30
-# versions of google-adk on a colleague's Windows machine before settling,
+# versions of google-adk on a Windows machine before settling,
 # taking several minutes and printing "This is taking longer than usual".
 # It succeeded, and it was neither fast nor reproducible: two people running
 # the identical command can end up with different trees.
@@ -31,7 +31,7 @@
 # 2026-09-14 set aged into PyJWT 2.13.0 (critical), urllib3 2.7.0,
 # cryptography 49.0.0 and a certifi that still trusted compromised roots, and
 # every Windows install got them, because this file is that install path
-# (found 2026-10-23, #151). Before every zip:
+# Before every zip:
 #
 #   uvx pip-audit --no-deps --disable-pip -s osv \
 #       -r data-noodler/installer/constraints.txt
@@ -39,8 +39,8 @@
 # Ship only on exit 0. tests/test_constraints_security.py holds offline
 # floors for the versions found vulnerable, so they cannot come back.
 #
-# NO EXCEPTIONS since 2026-11-20 (#1986). CVE-2026-114603 (opentelemetry-api
-# tracestate parsing) was accepted from 2026-10-25 because google-adk capped
+# NO EXCEPTIONS. CVE-2026-114603 (opentelemetry-api
+# tracestate parsing) was once accepted because google-adk capped
 # opentelemetry at <=1.44; google-adk 2.15.0 allows 1.45.2, which fixes it.
 # The parsing stays switched off anyway, as defence in depth: nothing here
 # exports traces, so parsing them buys nothing. OTEL_PROPAGATORS=none is set

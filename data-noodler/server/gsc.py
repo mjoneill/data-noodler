@@ -57,7 +57,7 @@ def authorized_session():
 # google-auth's default (120 s for both). A host that can't be reached is
 # never merely slow, so connecting gets a short limit. Waiting for the answer
 # gets a long one: on 2026-11-20 a healthy 25,000-row page took 61.7 s, and
-# cutting off a page that is working costs more than waiting (#2007 R1).
+# cutting off a page that is working costs more than waiting.
 CONNECT_TIMEOUT = 15
 READ_TIMEOUT = 300
 
@@ -148,11 +148,11 @@ def site_form_groups(sites):
     One site can be verified several ways -- sc-domain:example.com,
     https://example.com/, http://example.com/, https://www.example.com/ --
     and each form covers different URLs, so each gives a different answer.
-    Which one the user means is theirs to say (#2000); this only finds where
+    Which one the user means is theirs to say; this only finds where
     the question has to be asked.
 
-    Keyed on the HOST a question would be about, never on a covering domain
-    (review of PR #6): keyed on the domain, an institution's apex
+    Keyed on the HOST a question would be about, never on a covering domain:
+    keyed on the domain, an institution's apex
     property swallowed every subdomain into one "site", and two nested domain
     properties never met.
 
@@ -286,7 +286,7 @@ def _count(value):
 
 
 def list_sitemaps(site_url, session=None):
-    """Sitemaps submitted for site_url, read-only. Card #130.
+    """Sitemaps submitted for site_url, read-only.
 
     The deprecated per-type `indexed` count is dropped on purpose: Google no
     longer fills it, and a 0 there reads as "nothing indexed". Never-downloaded
@@ -336,7 +336,7 @@ INSPECT_COLUMNS = [
     "url", "verdict", "coverageState", "googleCanonical", "userCanonical",
     "robotsTxtState", "indexingState", "pageFetchState", "lastCrawlTime",
     "crawledAs", "sitemap", "referringUrls", "inspectionResultLink",
-    # Card #132. Appended, not inserted, so existing column positions hold.
+    # Appended, not inserted, so existing column positions hold.
     "richResultsVerdict", "richResultTypes", "richResultIssues",
 ]
 
@@ -477,7 +477,7 @@ _DENOMINATOR_NOTE = (
 def aggregation_note(dimensions):
     """Why this file's totals may not match the site total, or None.
 
-    Issue #3. Grouped by [date] a property summed to 126,431 impressions;
+    Grouped by [date] a property summed to 126,431 impressions;
     grouped by [page], over the same range, to 128,326. Documented Google
     behavior, and silent in the receipt -- so a by-page number got divided by
     a by-date total. The note runs both directions because the effect does.
@@ -495,7 +495,7 @@ def aggregation_note(dimensions):
 
 # What the Search Analytics API accepts, as of 2026-10. Checked here, before
 # the request leaves, because Google's answer to a bad value is a bare 400 and
-# an agent handed a bare 400 guesses. Card #130.
+# an agent handed a bare 400 guesses.
 SEARCH_TYPES = ("web", "image", "video", "news", "discover", "googleNews")
 DIMENSIONS = ("date", "hour", "page", "query", "country", "device",
               "searchAppearance")
@@ -661,7 +661,7 @@ def search_analytics(site_url, start_date, end_date, dimensions,
         page = data.get("rows", []) or []
         # The same full page twice means the server ignored startRow. Asking
         # again would get it again, forever, and writing it would double the
-        # file (#1994). Stop, and let the receipt say the file is incomplete.
+        # file. Stop, and let the receipt say the file is incomplete.
         if page and page == previous:
             stopped = "server_repeated_page"
             break
@@ -671,10 +671,10 @@ def search_analytics(site_url, start_date, end_date, dimensions,
             keys = list(r.get("keys", []))
             # Pad a SHORT row to one key per dimension: export refuses a file
             # whose rows don't match its columns, so one short row would cost
-            # the whole export, and a missing key is honestly blank (#2007).
+            # the whole export, and a missing key is honestly blank.
             # A LONG row is left alone on purpose: cutting it would discard
             # data nobody understands, and export's refusal is the right
-            # answer to it (from review).
+            # answer to it.
             keys += [""] * (len(dimensions) - len(keys))
             page_url = ""
             if "page" in dimensions:
@@ -704,7 +704,7 @@ def search_analytics(site_url, start_date, end_date, dimensions,
     # A Search Console report never repeats a full key (the requested
     # dimensions), so a repeat means paging went wrong and every sum taken
     # from the file is inflated. Counted so the receipt says so instead of
-    # reading all-clear, as GA exports do since #1993 (#1994).
+    # reading all-clear, as GA exports do.
     n_keys = len(dimensions)
     duplicate_rows = len(rows) - len({tuple(r[:n_keys]) for r in rows})
 

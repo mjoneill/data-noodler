@@ -1,25 +1,24 @@
 #!/usr/bin/env python3
-"""Identity guard (#1996, #2001, #2003): refuses commits whose author or
-committer email, and annotated tags whose tagger email, is not a seat identity
-or a GitHub noreply address.
+"""Identity guard: refuses commits whose author or committer email, and
+annotated tags whose tagger email, is not a plus-address identity or a GitHub
+noreply address.
 
 This repository is public, and a commit's email is published with it. A
 clone with no identity set falls back to the machine's default, which can
 carry the computer's name (user@machine.local); a personal mailbox is just as
-public once pushed. Before this repository went public its history held both
-(#1989), and neither of the other guards looks at identities.
+public once pushed. Before this repository went public its history held both,
+and neither of the other guards looks at identities.
 
 Allowed:
-  - a seat's plus-address, <name>+<seat>@<domain>: the identity the seats use
-    in this project and in manyhands alike, so each can attribute its own
-    work (#2001). It must have a non-empty name and tag, and a real domain:
+  - a plus-address, <name>+<tag>@<domain>, so each contributor can
+    attribute its own work. It must have a non-empty name and tag, and a real domain:
     never .local, .localdomain, .localhost, .home.arpa, localhost or a
     bare host (a machine default).
   - any address ending @users.noreply.github.com.
   - GitHub's own noreply@github.com (the identity of its web merges).
-A bare mailbox (no +<seat>) is refused.
+A bare mailbox (no +<tag>) is refused.
 
-Tags (#2003). An annotated tag is its own object, with a tagger name and
+Tags. An annotated tag is its own object, with a tagger name and
 email that are published when the tag is pushed, and no commit check reads
 it. Its tagger email is held to the same rule. A tag can point at another
 tag; every tag object in such a chain is read. A lightweight tag has no
@@ -143,7 +142,7 @@ def tag_chain(sha, name, into):
     `outer` is None. A wrapped tag has no ref of its own on the push, so it
     is named by the name written in its own object when that name is plain
     (PLAIN_TAG_NAME) and as "(unnamed)" otherwise, and `outer` is the
-    pushed tag that led to it (#2125): the bad tagger may be on the wrapped
+    pushed tag that led to it: the bad tagger may be on the wrapped
     tag, and that is the one to make again."""
     outer = None
     while sha not in into and git("cat-file", "-t", sha).strip() == "tag":

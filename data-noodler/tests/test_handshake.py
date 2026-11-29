@@ -378,7 +378,7 @@ class TestExpandedSurface(unittest.TestCase):
 
         root = tempfile.mkdtemp()
         env = dict(os.environ)
-        # start_session takes a place, not a path (#156): approve root as
+        # start_session takes a place, not a path: approve root as
         # the sessions folder, and ask for it explicitly -- the test runner's
         # own folder would otherwise qualify as the project.
         env["DATA_NOODLER_CONFIG"] = _write_config(sessions_root=root)
@@ -466,7 +466,7 @@ class TestRequireContracts(unittest.TestCase):
 
 
 class TestRequireSkill(unittest.TestCase):
-    """Issue #5: verify passed with the Claude Code skill missing.
+    """verify once passed with the Claude Code skill missing.
 
     An install skipped the by-hand guide's step 6 (INSTALL.md, since retired), "Install the skills for Claude
     Code". verify.py --require analytics-mcp=9 --require data-noodler=9 exited

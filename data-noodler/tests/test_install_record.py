@@ -1,4 +1,4 @@
-"""#2132 item 4: an install records where it came from.
+"""An install records where it came from.
 
 install.py writes <home>/install-record.json when it finishes: the package
 version, the folder it was installed from, the git commit when that folder
@@ -44,7 +44,7 @@ class TestBuild(unittest.TestCase):
         self.assertEqual(rec["recorded_at"], "2026-11-28T20:00:00Z")
 
     def test_a_relative_folder_is_recorded_whole(self):
-        # A mutation that survived review of the install-record change.
+        # A relative folder must be made absolute before it is recorded.
         here = os.getcwd()
         self.addCleanup(os.chdir, here)
         os.chdir(os.path.dirname(self.repo))
@@ -131,7 +131,7 @@ class TestNeverFailsTheInstall(unittest.TestCase):
 
 
 class TestRemaining(unittest.TestCase):
-    """#2132 item 6: what remained when the upgrade finished, with the time.
+    """What remained when the upgrade finished, with the time.
     A snapshot, never a checklist that ticks off."""
 
     def setUp(self):

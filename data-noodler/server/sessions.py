@@ -23,7 +23,7 @@ _HOME_RELATIVE_DENYLIST = (
     "~/.claude",
     "~/.codex",
     "~/.config/data-noodler",
-    # #1999: an install from before the rename keeps its home, and the
+    # An install from before the rename keeps its home, and the
     # sign-in it names, here until migrate_home.py moves it.
     "~/.config/ga-" "mcp",
     "~/Library/Application Support/Claude",
@@ -47,7 +47,7 @@ def build_denylist(env=None, pathmod=None, home=None):
     C:\\Users\\x/.ssh -- only the tilde is replaced -- while realpath() of a
     destination is all backslashes, so the home-relative entries never
     matched anything there: exports could be written into ~/.ssh, ~/.claude
-    and the credential's folder (#158, found by the 2026-10-25 audit).
+    and the credential's folder.
     """
     env = os.environ if env is None else env
     pathmod = os.path if pathmod is None else pathmod
@@ -219,7 +219,7 @@ def check_writable(path, overwrite=False):
 
 
 # ---------------------------------------------------------------------------
-# Approved places (#156, 2026-10-25)
+# Approved places
 #
 # Every export goes to one of a few places the USER approved, never to a path
 # the model makes up. Tool arguments come from a model that GA and Search
@@ -277,7 +277,7 @@ def _is_home_or_above(real, home, pathmod=os.path):
     """True if `real` is the home folder or one of its ancestors.
 
     On Windows commonpath raises ValueError when the two are on different
-    drives (#2010). A folder on another drive cannot be home or above it, so
+    drives. A folder on another drive cannot be home or above it, so
     that is False and the project goes on to the remaining checks -- the same
     answer _inside gives for the same reason.
     """
@@ -449,8 +449,8 @@ def resolve(out_file, session_dir, suggested_name, places, save_to=""):
             f"the chosen place ({base}).")
     # The default name is built by callers, partly from what the model passed
     # (a property id, dates). This branch is the boundary too, so it checks
-    # containment itself rather than trusting every caller to sanitize
-    # (#2007): a plain file name, landing directly inside the place.
+    # containment itself rather than trusting every caller to sanitize:
+    # a plain file name, landing directly inside the place.
     if not suggested_name or "\0" in suggested_name:
         raise SessionError(
             f"Refusing the file name {suggested_name!r}: it is empty or "

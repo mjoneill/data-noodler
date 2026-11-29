@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rehearse a real upgrade end to end in a throwaway home (#164, #2108).
+# Rehearse a real upgrade end to end in a throwaway home.
 #
 # Builds an install from an older release of this repository -- a venv on the
 # pins that release's own installer/constraints.txt names, with its payload

@@ -1,4 +1,4 @@
-"""Exports go only to places the user approved (#156, 2026-10-25).
+"""Exports go only to places the user approved.
 
 Before this, an absolute out_file went anywhere the user could write. Tool
 arguments come from a model that GA and Search Console text can steer, so a
@@ -255,14 +255,14 @@ class TestStartSessionUsesTheRootsTheClientDeclares(unittest.TestCase):
                        "sessions_root": os.path.join(home, "s")}, f)
         # USERPROFILE too: Windows' expanduser reads it, not HOME. Without it the
         # server's home is the real profile, the temp project sits under its
-        # AppData, and project_reason rightly refuses AppData (#2008).
+        # AppData, and project_reason rightly refuses AppData.
         env = dict(os.environ, DATA_NOODLER_CONFIG=cfg, HOME=home,
                    USERPROFILE=home)
 
         async def roots(context):
             return types.ListRootsResult(roots=[types.Root(
                 # as_uri, not "file://" + path: on Windows that gives
-                # file://C:\..., whose host is "C:" (#2008).
+                # file://C:\..., whose host is "C:".
                 uri=pathlib.Path(project).as_uri())])
 
         async def run():

@@ -42,7 +42,7 @@ ID_TOKEN = re.compile(r"\d{6,}")
 def config_dir():
     """Where the lists live: the install home, new name first.
 
-    #1999: an install from before the rename keeps its lists in the old home
+    An install from before the rename keeps its lists in the old home
     until migrate_home.py moves them. Falling back matters here more than
     anywhere: with no list found this guard warns and PASSES, so a home it
     cannot find would quietly stop every check."""
@@ -50,7 +50,7 @@ def config_dir():
     if override:
         return override
     # Joined, not expanduser("~/.config"): on Windows that keeps the "/",
-    # giving C:\Users\x/.config (#2008).
+    # giving C:\Users\x/.config.
     base = os.path.join(os.path.expanduser("~"), ".config")
     new = os.path.join(base, "data-noodler")
     old = os.path.join(base, "ga-" "mcp")
@@ -59,7 +59,7 @@ def config_dir():
                    for n in ("config.json", "personal-guard.txt"))
 
     # Decided on the lists, not on the folder: an empty new folder must not
-    # hide lists still in the old one (review of PR #5). This
+    # hide lists still in the old one. This
     # differs on purpose from the installer's rule, which follows
     # config.json: a contributor may keep only personal-guard.txt, and for
     # this guard the lists are what matter. A test pins the difference.

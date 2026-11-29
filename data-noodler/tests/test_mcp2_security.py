@@ -1,9 +1,9 @@
-"""Security properties of the mcp 2.x port (#162, 2026-10-25).
+"""Security properties of the mcp 2.x port.
 
 - Tool annotations tell an app honestly what each tool may do.
 - W3C trace-context parsing is off in both servers: mcp 2.x parses
   traceparent/tracestate from every inbound message, and opentelemetry-api's
-  tracestate parser carried CVE-2026-114603 (fixed in the pins since #1986);
+  tracestate parser carried CVE-2026-114603 (fixed in the pinned versions);
   the switch-off stays as defence in depth.
 - analytics-mcp's write tools stay off: no entry ever passes --allow-write,
   and every entry sets ANALYTICS_MCP_ALLOW_WRITE=false (1.0+ reads it).
@@ -131,7 +131,7 @@ class TestEntriesAndLaunchers(unittest.TestCase):
         # analytics-mcp 1.0+ also enables its write tools (and asks for the
         # edit scope) when ANALYTICS_MCP_ALLOW_WRITE is truthy in the
         # environment. An inherited variable must not be able to do that
-        # here, so every entry and launcher sets it false explicitly (#1986).
+        # here, so every entry and launcher sets it false explicitly.
         for name, entry in self._all_entries():
             self.assertEqual(entry["env"].get("ANALYTICS_MCP_ALLOW_WRITE"),
                              "false", name)

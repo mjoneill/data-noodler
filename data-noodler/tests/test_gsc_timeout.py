@@ -1,7 +1,7 @@
-"""Search Console's time limit is ours, explicit, and explained (#2007 R1).
+"""Search Console's time limit is ours, explicit, and explained.
 
-An outside review said Search Console requests had no timeout and could hang
-forever. That was wrong: google-auth's AuthorizedSession.request defaults to
+Search Console requests can look as if they have no timeout and could hang
+forever. They do have one: google-auth's AuthorizedSession.request defaults to
 120 seconds. But that limit was invisible here, one library default away
 from changing, and measured against real traffic it was tight: on
 2026-11-20 a healthy 25,000-row page (16 months, date x page x query) took

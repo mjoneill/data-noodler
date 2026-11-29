@@ -1,4 +1,4 @@
-"""Doc gate 5 (decision ce112917, card #2124): a change to what users and
+"""Doc gate 5: a change to what users and
 agents can see needs a changelog entry that names the docs checked.
 
 The other doc gates compare a fact in a doc with the code. None of them can
@@ -12,7 +12,7 @@ one asks. It takes a fingerprint of the public surface:
   - the pinned version of Google's analytics-mcp, which stands in for that
     server's own tools and text;
   - every file in the two skill folders, which an agent follows as
-    instructions (card #2127).
+    instructions.
 
 The newest entry in CHANGELOG.md must carry that fingerprint and a "Docs
 checked" line naming documents that exist. So when the surface changes, this
@@ -236,8 +236,8 @@ def _as_tuple(version):
 
 
 def version_problems(text, plugin):
-    """What is wrong with the package version across the changelog (#2132
-    item 1). Nothing is required before the first entry with a Version line."""
+    """What is wrong with the package version across the changelog.
+    Nothing is required before the first entry with a Version line."""
     entries = list(ENTRY_RE.finditer(text))
     rows = []
     for i, m in enumerate(entries):
@@ -286,7 +286,7 @@ class TestTheChangelogCoversTheSurface(unittest.TestCase):
 
 
 class TestOnePackageVersion(unittest.TestCase):
-    """#2132 item 1: one version number for the whole package. Every entry
+    """One version number for the whole package. Every entry
     from the first one with a Version line carries one, each is higher than
     the entry below it (the size of the step is a human choice), and the
     newest is the plugin's version, so --plan and probe.py can show it."""

@@ -94,7 +94,7 @@ def hint_for(error, command):
     Only for failures whose text reliably identifies the cause. "Access is
     denied" on Windows, against a file the user owns, is Microsoft Defender's
     Attack Surface Reduction refusing a program it has not seen on other
-    machines -- measured on a managed machine 2026-10-09 (#142). Left bare,
+    machines -- measured on a managed machine 2026-10-09. Left bare,
     "access denied" next to a server that reads a credential gets diagnosed
     as the credential, which is the one misdiagnosis this package keeps
     warning about.
@@ -184,7 +184,7 @@ def probe_config(config_path, names=None):
 
 
 def legacy_entries(config_path):
-    """#1999: a server still registered under a name this package retired.
+    """A server still registered under a name this package retired.
 
     An app would show it beside the new name, and it may run old code."""
     import register
@@ -266,7 +266,7 @@ def _frontmatter_name(text):
 def missing_skills(names, skills_dir=None):
     """Lines describing each requested Claude Code skill that is not installed.
 
-    Issue #5. verify.py only counted MCP tools, so an install that skipped the
+    verify.py once only counted MCP tools, so an install that skipped the
     skill step exited 0 and left Claude Code with the tools but not the guidance
     on which one to use. "Installed" means SKILL.md exists, is not empty, and
     its frontmatter names the skill -- a directory named right holding the wrong

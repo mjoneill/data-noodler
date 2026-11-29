@@ -1,4 +1,4 @@
-"""#2132 item 3: finding Codex and reading its marketplaces, shared by
+"""Finding Codex and reading its marketplaces, shared by
 probe.py and upgrade.py so the two can't disagree about what Codex has."""
 
 import os

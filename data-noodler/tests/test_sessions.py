@@ -256,7 +256,7 @@ class TestDenylistCoversWindowsToo(unittest.TestCase):
         # ~/.claude is where Claude Code keeps state on Windows too, so these
         # must not be traded away for the %APPDATA% ones.
         # normpath, as build_denylist does: expanduser alone gives
-        # C:\Users\x/.claude on Windows (#158, #2008).
+        # C:\Users\x/.claude on Windows.
         got = sessions.build_denylist(env={})
         for entry in ("~/.claude", "~/.ssh", "~/.config/data-noodler"):
             self.assertIn(os.path.normpath(os.path.expanduser(entry)), got)
@@ -270,7 +270,7 @@ class TestDenylistCoversWindowsToo(unittest.TestCase):
 
 
 class TestRelativeOutFileLandsUnderTheSessionsRoot(unittest.TestCase):
-    """Issue #2: a relative out_file landed relative to the server's cwd.
+    """A relative out_file once landed relative to the server's cwd.
 
     os.path.abspath resolves against the server PROCESS's working directory.
     Measured on a running data-noodler with lsof: it was the Claude Code
@@ -321,7 +321,7 @@ class TestRelativeOutFileLandsUnderTheSessionsRoot(unittest.TestCase):
             self._resolve(".")
 
     def test_an_absolute_path_outside_every_approved_place_is_refused(self):
-        # Was "honored as given" until 2026-10-25 (#156): a model steered by
+        # Was once "honored as given": a model steered by
         # text inside GA data could overwrite any CSV the user owned.
         with self.assertRaises(sessions.SessionError) as ctx:
             self._resolve(os.path.join(self.elsewhere, "mine.csv"))
@@ -345,7 +345,7 @@ class TestRelativeOutFileLandsUnderTheSessionsRoot(unittest.TestCase):
 
 
 class TestARelativeOutFileBelongsToTheSessionItNames(unittest.TestCase):
-    """out_file="x.csv" plus session_dir must land in that session (#143).
+    """out_file="x.csv" plus session_dir must land in that session.
 
     Seen live on Windows, 2026-10-09: the export went to the sessions root,
     not the dated session folder the call also named, because a relative
@@ -399,7 +399,7 @@ class TestARelativeOutFileBelongsToTheSessionItNames(unittest.TestCase):
 
 
 class TestTheDenylistMatchesRealWindowsPaths(unittest.TestCase):
-    """#158: on Windows the home-relative entries matched nothing.
+    """On Windows the home-relative entries matched nothing.
 
     expanduser("~/.ssh") there is C:\\Users\\x/.ssh, mixed separators, while
     realpath() of a destination is all backslashes -- so an export could be

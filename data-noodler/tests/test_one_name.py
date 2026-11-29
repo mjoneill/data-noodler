@@ -1,8 +1,7 @@
-"""#1999: one name for everything that is ours.
+"""One name for everything that is ours.
 
-Michael, 2026-11-20: "we can't have multiple different names for the same
-thing. Google names their piece...we won't touch that. but we need internal
-consistency for the product we're shipping."
+One thing gets one name. Google's own components keep the names Google gave
+them; everything this product ships is named consistently.
 
 An existing install carries the old names: a companion/ payload folder, a
 "ga-companion" entry in each app's config, and the google-analytics and
@@ -70,9 +69,8 @@ class TestTheOldServerFolderIsRetired(unittest.TestCase):
 
 
 class TestAnInstallFromBeforeTheMarkerIsStillOurs(unittest.TestCase):
-    """Review of PR #4: installs from before 2026-09-14 carry no
-    marker, so ownership is "every entry is one we ship". The old launcher
-    and server-file names are not shipped any more, so they must still count
+    """Older installs carry no marker, so ownership is "every entry is one we
+    ship". The old launcher and server-file names are not shipped any more, so they must still count
     as ours -- or the install refuses bin/ after it has already written
     server/."""
 

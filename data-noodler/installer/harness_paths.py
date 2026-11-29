@@ -108,8 +108,8 @@ def _active(found):
 
 
 def claude_desktop_choice(home=None, env=None, platform=None):
-    """Why claude_desktop_config() chose its folder, when there was a choice
-    (#2132 item 8): a sentence for --plan, or None with nothing to explain."""
+    """Why claude_desktop_config() chose its folder, when there was a choice:
+    a sentence for --plan, or None with nothing to explain."""
     home = os.path.expanduser("~") if home is None else home
     env = os.environ if env is None else env
     platform = sys.platform if platform is None else platform

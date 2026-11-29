@@ -1,4 +1,4 @@
-"""#2107: every Markdown file keeps each paragraph on one source line.
+"""Every Markdown file keeps each paragraph on one source line.
 
 The convention: a paragraph, a list item or a quoted paragraph is ONE line in
 the file. Don't wrap prose at 75 or 80 characters; the reader's window decides
@@ -130,7 +130,7 @@ class EveryFileIsOneLinePerParagraph(unittest.TestCase):
             if hits:
                 bad[rel] = hits[:5]
         self.assertEqual(bad, {}, "these lines continue the paragraph above; "
-                                  "join each paragraph onto one line (#2107)")
+                                  "join each paragraph onto one line")
 
 
 if __name__ == "__main__":

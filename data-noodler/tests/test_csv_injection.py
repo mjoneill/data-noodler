@@ -1,4 +1,4 @@
-"""Exports must not hand a spreadsheet a formula from visitor data (#159).
+"""Exports must not hand a spreadsheet a formula from visitor data.
 
 GA values (page titles, paths, search terms, event parameters) and Search
 Console queries are controlled by whoever visits or searches. A cell like

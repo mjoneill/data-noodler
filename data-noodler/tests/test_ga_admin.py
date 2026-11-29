@@ -1,4 +1,4 @@
-"""GA4 property setup and field compatibility, read-only. Cards #133, #134.
+"""GA4 property setup and field compatibility, read-only.
 
 Fakes stand in for upstream's clients. The shapes were taken from live
 responses on 2026-10-07; so was the one thing these tools cannot do -- change

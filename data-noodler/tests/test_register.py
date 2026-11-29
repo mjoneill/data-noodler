@@ -28,7 +28,7 @@ REPO_ROOT = os.path.dirname(ROOT)
 
 
 def _posix_entries():
-    """The POSIX entries, whatever machine runs the suite (#2008).
+    """The POSIX entries, whatever machine runs the suite.
 
     These tests are about how register_json merges, backs up and refuses, or
     about the launcher entries' shape; neither depends on the platform. The
@@ -312,7 +312,7 @@ class TestNonAsciiSurvivesRegistration(unittest.TestCase):
 
 
 class TestServerEntriesOnWindows(unittest.TestCase):
-    """The entry shape recon round 2 proved connects on native Windows.
+    """The entry shape that connects on native Windows.
 
     macOS keeps its /bin/sh launchers: they exist because Codex's plugin
     manifest can pass env NAMES but not VALUES, and Codex is a macOS surface
@@ -355,9 +355,8 @@ class TestServerEntriesOnWindows(unittest.TestCase):
         # Not venv\Scripts\analytics-mcp.exe. pip generates that launcher on
         # each machine, so no other machine has ever seen it, and Defender's
         # "block low-prevalence executables" ASR rule refuses it -- measured on
-        # a managed machine 2026-10-09 as "[WinError 5] Access is denied"
-        # (round 4, #139). python.exe is the interpreter data-noodler already
-        # runs through, and analytics_mcp/server.py has a __main__ guard, so
+        # a managed machine 2026-10-09 as "[WinError 5] Access is denied".
+        # python.exe is the interpreter data-noodler already runs through, and analytics_mcp/server.py has a __main__ guard, so
         # -m starts the same server.
         entry = self._entries()["analytics-mcp"]
         self.assertEqual(entry["command"], self.VENV_PY)
@@ -413,7 +412,7 @@ class TestServerEntriesOnWindows(unittest.TestCase):
 
 
 class TestWindowsEntriesHaveOneSeparator(unittest.TestCase):
-    """Round 3 nit: a registered entry read C:\\Users\\x/.config/data-noodler\\server.
+    """A registered entry once read C:\\Users\\x/.config/data-noodler\\server.
 
     --ga-home defaulted to expanduser("~/.config/data-noodler"), and expanduser
     replaces only the tilde -- so the forward slashes survived into the entry.

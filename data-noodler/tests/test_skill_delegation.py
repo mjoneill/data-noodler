@@ -1,16 +1,15 @@
 """The skill must document the data-noodler server tools and not duplicate their logic.
 
 One implementation of property lookup and snapshot refresh, or the two drift
-and a colleague gets different answers depending on which harness they used.
+and a user gets different answers depending on which harness they used.
 """
 
 import os
 import unittest
 
 # The repository's own copies. These once read the INSTALLED skill and
-# server (~/.claude/skills, ~/.config/data-noodler), which on the old maintainer
-# machine was the master everything was built from. The repository is the
-# upstream now, so the tests protect what it ships: a fresh checkout or a CI
+# server (~/.claude/skills, ~/.config/data-noodler). The repository is the
+# upstream, so the tests protect what it ships: a fresh checkout or a CI
 # runner has nothing installed, and on a machine that has, they would test
 # whatever version happened to be there.
 DIST = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -105,8 +104,8 @@ class TestSkillCoversSearchConsole(unittest.TestCase):
     def test_the_body_documents_the_real_tool_count(self):
         # It said "exposes four tools" and then documented nine two
         # paragraphs later. A reader who believes the first sentence never
-        # looks for the export tools at all. Ten since card #130 added
-        # gsc_list_sitemaps; every tool the server has must be named.
+        # looks for the export tools at all. Ten once gsc_list_sitemaps was
+        # added; every tool the server has must be named.
         self.assertIn("fifteen tools", self.text)
         for stale in ("four tools", "nine tools", "ten tools"):
             self.assertNotIn(stale, self.text)

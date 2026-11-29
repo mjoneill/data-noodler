@@ -45,7 +45,7 @@ def _meta_path_for(path):
 # "measured rather than assumed". That was true on POSIX and false on
 # Windows: there, a DANGLING link planted at the fixed name was followed. The
 # write created the link's target, full of report data, and os.replace moved
-# the link itself into place as the user's export (#2011, windows-latest).
+# the link itself into place as the user's export (seen on windows-latest).
 #
 # So the name is no longer fixed. tempfile.mkstemp picks an unpredictable
 # one and creates it exclusively, which leaves nothing to plant a link at
@@ -90,7 +90,7 @@ def _discard(tmp):
 
 
 # Above this many rows, a result does not belong pasted into a chat reply.
-# Michael's number, 2026-10-05. It governs only what is SHOWN -- never what is
+# It governs only what is SHOWN -- never what is
 # written. The file always gets every row.
 CHAT_ROW_THRESHOLD = 2500
 
@@ -108,7 +108,7 @@ def next_step(meta, rows_written):
     what is shown in chat.
     """
     # Checked first: a file that repeats rows is wrong whatever else is true
-    # of it, and every sum taken from it is inflated (#1993).
+    # of it, and every sum taken from it is inflated.
     repeats = meta.get("duplicate_rows") or 0
     if repeats > 0:
         return (f"REPEATED ROWS: {repeats:,} of the {rows_written:,} rows in "
@@ -140,7 +140,7 @@ def next_step(meta, rows_written):
     return None
 
 
-# CSV formula injection (#159, 2026-10-25 audit). A spreadsheet treats a
+# CSV formula injection. A spreadsheet treats a
 # cell starting with one of these as a formula. Visitors control GA values
 # (pagePath, pageTitle, searchTerm, event parameters; anyone can send hits
 # with the public measurement ID) and searchers control Search Console

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Move an install's home from ~/.config/ga-mcp to ~/.config/data-noodler.
 
-#1999 slice 2. Installs from before the product had one name live in the old
+Installs from before the product had one name live in the old
 home. Everything keeps working there (every reader falls back to it), so this
 step is never forced. It is taken once, on the person's yes, because it also
 renames their Google sign-in files.
@@ -59,7 +59,7 @@ def _expand(value):
     return os.path.expanduser(value) if isinstance(value, str) else value
 
 
-# #1999 slice 1 renamed the plugin and skill folders the consent script
+# The rename changed the plugin and skill folders the consent script
 # lives in; a config.json from before names the old ones.
 _OLD_SCRIPT_DIRS = "/plugins/ga-" "analytics/skills/google-" "analytics/"
 _NEW_SCRIPT_DIRS = "/plugins/data-noodler/skills/data-noodler/"
@@ -68,7 +68,7 @@ _NEW_SCRIPT_DIRS = "/plugins/data-noodler/skills/data-noodler/"
 def _rewrite(value, old, new, tilde_old, tilde_new):
     if not isinstance(value, str):
         return value
-    for sep in ("/", "\\"):  # #2055: a Windows config holds backslashes
+    for sep in ("/", "\\"):  # a Windows config holds backslashes
         value = value.replace(_OLD_SCRIPT_DIRS.replace("/", sep),
                               _NEW_SCRIPT_DIRS.replace("/", sep))
     for a, b in ((old, new), (tilde_old, tilde_new)):
@@ -183,7 +183,7 @@ def migrate(home=None, running=None):
             os.rename(src, dst)
             done.append((src, dst))
         # The name actually written, never one recomputed from the stamp: a
-        # backup from the same second already holds that name (#2009).
+        # backup from the same second already holds that name.
         backup = safe_write.backup_copy(cfg_path)
         with open(cfg_path, encoding="utf-8") as f:
             cfg = json.load(f)
@@ -192,7 +192,7 @@ def migrate(home=None, running=None):
         text = json.dumps(cfg, indent=2) + "\n"
         json.loads(text)
         # Atomic: a kill mid-write must not leave a truncated config.json,
-        # and the rollback below cannot run after a kill (#2009).
+        # and the rollback below cannot run after a kill.
         safe_write.write_atomically(cfg_path, text)
         record = {"stamp": stamp, "old": old, "new": new,
                   "files": done, "config_backup": backup}
@@ -201,8 +201,7 @@ def migrate(home=None, running=None):
         return record
     except Exception:
         # Every step undone, config.json included: rolled back without it,
-        # the old home's config named the new home and the new file names
-        # (review of PR #5).
+        # the old home's config named the new home and the new file names.
         if backup and os.path.exists(backup):
             shutil.copy2(backup, cfg_path)
             os.remove(backup)
@@ -216,7 +215,7 @@ def undo(home=None, running=None):
     """Reverse a move, from the record it left. Raises MigrateError.
 
     Refuses while our servers run from the new home, for the same reason
-    migrate() refuses while they run from the old one (#2009).
+    migrate() refuses while they run from the old one.
     """
     new = dn_home.new_home(home)
     path = os.path.join(new, RECORD)

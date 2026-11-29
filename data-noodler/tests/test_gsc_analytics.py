@@ -154,7 +154,7 @@ class TestPagination(unittest.TestCase):
 
     def test_row_limit_exactly_page_size_with_more_data_is_truncated(self):
         # The second page must differ from the first: the same full page
-        # twice is a server ignoring startRow, which stops paging (#1994).
+        # twice is a server ignoring startRow, which stops paging.
         s = _PagingSession([_page(gsc.PAGE_SIZE),
                             _page(gsc.PAGE_SIZE, start=gsc.PAGE_SIZE)])
         _, rows, meta = gsc.search_analytics(
@@ -225,7 +225,7 @@ class TestGscSearchAnalyticsToolClampsRowLimit(unittest.TestCase):
         import data_noodler
         self.mod = data_noodler
         self.d = tempfile.mkdtemp()
-        # Exports only go to approved places (#156); approve this temp folder.
+        # Exports only go to approved places; approve this temp folder.
         from unittest import mock as _mock
         _p = _mock.patch.object(data_noodler, "_places", return_value=(
             {"sessions": self.d}, "test: sessions folder only"))
@@ -292,7 +292,7 @@ class TestGscSearchAnalyticsToolClampsRowLimit(unittest.TestCase):
 
 
 class TestAggregationNote(unittest.TestCase):
-    """Issue #3: Search Console totals depend on which dimensions were asked for.
+    """Search Console totals depend on which dimensions were asked for.
 
     Same property, same twelve months, data_state final: grouped by [date] the
     impressions summed to 126,431; grouped by [page] they summed to 128,326. A
@@ -347,7 +347,7 @@ class TestAggregationNote(unittest.TestCase):
 
 
 class TestTheRestOfTheSearchAnalyticsApi(unittest.TestCase):
-    """Card #130: what the API offers that this tool did not.
+    """What the API offers that this tool did not.
 
     Found 2026-10-07 while checking whether Search Console's AI reports were
     reachable. The tool never set `type`, so every query was plain web search
