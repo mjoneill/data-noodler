@@ -21,22 +21,50 @@ import unittest
 TOP = os.environ.get("COMMENT_RULE_TOP") or os.path.dirname(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+# A bare number after "#" is a tracker number unless a counting word comes
+# first ("row #12") or it is a single digit ("#3"), which is how people
+# number ordinary things. After a tracker word, any number counts.
+COUNTING_WORDS = {"row", "rows", "step", "item", "line", "number", "no",
+                  "column", "page", "entry", "rule", "part", "option", "case",
+                  "figure", "table", "note", "attempt", "rank", "position"}
+TRACKER_WORD = re.compile(
+    r"\b(?:PR|card|issue|ticket|pull request)s? #\d+\b", re.I)
+BARE_NUMBER = re.compile(r"(?:(\w+)\s+)?(?<![&\w])#(\d+)\b")
+
+
+def has_tracker_number(text):
+    if TRACKER_WORD.search(text):
+        return True
+    for m in BARE_NUMBER.finditer(text):
+        before, digits = (m.group(1) or "").lower(), m.group(2)
+        if len(digits) >= 2 and before not in COUNTING_WORDS:
+            return True
+    return False
+
+
+def _searcher(pattern, flags=0):
+    return re.compile(pattern, flags).search
+
+
+# The checking rule matches the shapes a history takes ("found in ...", a
+# numbered round), and leaves the plain verb alone: a user can look a plan
+# over, and the prose may say so.
 TEXT_RULES = [
-    ("a tracker number",
-     re.compile(r"(?<![&\w])#\d+\b|\b(?:PR|card|issue|ticket|pull request) #?\d+\b",
-                re.I)),
+    ("a tracker number", has_tracker_number),
     ("a pointer to a recorded choice",
-     re.compile(r"\bdecision [0-9a-f]{6,8}\b")),
+     _searcher(r"\bdecision [0-9a-f]{6,8}\b")),
     ("how a change was checked",
-     re.compile(r"\breview(?:er|ed|s)?(?:'s)?\b|\bround \d|\bsurvivor\b", re.I)),
+     _searcher(r"\breview of\b|\b(?:in|from|code|outside) review\b"
+               r"|\breviewer(?:'s|s)?\b|\bround \d|\bR\d\b|\bsurvivor\b",
+               re.I)),
     ("whose computer it was",
-     re.compile(r"\bcolleague|\bpartner Mac\b|\bthis Mac\b"
-                r"|\bmaintainer'?s? (?:own )?(?:machine|Mac|laptop)", re.I)),
+     _searcher(r"\bcolleague|\bpartner Mac\b|\bthis Mac\b"
+               r"|\bmaintainer'?s? (?:own )?(?:machine|Mac|laptop)", re.I)),
 ]
 NAME_RULES = [
     ("a tracker number or a checking story in a name",
-     re.compile(r"(?:^|_)review|round_?\d|(?:^|_)(?:card|issue|ticket|pr)_?\d+",
-                re.I)),
+     _searcher(r"^test_review_|review_(?:\d|round|nit)|round_?\d"
+               r"|(?:^|_)(?:card|issue|ticket|pr)_?\d+", re.I)),
 ]
 
 
@@ -88,7 +116,7 @@ def findings_in(path, src):
     if path.endswith(".py"):
         base = os.path.basename(path)
         for label, rx in NAME_RULES:
-            if rx.search(base):
+            if rx(base):
                 found.append("%s:1: %s: the file's own name" % (path, label))
         parts = python_parts(src)
     else:
@@ -97,7 +125,7 @@ def findings_in(path, src):
         rules = NAME_RULES if kind == "name" else TEXT_RULES
         for offset, piece in enumerate(text.split("\n")):
             for label, rx in rules:
-                if rx.search(piece):
+                if rx(piece):
                     found.append("%s:%d: %s: %s" % (
                         path, line + offset, label, piece.strip()[:110]))
     return found
@@ -135,7 +163,9 @@ class TestEachRuleFires(unittest.TestCase):
         for line in ("x = 1  # " + "#" + "1999: moved",
                      "# see " + "PR " + "#" + "5",
                      "# " + "Issue " + "#" + "6 again",
-                     "# fixed in " + "card " + "68"):
+                     "# fixed in " + "card " + "#" + "68",
+                     "# (" + "#" + "163) pinned by hash",
+                     "# Fixed in " + "#" + "12."):
             self.assertIn("a tracker number", self._labels("a.py", line + "\n"),
                           line)
 
@@ -150,7 +180,9 @@ class TestEachRuleFires(unittest.TestCase):
 
     def test_a_checking_story(self):
         for words in ("found in " + "review", "the " + "reviewer" + "'s note",
-                      "round " + "3, defect 1", "a " + "survivor"):
+                      "review" + " of the receipt change", "code " + "review",
+                      "round " + "3, defect 1", "(" + "R" + "4)",
+                      "a " + "survivor"):
             self.assertIn("how a change was checked",
                           self._labels("a.py", "# " + words + "\n"), words)
 
@@ -175,8 +207,9 @@ class TestEachRuleFires(unittest.TestCase):
 
     def test_what_is_left_alone(self):
         # The program's own words, a word that only contains a rule's word,
-        # a color, an HTML entity, a shebang, an ordinary numbered list, and
-        # a status code or a year in a test's name.
+        # a color, an HTML entity, a shebang, an ordinary numbered list, a
+        # status code or a year in a test's name, the plain verb for looking
+        # something over, and ordinary numbering after a counting word.
         src = ('x = "see ' + "#" + '12 in the tracker"\n'
                "# the preview holds 20 rows\n"
                'y = "' + "#" + 'fff"\n'
@@ -184,7 +217,14 @@ class TestEachRuleFires(unittest.TestCase):
                "# 1. first step\n"
                "def test_a_403_keeps_the_message():\n    pass\n"
                "def test_the_2026_11_set_is_refused():\n    pass\n"
-               "def test_preview_rows():\n    pass\n")
+               "def test_preview_rows():\n    pass\n"
+               "# Show the plan so the user can review it\n"
+               "# The receipt is for the user to review.\n"
+               "def test_the_user_can_review_the_plan():\n    pass\n"
+               "# Row #3 is the header in this fixture.\n"
+               "# Row #12 is the last one.\n"
+               "# A credential issue 2 days old\n"
+               "# The #1 cause of a short export is a row limit.\n")
         self.assertEqual(findings_in("a.py", src), [])
         self.assertEqual(findings_in("bin/launch", "#!/bin/sh\n"), [])
 
