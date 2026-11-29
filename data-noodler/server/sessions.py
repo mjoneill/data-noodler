@@ -2,9 +2,9 @@
 
 Two rules carry most of the safety. Directories are created in exactly one
 function, one level deep under a root that must already exist -- so a typo
-cannot build a tree. And no component of a destination may be a symlink: on
-2026-09-02 an agent redirected output through a scratch symlink and truncated
-Homebrew's python3.14, breaking every MCP server on the machine.
+cannot build a tree. And no component of a destination may be a symlink, because
+output redirected through a scratch symlink can truncate a live file, such as
+Homebrew's python3.14, and break every MCP server on the machine.
 """
 
 import datetime

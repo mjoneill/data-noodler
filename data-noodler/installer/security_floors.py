@@ -1,4 +1,4 @@
-"""Lowest safe versions of the packages a 2026-10-23 scan found vulnerable.
+"""Lowest safe versions of the packages a security scan found vulnerable.
 
 One list, read by two things: tests/test_constraints_security.py, which keeps
 constraints.txt from pinning back below any of them, and probe.py, which
@@ -20,7 +20,7 @@ FLOORS = {
     "aiohttp": "3.14.4",
     "mcp": "1.30.0",
     "pip": "26.2.2",
-    # 2026-11-19 OSV scan
+    # November 2026 OSV scan
     "oauthlib": "4.0.1",
     "pyasn1": "0.6.5",
     "opentelemetry-api": "1.45.2",
@@ -63,7 +63,7 @@ def below_floor(versions):
 # anything, including a newer pip. With the hash, a tampered wheel is
 # rejected even if TLS is intercepted. The URL and hash are the ones the
 # Python security thread published (discuss.python.org/t/109576), checked
-# against PyPI's own JSON API on 2026-10-25.
+# against PyPI's own JSON API in October 2026.
 PIP_BOOTSTRAP_URL = (
     "https://files.pythonhosted.org/packages/3f/06/3e4420302363fbb71be3c7f35ce042f54bfca330e3e66b3a2e3c4cca579f/pip-26.2.2-py3-none-any.whl")
 PIP_BOOTSTRAP_SHA256 = "fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70"

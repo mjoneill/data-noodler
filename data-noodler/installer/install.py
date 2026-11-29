@@ -86,7 +86,7 @@ def _is_previous_payload(dest, src):
     """Whether `dest` looks like an install of ours, and so may be replaced.
 
     Two ways to qualify. A marker file, written by every install from
-    2026-09-14 on. Or -- for installs that predate the marker, which includes
+    mid-September 2026 on. Or -- for installs that predate the marker, which includes
     every one in use today -- every entry in dest is also an entry in src, so
     the directory holds nothing this package did not put there.
 

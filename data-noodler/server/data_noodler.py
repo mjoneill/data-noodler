@@ -110,7 +110,7 @@ def _cfg():
 
 
 # The folder the app started this server in. Set by the app, never by the
-# model, so it can name a place to write. Measured 2026-10-25: Claude
+# model, so it can name a place to write. Measured in October 2026: Claude
 # Code starts each session's server in that session's project; Claude
 # Desktop chat starts it in "/", which never qualifies.
 try:
@@ -119,7 +119,7 @@ except OSError:
     LAUNCH_DIR = ""
 
 # The client's declared MCP roots, as local paths, refreshed by start_session.
-# Claude Code declares them; Codex does not (measured 2026-10-25).
+# Claude Code declares them; Codex does not (measured in October 2026).
 _CLIENT_ROOTS = []
 
 
@@ -681,7 +681,7 @@ def gsc_list_sitemaps(site_url: str, save_to: str = "", session_dir: str = "", o
                 "Search Console. Google may still find one through "
                 "robots.txt; that does not show up here.")
     # A file, not a reply: a domain property collects every subdomain's
-    # sitemaps -- 826 of them on one measured on 2026-10-07.
+    # sitemaps -- 826 of them on one, measured in October 2026.
     columns, rows = gsc.sitemap_rows(sitemaps)
     day = datetime.date.today().isoformat()
     meta = {"source": "gsc_sitemaps", "site_url": site_url,

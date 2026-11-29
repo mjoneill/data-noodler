@@ -5,7 +5,7 @@ The installing agent runs this (Step 6 of a fresh install; after an upgrade),
 not upgrade.py: skills are per app, and only Claude Code reads
 ~/.claude/skills. Codex gets its skill inside the plugin.
 
-The rule (decided 2026-10-25): a skill folder is refreshed only when this
+The rule: a skill folder is refreshed only when this
 package put it there, which the marker file inside it records. A folder
 without the marker is someone's own -- edits a user made to their copy, or a
 copy they wrote themselves -- and an upgrade that overwrote it would silently

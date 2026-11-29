@@ -2,8 +2,8 @@
 
 A new venv's pip comes from the Python installer (pip 25.0.1 on 3.12.13,
 measured) and still trusts the compromised CA keys, so it must not download
-anything -- not even a newer pip -- except by exact URL and SHA-256. Tested
-2026-10-25: from pip 25.0.1 a wrong hash is refused and the pinned wheel
+anything -- not even a newer pip -- except by exact URL and SHA-256. Tested in
+October 2026: from pip 25.0.1 a wrong hash is refused and the pinned wheel
 installs 26.2.2.
 """
 

@@ -74,8 +74,8 @@ class TestVenvPythonDiscovery(unittest.TestCase):
         self.assertEqual(bootstrap_config.venv_python_for(path, platform=POSIX), interp)
 
     def test_handles_the_pip_26_double_quoted_polyglot(self):
-        # pip 26 double-quotes the interpreter in the same wrapper. Measured
-        # 2026-10-25: a venv rebuilt with pip 26.2.2 made discovery read
+        # pip 26 double-quotes the interpreter in the same wrapper. Measured in
+        # October 2026: a venv rebuilt with pip 26.2.2 made discovery read
         # "/bin/sh" -- the clean-home dry run caught it.
         d = tempfile.mkdtemp()
         path = os.path.join(d, "analytics-mcp")

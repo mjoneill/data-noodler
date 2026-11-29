@@ -47,7 +47,7 @@ def _windows_entries(ga_home, venv_python, adc_file):
     pip builds venv\\Scripts\\analytics-mcp.exe on each machine, so no other
     machine has ever seen it, and Defender's "block low-prevalence
     executables" ASR rule refuses it: "[WinError 5] Access is denied" on a
-    managed machine, 2026-10-09. python.exe is a signed, widely seen
+    managed machine, measured in October 2026. python.exe is a signed, widely seen
     program and analytics_mcp/server.py has a __main__ guard, so `-m` starts
     the same server the console script would.
 

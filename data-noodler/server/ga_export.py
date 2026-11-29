@@ -314,8 +314,8 @@ def run(property_id, start_date, end_date, metrics, dimensions,
     #
     # Paging counts dimension COMBINATIONS, not rows. With one date range they
     # are the same. With several, GA4's limit, offset and row_count all count
-    # combinations and each comes back as one row per range -- measured
-    # 2026-10-07: row_count 1,831, rows 3,662. Offsetting by rows returned
+    # combinations and each comes back as one row per range -- measured in
+    # October 2026: row_count 1,831, rows 3,662. Offsetting by rows returned
     # skipped half the data without an error.
     columns, rows = None, []
     row_count, pages, quota, units = 0, 0, None, 0
@@ -347,7 +347,7 @@ def run(property_id, start_date, end_date, metrics, dimensions,
             # No dimensions means one combination: every range's total, all
             # on this page. GA4's row_count here counts the ranges, and it
             # hands the same rows back at any offset, so paging on wrote every
-            # row twice (measured 2026-11-20).
+            # row twice (measured in November 2026).
             row_count = 1 if page_rows else 0
             break
 

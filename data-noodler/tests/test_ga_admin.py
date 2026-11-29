@@ -1,7 +1,7 @@
 """GA4 property setup and field compatibility, read-only.
 
 Fakes stand in for upstream's clients. The shapes were taken from live
-responses on 2026-10-07; so was the one thing these tools cannot do -- change
+responses in October 2026; so was the one thing these tools cannot do -- change
 history, which Google gates behind the analytics.edit scope even to read.
 """
 
@@ -100,7 +100,7 @@ class TestCompatibility(unittest.TestCase):
 class _ClashingClient:
     """Models the live API: a request whose own fields clash is refused.
 
-    Measured 2026-10-07 -- pagePath with itemRevenue and purchaseRevenue:
+    Measured in October 2026 -- pagePath with itemRevenue and purchaseRevenue:
     "400 The dimensions and metrics are incompatible." Asked about one field
     alone, it rates every other field against that one.
     """

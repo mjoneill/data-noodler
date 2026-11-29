@@ -53,7 +53,7 @@ REPO=$(cd "$HERE/../.." && pwd)
 . "$HERE/dry_run_lib.sh"
 trap finish EXIT
 
-# The old release when none is named: plugin 0.9.0 (2026-11-19), the first
+# The old release when none is named: plugin 0.9.0 (November 2026), the first
 # with today's folder, install home and server names. Its pins equal today's
 # (they were refreshed just before it), so from here the rehearsal exercises
 # the swap itself: a fresh venv, pip by URL and hash, the payload, the

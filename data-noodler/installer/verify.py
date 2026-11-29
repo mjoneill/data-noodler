@@ -94,7 +94,7 @@ def hint_for(error, command):
     Only for failures whose text reliably identifies the cause. "Access is
     denied" on Windows, against a file the user owns, is Microsoft Defender's
     Attack Surface Reduction refusing a program it has not seen on other
-    machines -- measured on a managed machine 2026-10-09. Left bare,
+    machines -- measured on a managed machine in October 2026. Left bare,
     "access denied" next to a server that reads a credential gets diagnosed
     as the credential, which is the one misdiagnosis this package keeps
     warning about.
@@ -322,7 +322,7 @@ def main():
         # With --require and no --name, probe only what is required. A config
         # also holds the user's other MCP servers, and one of those being
         # broken says nothing about this install -- it used to turn a good
-        # install's exit code into a failure (found 2026-10-25).
+        # install's exit code into a failure.
         names = args.names or (sorted(requirements) if requirements else None)
         results = probe_config(args.config, names)
     except VerifyError as exc:

@@ -349,7 +349,7 @@ class TestAggregationNote(unittest.TestCase):
 class TestTheRestOfTheSearchAnalyticsApi(unittest.TestCase):
     """What the API offers that this tool did not.
 
-    Found 2026-10-07 while checking whether Search Console's AI reports were
+    Found while checking whether Search Console's AI reports were
     reachable. The tool never set `type`, so every query was plain web search
     -- Discover, News, image and video were out of reach, and Discover is half
     of what Google's AI report covers. It filtered only page-contains. It did
@@ -489,7 +489,7 @@ class TestTheRestOfTheSearchAnalyticsApi(unittest.TestCase):
 
 
 class TestDiscoverAndGoogleNewsHaveNoQueries(unittest.TestCase):
-    """Measured against the live API, 2026-10-07, on a domain property.
+    """Measured against the live API in October 2026, on a domain property.
 
     For discover and googleNews Google answered 400 to: grouping by query
     ("Request for DISCOVER cannot be grouped by query"), filtering by query

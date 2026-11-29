@@ -5,7 +5,7 @@ cannot: which fields can be combined at all, and how the property is set up --
 which sites feed it, what counts as a conversion, how long data is kept.
 
 Change history is deliberately absent. Google requires the analytics.edit
-scope to read it (measured 2026-10-07: 403 ACCESS_TOKEN_SCOPE_INSUFFICIENT),
+scope to read it (measured in October 2026: 403 ACCESS_TOKEN_SCOPE_INSUFFICIENT),
 and this package mints a read-only credential on purpose. Property access
 reports are out of scope by decision: they audit other people.
 

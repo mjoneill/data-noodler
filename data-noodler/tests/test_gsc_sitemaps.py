@@ -80,7 +80,7 @@ if __name__ == "__main__":
 
 
 class TestSitemapsAreAFileNotAReply(unittest.TestCase):
-    """Measured 2026-10-07: one domain property had 826 sitemaps.
+    """Measured in October 2026: one domain property had 826 sitemaps.
 
     Every subdomain submits its own. Returned inline that is a couple of
     hundred kilobytes of JSON in the conversation, so the tool writes a CSV

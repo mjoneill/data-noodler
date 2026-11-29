@@ -80,7 +80,7 @@ class TestMcpManifest(unittest.TestCase):
 
     def test_servers_start_in_the_project_not_the_plugin_folder(self):
         # With "cwd": "." Codex started our servers in its plugin cache, so
-        # data-noodler could never see the project (measured 2026-10-25).
+        # data-noodler could never see the project (measured in October 2026).
         # A plugin server WITHOUT cwd starts in the folder Codex
         # was opened in -- measured with a probe plugin the same day.
         for name, entry in self.mcp["mcpServers"].items():
@@ -216,11 +216,11 @@ def built_plugin(test):
 class TestPluginVersionMovesWithItsContents(unittest.TestCase):
     """The plugin's version must change whenever what it ships changes.
 
-    Found 2026-10-06. Codex caches an installed plugin under a directory named
+    Codex caches an installed plugin under a directory named
     for its version -- ~/.codex/plugins/cache/data-noodler/data-noodler/0.2.0/ --
     so a reinstall at the same version has nothing telling it to look again.
     mint_adc.py, ga_config.py and setup.md had all changed since 0.2.0 shipped
-    on 2026-09-04, and the version was still 0.2.0: every Codex install
+    in September 2026, and the version was still 0.2.0: every Codex install
     anywhere was holding the September skill with no route to anything newer.
 
     tests/fixtures/plugin_content.json records the fingerprint of the

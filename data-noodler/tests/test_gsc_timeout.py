@@ -3,8 +3,8 @@
 Search Console requests can look as if they have no timeout and could hang
 forever. They do have one: google-auth's AuthorizedSession.request defaults to
 120 seconds. But that limit was invisible here, one library default away
-from changing, and measured against real traffic it was tight: on
-2026-11-20 a healthy 25,000-row page (16 months, date x page x query) took
+from changing, and measured against real traffic it was tight: in
+November 2026 a healthy 25,000-row page (16 months, date x page x query) took
 61.7 s. On a slow Google day, 120 s could cut off a page that was working.
 
 So call() now sets its own limit: a short one for connecting (a host that
@@ -47,7 +47,7 @@ class TestTheLimitIsExplicit(unittest.TestCase):
         self.assertEqual(s.kw["timeout"], (gsc.CONNECT_TIMEOUT, gsc.READ_TIMEOUT))
 
     def test_the_read_limit_clears_the_slowest_healthy_page_measured(self):
-        # 61.7 s, measured 2026-11-20. Keep at least 4x headroom.
+        # 61.7 s, measured in November 2026. Keep at least 4x headroom.
         self.assertGreaterEqual(gsc.READ_TIMEOUT, 4 * 61.7)
         self.assertLessEqual(gsc.CONNECT_TIMEOUT, 30)
 

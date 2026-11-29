@@ -381,15 +381,14 @@ class TestDocumentedVerifyChecksTheSkill(unittest.TestCase):
         self.assertIn("--require analytics-mcp=10", self._text(SKILL_MD))
 
 
-class TestSecondWindowsInstallLessons(unittest.TestCase):
-    """What the 2026-10-09 install taught, pinned so it cannot quietly go.
+class TestWindowsInstallInstructions(unittest.TestCase):
+    """What a Windows install needs from the skill, pinned so it cannot quietly go.
 
-    That install worked only because its agent improvised four times: it
-    copied the skills from INSTALL.md (since retired), handed the Python installer and the
-    Desktop registration to the user, and repointed analytics-mcp past
-    Defender. Each improvisation is now an instruction. These tests check the
-    instructions are still there -- and that the report which surfaced all of
-    it is now a step, not something the user has to remember to ask for.
+    Without these instructions an agent has to improvise four things: copying
+    the skills, handing the Python installer and the Desktop registration to
+    the user, and repointing analytics-mcp past Defender. These tests check
+    the instructions are still there, and that writing the install report is
+    a step of its own, so the user does not have to remember to ask for it.
     """
 
     REFS = os.path.join(SKILL_DIR, "references")
@@ -471,8 +470,8 @@ class TestSecondWindowsInstallLessons(unittest.TestCase):
     # -- skills are installed by the flow that verifies them -------------
 
     def test_the_skill_installs_the_skill_its_verify_step_requires(self):
-        # Step 8 runs --require-skill data-noodler; until 2026-10-09
-        # nothing in SKILL.md put it there, and the agent borrowed the step
+        # Step 8 runs --require-skill data-noodler; at first nothing in
+        # SKILL.md put it there, and the agent borrowed the step
         # from INSTALL.md (since retired).
         self.assertIn("--require-skill data-noodler", self.skill)
         step6 = self._step(6)
@@ -581,16 +580,12 @@ class TestTheGoogleCloudGuideMatchesTheCode(unittest.TestCase):
         with open(SKILL_MD, encoding="utf-8") as f:
             self.assertIn("GOOGLE-CLOUD-SETUP.md", f.read())
 
-    def test_it_names_no_one_and_no_real_project(self):
-        # Institution specifics are covered by test_no_institution_specifics;
-        # this guide must also name no particular maintainer.
-        self.assertNotIn("Michael", self.guide)
-
 
 class TestChatGPTSurfacesAreStatedHonestly(unittest.TestCase):
-    """2026-10-29: the ChatGPT desktop app uses the Codex plugin; ChatGPT in a
-    browser is hosted and cannot. 2026-11-26: the app's separate Chat and Work
-    modes have merged, so the docs name the app, not a mode. They must say both."""
+    """Measured in October 2026: the ChatGPT desktop app uses the Codex plugin;
+    ChatGPT in a browser is hosted and cannot. In November 2026 the app's
+    separate Chat and Work modes merged, so the docs name the app and leave
+    modes out. They must say both."""
 
     def test_the_skill_says_desktop_yes_browser_no(self):
         with open(SKILL_MD, encoding="utf-8") as f:

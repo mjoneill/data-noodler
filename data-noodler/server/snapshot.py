@@ -44,7 +44,7 @@ def rebuild(csv_path):
     os.makedirs(os.path.dirname(csv_path), exist_ok=True)
     tmp = csv_path + ".tmp"
     # Exclusive, no-follow create: a plain open() would follow a symlink
-    # planted at the temp name and overwrite its target (2026-10-25 audit).
+    # planted at the temp name and overwrite its target.
     # A regular leftover from an interrupted refresh is ours to remove.
     if os.path.lexists(tmp) and not os.path.islink(tmp):
         os.unlink(tmp)

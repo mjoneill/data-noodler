@@ -10,7 +10,7 @@ host; Google consolidated the two services, and only searchconsole.googleapis.co
 exists in the API library.
 
 Confirmed against the live API, both that the paths resolve and that they
-return real data. On 2026-09-04, before re-consent, a credential holding
+return real data. In September 2026, before re-consent, a credential holding
 analytics.readonly only got HTTP 403 "Request had insufficient
 authentication scopes" -- not 404 -- on all three, which already showed the
 paths existed and routed correctly (a wrong path would 404 instead of 403).
@@ -56,7 +56,7 @@ def authorized_session():
 # Our own limits, so they are visible here rather than inherited from
 # google-auth's default (120 s for both). A host that can't be reached is
 # never merely slow, so connecting gets a short limit. Waiting for the answer
-# gets a long one: on 2026-11-20 a healthy 25,000-row page took 61.7 s, and
+# gets a long one: in November 2026 a healthy 25,000-row page took 61.7 s, and
 # cutting off a page that is working costs more than waiting.
 CONNECT_TIMEOUT = 15
 READ_TIMEOUT = 300
@@ -577,7 +577,7 @@ def validate_request(dimensions, search_type, data_state, aggregation_type,
         raise GscError("The hour dimension needs data_state='hourly_all'. "
                        "Hourly data covers roughly the last 10 days only.")
     if search_type in _FEED_TYPES:
-        # Measured 2026-10-07: Google 400s each of these for discover and
+        # Measured in October 2026: Google 400s each of these for discover and
         # googleNews. Feeds are not searches; there is no query to report.
         if "query" in dimensions or any(f["dimension"] == "query"
                                         for f in filters):
