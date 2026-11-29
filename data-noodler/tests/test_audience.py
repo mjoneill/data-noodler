@@ -1,7 +1,6 @@
 """Data Noodler is for an individual, a team, an organization or an institution.
 
-The package was first written for one institution deploying to its team, so
-its setup assumed a maintainer handing a sign-in file to colleagues. A person
+The setup once assumed a maintainer handing a sign-in file to other people. A person
 setting it up just for themselves is both maintainer and user: they make their
 own Google app, add only themselves as a test user, and hand nothing to anyone.
 These rows hold the docs to both paths, so neither reader meets instructions

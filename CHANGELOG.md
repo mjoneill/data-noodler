@@ -6,6 +6,16 @@ What changed in how Data Noodler behaves, newest first, in plain language.
 
 An entry is added whenever something a user or an agent can see changes: a tool, one of its options, the instructions the server gives the agent, a file in either skill, an installer flag, or the version of Google's analytics-mcp that gets installed. Each entry names the documents that were checked against the change and says which of them changed. A test compares the "Surface" code on the newest entry with those things and fails when they differ, so a change to any of them can't ship without an entry. Each entry needs a heading, a Surface line and a Docs checked line; the description can be one line. From 0.9.14 on, each entry also needs a Version line: higher than the entry below it, and the same as the Codex plugin's version. How big a step to take is a person's choice. The test does not cover the wording of a tool's reply, the fields in an export's receipt, the upgrade script's messages, or the documents outside the two skills. Changes there are entered by habit.
 
+## 2026-11-29: The examples use different made-up sites
+
+**Version:** 0.9.22
+
+The example sites and paths in the server's guidance, the query skill, the Codex plugin's starter prompts and `deployment.json` are different made-up ones: `shop.example.net`, `magazine.example.net`, `support.example.net` and `/guides/getting-started`. The guidance on a site tracked in more than one property now says "an organization-wide rollup". The hint for naming a session gives `pricing-page-review` as its example. Three helper scripts in the query skill have reworded comments. Nothing behaves differently.
+
+**Surface:** `32df1eae11e1`
+
+**Docs checked:** `data-noodler/skills/data-noodler/SKILL.md` (changed), `data-noodler/START-HERE.md` (changed), `README.md`, `data-noodler/README.md`, `data-noodler/BUILD-YOUR-OWN.md`, `data-noodler/ARCHITECTURE.md`, `data-noodler/skills/data-noodler-setup/SKILL.md`.
+
 ## 2026-11-29: The check warns when the package is in a temporary folder
 
 **Version:** 0.9.21

@@ -64,7 +64,7 @@ Walk the user through `GOOGLE-CLOUD-SETUP.md`. You cannot do this for them: it h
 
 - `deployment.json`: fill in every field, except that a just-for-yourself setup leaves `maintainer_contact` and `install_reports_to` blank on purpose. Blank team fields are a finished just-me setup, not an unfinished one.
 - `marketplace/plugins/data-noodler/.codex-plugin/plugin.json`: the `author`, `developerName` and the example prompts (`defaultPrompt`). Give them the user's own name, or their team's or organization's, and a real site of theirs. If you change anything in that plugin folder, bump its `version`; Codex caches by version.
-- The reporting guide (`server/guidance.py`) uses `example.edu` sites as illustrations. They work as they are; swapping in a real site of theirs is optional.
+- The reporting guide (`server/guidance.py`) uses `example.net` sites as illustrations. They work as they are; swapping in a real site of theirs is optional.
 
 ### 5. Install on the user's own machine
 

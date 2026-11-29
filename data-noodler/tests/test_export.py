@@ -295,12 +295,12 @@ class TestTheTempFileHasNoPredictableName(unittest.TestCase):
 
 
 class TestTheReceiptKeepsTheTotal(unittest.TestCase):
-    """A regression the #6 tests could not see.
+    """A regression the paging tests could not see.
 
-    #6 put the query's total into meta as row_count. write_export then
+    Paging put the query's total into meta as row_count. write_export then
     overwrote row_count with the number of rows WRITTEN, so a capped export of
     100 out of 23,000 reached the receipt and the sidecar saying 100 -- and the
-    23,000 was gone. You could tell it was capped, not by how much. The #6
+    23,000 was gone. You could tell it was capped, not by how much. The paging
     tests checked meta before it reached write_export, which is exactly the
     seam the value fell through. This one checks the receipt.
     """

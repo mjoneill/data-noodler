@@ -1,8 +1,7 @@
-"""Skills are refreshed only where this package put them (2026-10-25).
+"""Skills are refreshed only where this package put them.
 
-On the maintainer's machine ~/.claude/skills/data-noodler is the MASTER
-copy the plugin is built from; an upgrade that overwrote it would silently
-replace unbuilt edits. A marker file inside each folder the package installs
+A skill folder under ~/.claude/skills can be someone's own working copy; an
+upgrade that overwrote it would silently replace their edits. A marker file inside each folder the package installs
 is what permits a later refresh. Nothing is ever deleted.
 """
 
@@ -175,7 +174,7 @@ class TestInstallSkill(unittest.TestCase):
 
 
 class TestTheCompareReadsContentAndLinksAreNotFollowed(unittest.TestCase):
-    """#2009: _same_tree used filecmp's shallow compare, so a file with the
+    """_same_tree once used filecmp's shallow compare, so a file with the
     same size and mtime read as unchanged whatever it held; and a symlinked
     skill folder was followed, so a refresh or an approved replace wrote
     into whatever it pointed at."""
@@ -224,7 +223,7 @@ class TestTheCompareReadsContentAndLinksAreNotFollowed(unittest.TestCase):
 
     def _link_inside(self, kind):
         # Installed, then a subfolder or a file inside it replaced by a link
-        # to someone's own copy (review of PR #22).
+        # to someone's own copy.
         os.makedirs(os.path.join(self.src, "scripts"))
         self._write(self.src, "v1")
         with open(os.path.join(self.src, "scripts", "a.py"), "w") as f:
@@ -264,7 +263,7 @@ class TestTheCompareReadsContentAndLinksAreNotFollowed(unittest.TestCase):
         self._assert_blocked_and_outside_untouched(self._link_inside("file"))
 
 class TestExitCodesNeverSayDoneWhenItIsNot(unittest.TestCase):
-    """Code review #6: a skill that was not installed exited 0 ('done')."""
+    """A skill that was not installed must not exit 0 ('done')."""
 
     def _run(self, skills, ga_home, dist=ROOT):
         return subprocess.run(
@@ -280,8 +279,8 @@ class TestExitCodesNeverSayDoneWhenItIsNot(unittest.TestCase):
         self.assertIn("blocked", p.stdout)
 
     def test_a_missing_source_is_a_failure(self):
-        # A package with no skills/ folder: the sources are absent (#2106:
-        # both skills now come from the package, not from ga_home).
+        # A package with no skills/ folder: the sources are absent (both
+        # skills come from the package, and ga_home is never their source).
         p = self._run(tempfile.mkdtemp(), tempfile.mkdtemp(),
                       dist=tempfile.mkdtemp())
         self.assertEqual(p.returncode, 1, p.stdout)
@@ -309,7 +308,7 @@ class TestTheShippedSkillsCarryTheMarker(unittest.TestCase):
                             path)
 
     def test_the_install_places_the_marked_skill_inside_the_plugin(self):
-        # #2106: the repo holds one copy, skills/data-noodler/. Codex needs it
+        # The repo holds one copy, skills/data-noodler/. Codex needs it
         # inside the plugin, so the install puts it there, marker included, so
         # copy_skills.py can refresh Claude Code's copy from it later.
         import install

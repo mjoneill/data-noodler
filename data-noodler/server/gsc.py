@@ -250,7 +250,7 @@ def list_sites(session=None, enrich=False, days=28, today=None,
     `days` complete days, and the window they cover. That is the only thing
     distinguishing a live property from one that was verified and forgotten --
     and the two forms of the same site
-    (sc-domain:example.edu against https://example.edu/) look nearly
+    (sc-domain:example.net against https://example.net/) look nearly
     identical in a list while covering very different things.
     """
     data = call("GET", f"{BASE}/webmasters/v3/sites", session=session)

@@ -32,7 +32,7 @@ class TestNeutralize(unittest.TestCase):
             self.assertEqual(export.neutralize_cell(ok), ok, ok)
 
     def test_ordinary_text_and_non_strings_are_untouched(self):
-        for ok in ("/admissions/visit", "Home - University", "", None, 5, 2.5):
+        for ok in ("/shop/visit", "Home - Example Shop", "", None, 5, 2.5):
             self.assertEqual(export.neutralize_cell(ok), ok, repr(ok))
 
 

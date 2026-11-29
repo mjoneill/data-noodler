@@ -1,6 +1,6 @@
 {
   "inspectionResult": {
-    "inspectionResultLink": "https://search.google.com/search-console/inspect?resource_id=sc-domain%3Aexample.edu&id=abc",
+    "inspectionResultLink": "https://search.google.com/search-console/inspect?resource_id=sc-domain%3Aexample.net&id=abc",
     "indexStatusResult": {
       "verdict": "PASS",
       "coverageState": "Submitted and indexed",
@@ -8,11 +8,11 @@
       "indexingState": "INDEXING_ALLOWED",
       "lastCrawlTime": "2026-08-28T14:22:11Z",
       "pageFetchState": "SUCCESSFUL",
-      "googleCanonical": "https://example.edu/explore/law-school",
-      "userCanonical": "https://example.edu/explore/law-school",
+      "googleCanonical": "https://example.net/guides/getting-started",
+      "userCanonical": "https://example.net/guides/getting-started",
       "crawledAs": "MOBILE",
-      "sitemap": ["https://example.edu/sitemap.xml"],
-      "referringUrls": ["https://example.edu/explore"]
+      "sitemap": ["https://example.net/sitemap.xml"],
+      "referringUrls": ["https://example.net/guides"]
     }
   }
 }

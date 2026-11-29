@@ -1,4 +1,4 @@
-"""The one-visit upgrade: finish verified, or leave the machine as it was (#164).
+"""The one-visit upgrade: finish verified, or leave the machine as it was.
 
 A fake home holds a previous install: config.json, an old venv, a previous
 payload, and a Claude Code config. upgrade.py runs for real -- real
@@ -34,7 +34,7 @@ POSIX = not sys.platform.startswith("win")
 
 
 def setUpModule():
-    # #2132 item 3: --plan also finds the ChatGPT Mac app's copy of Codex.
+    # --plan also finds the ChatGPT Mac app's copy of Codex.
     # The machine running these tests may have that app, so its path is
     # pointed at nothing here; TestCodexRow covers it on purpose.
     patcher = mock.patch.object(upgrade.codex_cli, "CHATGPT_APP_CODEX",
@@ -218,7 +218,7 @@ class TestUpgrade(unittest.TestCase):
         self.assertFalse(any("Putting everything back" in line
                              for line in self.log))
 
-    # -- code review 2026-10-25: every failure after the move must undo ----
+    # -- every failure after the move must undo ---------------------------
 
     def _raise_on(self, needle, exc):
         real = self._run
@@ -315,7 +315,7 @@ class TestUpgrade(unittest.TestCase):
         self.assertEqual(os.path.dirname(plan.old_venv), self.ga_home)
         self.assertEqual(os.listdir(venvs), ["analytics-mcp"])
 
-    # -- code review round 2 ----------------------------------------------
+    # -- the undo keeps what others wrote, and survives signals ------------
 
     def test_only_our_entries_are_put_back_not_the_whole_file(self):
         # Something (a Claude Code window left open) writes to the config
@@ -404,7 +404,7 @@ class TestUpgrade(unittest.TestCase):
         self.assertEqual(self._marker(self.venv), "old")
         self.assertIsNone(upgrade.load_state(self.ga_home))
 
-    # -- #2132 item 4: the install record stays true ------------------------
+    # -- the install record stays true -------------------------------------
 
     def _record_path(self):
         return os.path.join(self.ga_home, "install-record.json")
@@ -474,7 +474,7 @@ class TestUpgrade(unittest.TestCase):
         self.assertTrue(any("could not be put back" in line for line in self.log), "\n".join(self.log))
 
     def test_a_normal_upgrade_says_nothing_about_the_record(self):
-        # A mutation that survived review: the warning printed on every run.
+        # The warning must not print on every run.
         plan, ok = self._upgrade()
         self.assertTrue(ok, "\n".join(self.log))
         self.assertFalse([l for l in self.log if "install record" in l], "\n".join(self.log))
@@ -529,7 +529,7 @@ class TestUpgrade(unittest.TestCase):
         self.assertIn("copy_skills.py", joined, "targets were claude_code")
 
     def test_a_list_that_cannot_be_built_never_spoils_a_finished_upgrade(self):
-        # Review of the 0.9.15 change: it is built after the undo is gone.
+        # The list is built after the undo is gone.
         with mock.patch.object(upgrade, "remaining_after_upgrade",
                                side_effect=RuntimeError("simulated")):
             plan, ok = self._upgrade()
@@ -539,7 +539,7 @@ class TestUpgrade(unittest.TestCase):
 
     def test_the_closing_message_tells_the_next_agent_where_the_package_is(self):
         # The reopened session has the old skill until copy_skills.py runs,
-        # and the user pastes this output into it (fifth rehearsal).
+        # and the user pastes this output into it.
         plan, ok = self._upgrade()
         self.assertTrue(ok, "\n".join(self.log))
         tail = "\n".join(self.log[[i for i, l in enumerate(self.log) if "Upgrade complete" in l][0]:])
@@ -580,7 +580,7 @@ class TestUpgrade(unittest.TestCase):
         self.assertTrue(ok, "\n".join(self.log))
         self.assertIsNone(upgrade.load_state(self.ga_home))
 
-    # -- code review round 3 ----------------------------------------------
+    # -- the undo under a dying terminal, a moved venv, and --recover ------
 
     def _pipx_style_venv(self):
         venvs = os.path.join(self.home, "pipx", "venvs")
@@ -742,7 +742,7 @@ class TestPlan(unittest.TestCase):
                          os.path.join(home, "python.exe"))
 
     def test_a_homebrew_base_is_found_by_its_versioned_name(self):
-        # Homebrew's bin has python3.14 and no python3 (this Mac, measured).
+        # Homebrew's bin has python3.14 and no python3.
         venv = tempfile.mkdtemp()
         home = tempfile.mkdtemp()
         open(os.path.join(home, "python3.14"), "w").close()
@@ -780,7 +780,7 @@ class TestPlan(unittest.TestCase):
 
 
 class TestRunningServers(unittest.TestCase):
-    """Code review #5 and #8."""
+    """Matching on exact venv paths, and a process list that cannot be read."""
 
     def _hits(self, text, venv="/h/pipx/venvs/analytics-mcp",
               ga_home="/h/.config/data-noodler", platform="darwin"):
@@ -819,7 +819,7 @@ class TestRunningServers(unittest.TestCase):
 
 
 class TestAnalyticsMcpLauncher(unittest.TestCase):
-    """#2130. analytics-mcp is started through a launcher outside the venv
+    """analytics-mcp is started through a launcher outside the venv
     (a symlink in ~/.local/bin), and the interpreter shows as the base
     Python, so its command line names neither the venv nor the payload.
     The shape below is the one `ps -axww -o command=` printed on a Mac
@@ -901,7 +901,7 @@ class TestAnalyticsMcpLauncher(unittest.TestCase):
         self.assertEqual(again.launchers, [])
 
     def test_a_blank_launcher_in_the_config_gives_none(self):
-        # A reviewer's mutation: a blank analytics_mcp_bin must not become
+        # A blank analytics_mcp_bin must not become
         # a launcher of "", whose needles (a space, a quote) match nearly
         # every process.
         for raw in ("", "   ", None, 7):
@@ -952,7 +952,7 @@ class TestAnalyticsMcpLauncher(unittest.TestCase):
 
 
 class TestVersionLine(unittest.TestCase):
-    """#2130. --plan says which version is installed and which this package
+    """--plan says which version is installed and which this package
     is, so an agent holding an old package can see it. It never guesses."""
 
     def _plugin(self, root, version=None, raw=None):
@@ -978,7 +978,7 @@ class TestVersionLine(unittest.TestCase):
                        "recorded_at": "t"}, f)
 
     def test_the_record_wins_over_the_plugin(self):
-        # #2132 item 1: one number for the package, recorded at install.
+        # One number for the package, recorded at install.
         plan = self._plan("0.9.13", "0.9.15")
         self._record(plan, "0.9.14")
         line = upgrade.version_line(plan)
@@ -1025,7 +1025,7 @@ class TestVersionLine(unittest.TestCase):
                 self.assertIn("this package 0.9.12", line)
 
     def test_an_install_from_before_the_rename_is_read_from_its_old_plugin(self):
-        # Before 2026-11-19 the plugin folder was plugins/ga-analytics/.
+        # Before the rename the plugin folder was plugins/ga-analytics/.
         ga_home = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, ga_home, True)
         p = os.path.join(ga_home, "marketplace", "plugins", "ga-analytics",
@@ -1038,14 +1038,14 @@ class TestVersionLine(unittest.TestCase):
         self.assertIn("installed 0.7.3", upgrade.version_line(plan))
 
     def test_two_unknowns_are_never_the_same_version(self):
-        # A reviewer's mutation: `installed == package` alone would call
+        # `installed == package` alone would call
         # two unreadable versions "the same".
         line = upgrade.version_line(self._plan(None, None))
         self.assertIn("installed unknown, this package unknown", line)
         self.assertNotIn("same", line)
 
     def test_the_new_plugin_folder_wins_when_both_exist(self):
-        # A reviewer's mutation: an install that has both folders (a
+        # An install that has both folders (a
         # left-over old one) reports the version it runs, the new one's.
         plan = self._plan("0.9.1", "0.9.12")
         p = os.path.join(plan.ga_home, "marketplace", "plugins", "ga-analytics",
@@ -1100,7 +1100,7 @@ LISTING_WITH_OLD = LISTING_NEW_ONLY + "ga-tools                /h/.config/ga-mcp
 
 
 class TestCodexRow(unittest.TestCase):
-    """#2132 item 7: --plan says "retire the old-named one" only when Codex
+    """--plan says "retire the old-named one" only when Codex
     still lists the old ga-tools marketplace, which is what the setup skill's
     Step 2 "After" item 2 tells the agent to look for."""
 
@@ -1185,7 +1185,7 @@ class TestCodexRow(unittest.TestCase):
 
 
 class TestBasePythonPatch(unittest.TestCase):
-    """#2132 item 12: the base-python row shows the patch version, and the
+    """The base-python row shows the patch version, and the
     one the venv being replaced was built from. Comparisons stay at
     major.minor: a venv runs on any patch of its minor."""
 
@@ -1250,7 +1250,7 @@ class TestBasePythonPatch(unittest.TestCase):
 
 
 class TestPlanSaysWhichDesktopFolder(unittest.TestCase):
-    """#2132 item 8, through --plan: the Claude config row carries the
+    """Through --plan: the Claude config row carries the
     reason when Claude Desktop has two data folders."""
 
     def test_the_desktop_row_says_why(self):
@@ -1270,7 +1270,7 @@ class TestPlanSaysWhichDesktopFolder(unittest.TestCase):
         plan = mock.Mock(venv_python="/v/bin/python", base_python="/b/py",
                          constraints=__file__, dist=ROOT, venv_dir="/v",
                          ga_home="/g", platform="darwin")
-        # Windows reads USERPROFILE for "~", not HOME (CI run 46181498312).
+        # Windows reads USERPROFILE for "~", not HOME.
         with mock.patch.dict(os.environ, {"HOME": home, "USERPROFILE": home}) as env, \
                 mock.patch.object(upgrade, "run", return_value=(0, "3.12\n")), \
                 mock.patch.object(upgrade.shutil, "which", return_value=None):
@@ -1287,8 +1287,8 @@ class TestPlanSaysWhichDesktopFolder(unittest.TestCase):
 SERVER = ("/opt/homebrew/Cellar/python@3.14/3.14.9/Frameworks/Python.framework/"
           "Versions/3.14/Resources/Python.app/Contents/MacOS/Python "
           "/h/.config/data-noodler/server/data_noodler.py")
-# The shape measured on this project's Mac, 2026-11-28: two servers under a
-# Claude Code session in Terminal.
+# The shape macOS `ps` prints for two servers under a Claude Code session
+# in Terminal.
 MAC_TABLE = {
     22851: (80553, SERVER),
     80606: (80553, SERVER.replace("/h/.config/data-noodler/server/data_noodler.py",
@@ -1301,13 +1301,13 @@ MAC_TABLE = {
 
 
 class TestWhoHoldsEachServer(unittest.TestCase):
-    """#2132 item 2: the apps-quit FIX names the app that holds each server,
+    """The apps-quit FIX names the app that holds each server,
     found by walking parent processes, so nobody has to do that by hand."""
 
     def owner(self, table, pid, platform="darwin"):
         return upgrade.owner_of(pid, table, platform)
 
-    def test_the_measured_mac_shape_is_claude_code_in_terminal(self):
+    def test_the_macos_terminal_shape_is_claude_code_in_terminal(self):
         self.assertEqual(self.owner(MAC_TABLE, 22851),
                          "Claude Code (pid 80553, in Terminal)")
 
@@ -1387,8 +1387,7 @@ class TestWhoHoldsEachServer(unittest.TestCase):
     @staticmethod
     def _host_paths(table):
         # The matcher joins ga_home with the HOST's separator, so a darwin
-        # scenario run on Windows needs the server path built the same way
-        # (tests-windows, CI run 46184932848).
+        # scenario run on Windows needs the server path built the same way.
         server = os.path.join("/h/.config/data-noodler", "server", "data_noodler.py")
         return {pid: (pp, cmd.replace("/h/.config/data-noodler/server/data_noodler.py", server))
                 for pid, (pp, cmd) in table.items()}
@@ -1447,11 +1446,11 @@ entrypoints = [
 
 
 class TestToolReceiptMatchesTheInstall(unittest.TestCase):
-    """#2132 item 5: the uv receipt kept from the old venv named the version
-    the venv was first made with (==0.7.0 on this project's Mac, with 1.1.0
-    installed), so `uv tool list` reported the wrong one, and a
-    `uv tool upgrade` may follow that pin. The kept receipt now names the
-    version the upgrade installed."""
+    """A uv receipt copied unchanged from the old venv names the version the
+    venv was first made with (for example ==0.7.0, with 1.1.0 installed), so
+    `uv tool list` would report the wrong one, and a `uv tool upgrade` may
+    follow that pin. The kept receipt names the version the upgrade
+    installed."""
 
     def test_the_pin_is_rewritten_to_what_was_installed(self):
         out = upgrade.refresh_uv_receipt(RECEIPT, "analytics-mcp==1.1.0")
@@ -1484,7 +1483,7 @@ class TestToolReceiptMatchesTheInstall(unittest.TestCase):
             self.assertIn('specifier = "' + upgrade.ANALYTICS_MCP.split("analytics-mcp", 1)[1] + '"', f.read())
 
     def test_line_endings_are_kept_byte_for_byte(self):
-        # From review of the receipt change: text mode turns \r\n into \n on read,
+        # Text mode turns \r\n into \n on read,
         # and \n into \r\n on write on Windows.
         old, new = tempfile.mkdtemp(), tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, old, True)
@@ -1521,7 +1520,7 @@ class TestToolReceiptMatchesTheInstall(unittest.TestCase):
 
 
 class TestWhatRemains(unittest.TestCase):
-    """#2132 item 6: the list follows the setup skill's "After" items, and
+    """The list follows the setup skill's "After" items, and
     names only what applies to this machine."""
 
     def _items(self, codex=None, targets=("claude_code",), ga_home="/h/.config/data-noodler"):
@@ -1551,7 +1550,7 @@ class TestWhatRemains(unittest.TestCase):
 
 
 class TestVersionNamedInterpreter(unittest.TestCase):
-    """Code review #2, and round 2's Windows names."""
+    """config.json's venv_python must exist in the rebuilt venv, Windows names included."""
 
     def _checks(self, venv_python, platform, version="3.12"):
         plan = mock.Mock(venv_python=venv_python, base_python="/b/py",

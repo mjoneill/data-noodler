@@ -58,7 +58,7 @@ Notes written during analytics work in this project, oldest first. Entries are a
 Reports need a numeric property ID, but users name properties by domain or title. Resolve them with the `lookup_property` tool. Where there is a shell and no data-noodler server, the bundled script does the same job. Run it with the venv's Python, because a Mac can have no bare `python`: for `<venv_python>` below, substitute the value of `venv_python` in `~/.config/data-noodler/config.json`:
 
 ```bash
-"<venv_python>" <skill>/scripts/lookup_property.py example.edu
+"<venv_python>" <skill>/scripts/lookup_property.py example.net
 ```
 
 `get_account_summaries` returns every account and property, which on a large account is ~20k tokens for a fact you needed one line of. The tool and the script read a local snapshot and return only matches, usually under 300 tokens. Reserve `get_account_summaries` for when the snapshot genuinely can't answer, such as a property created since the last refresh.
@@ -110,8 +110,8 @@ The same `data-noodler` server also covers Google Search Console — "is this pa
 
 **`sc-domain:` versus a URL prefix is the opposite of GA4's subdomain rule, and getting it backwards produces real numbers for the wrong scope, silently.** In GA4, a parent domain's property usually excludes its subdomains — they're tracked separately. Search Console inverts this:
 
-- `sc-domain:example.edu` is a **domain property** — it covers every subdomain, on both http and https. `journalism.example.edu` is included.
-- `https://example.edu/` is a **URL-prefix property** — it covers only that exact prefix. Subdomains are excluded, and so is the other protocol: an `https://` property knows nothing about the site's `http://` URLs, which come back absent rather than unindexed.
+- `sc-domain:example.net` is a **domain property** — it covers every subdomain, on both http and https. `magazine.example.net` is included.
+- `https://example.net/` is a **URL-prefix property** — it covers only that exact prefix. Subdomains are excluded, and so is the other protocol: an `https://` property knows nothing about the site's `http://` URLs, which come back absent rather than unindexed.
 
 The two look almost identical in a list. Call `gsc_list_sites` and read the `type` and `covers` fields before reporting anything scoped to a domain — GA intuition applied here gets the scope exactly backwards.
 
@@ -195,20 +195,20 @@ All four are defensible readings of "visitors" and they span roughly 2.3×. Pick
 
 ## Subdomains are usually separate properties
 
-Organizations commonly track each subdomain as its own GA property. A search for `example.edu` may match hundreds of rows while exactly one property is named that — and that one measures only the parent site, not its subdomains.
+Organizations commonly track each subdomain as its own GA property. A search for `example.net` may match hundreds of rows while exactly one property is named that — and that one measures only the parent site, not its subdomains.
 
-So "traffic to example.edu" has two very different readings: the homepage property, or the whole domain family. Ask which is meant when it's unclear. Summing properties is not a safe shortcut for the second reading — it double-counts anyone who crossed subdomains and silently misses untracked sites. If a total across properties really is wanted, say plainly that it's a sum with those caveats rather than presenting it as a deduplicated figure.
+So "traffic to example.net" has two very different readings: the homepage property, or the whole domain family. Ask which is meant when it's unclear. Summing properties is not a safe shortcut for the second reading — it double-counts anyone who crossed subdomains and silently misses untracked sites. If a total across properties really is wanted, say plainly that it's a sum with those caveats rather than presenting it as a deduplicated figure.
 
 ## When no property is named after the site, look at the page
 
-A site is often tracked in a property whose name does not mention it, and most sites send to more than one property: their own, plus a campus- or organization-wide rollup. lookup_property matches names, so it can find only the rollup, or nothing. Searching every property for a hostName filter shows which properties receive the site's traffic, but not which one is the site's own.
+A site is often tracked in a property whose name does not mention it, and most sites send to more than one property: their own, plus an organization-wide rollup. lookup_property matches names, so it can find only the rollup, or nothing. Searching every property for a hostName filter shows which properties receive the site's traffic, but not which one is the site's own.
 
 If you can fetch web pages, look at what the page itself loads:
 
 - Collect every GA4 measurement ID (G-XXXXXXXXXX) on the page. Look in gtag snippets and also inside any Google Tag Manager container the page loads (GTM-XXXXXXX): googletagmanager.com/gtm.js?id=GTM-XXXXXXX lists the IDs it fires. Collect all of them, not the first one found.
 - Match each ID to a property. Each property's web data streams carry their measurement ID; property_setup with sections=["data_streams"] reads them.
 - Report what you found ("this page sends to two properties: X, the site's own, and Y, the rollup") and let the user choose.
-- Prefer the site's own property for questions about the site. Use the rollup when it is the only property on the page, or when the user wants the site in campus-wide context, and say which one you used.
+- Prefer the site's own property for questions about the site. Use the rollup when it is the only property on the page, or when the user wants the site in organization-wide context, and say which one you used.
 
 A page can load tags that its consent banner or its Tag Manager rules never fire, so what the page carries is a strong hint, not proof. Confirm with a small report on the property you picked, filtered to the site's hostName.
 

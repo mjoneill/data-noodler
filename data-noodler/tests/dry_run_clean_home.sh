@@ -86,8 +86,8 @@ echo "== the renewal command names a file that actually exists"
 # The whole point of credential_status's renewal command is that a user can
 # paste it and have it work. Asserting the string is not enough -- the previous
 # default named ~/.claude/skills/..., a path nothing in this installer creates,
-# and it went unnoticed for fifteen reviews because it happens to exist on the
-# author's machine. Checking inside the throwaway home is what catches that.
+# and it went unnoticed because it happens to exist on a machine that was set
+# up by hand. Checking inside the throwaway home is what catches that.
 "$VENV_PY" - <<PY
 import os, sys
 sys.path.insert(0, "$REPO/data-noodler/server")

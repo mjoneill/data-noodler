@@ -110,30 +110,30 @@ class TestHostScope(unittest.TestCase):
     def test_hostname_as_a_dimension_wins(self):
         self.assertEqual(
             ga_export.host_scope(["date", "hostName"], None,
-                                 ["a.example.edu", "b.example.edu"]),
+                                 ["a.example.net", "b.example.net"]),
             "dimension")
 
     def test_one_hostname_is_single_host(self):
         self.assertEqual(
-            ga_export.host_scope(["date"], None, ["admissions.example.edu"]),
+            ga_export.host_scope(["date"], None, ["shop.example.net"]),
             "single_host")
 
     def test_a_filter_mentioning_hostname_is_filtered(self):
         self.assertEqual(
             ga_export.host_scope(["date"], {"filter": {"fieldName": "hostName"}},
-                                 ["a.example.edu", "b.example.edu"]),
+                                 ["a.example.net", "b.example.net"]),
             "filtered")
 
     def test_many_hostnames_with_nothing_scoping_them_is_mixed(self):
         self.assertEqual(
             ga_export.host_scope(["date", "pagePath"], None,
-                                 ["a.example.edu", "b.example.edu"]),
+                                 ["a.example.net", "b.example.net"]),
             "mixed_unscoped")
 
     def test_a_filter_on_something_else_does_not_count_as_scoping(self):
         self.assertEqual(
             ga_export.host_scope(["date"], {"filter": {"fieldName": "pagePath"}},
-                                 ["a.example.edu", "b.example.edu"]),
+                                 ["a.example.net", "b.example.net"]),
             "mixed_unscoped")
 
     def test_unknown_hostnames_is_not_claimed_as_single_host(self):
@@ -149,7 +149,7 @@ class TestHostScope(unittest.TestCase):
             string_filter=Filter.StringFilter(value="/hostName-report")))
         self.assertEqual(
             ga_export.host_scope(["date"], real_filter,
-                                 ["a.example.edu", "b.example.edu"]),
+                                 ["a.example.net", "b.example.net"]),
             "mixed_unscoped")
 
     def test_a_dict_filter_value_that_merely_contains_hostname_text_is_not_filtered(self):
@@ -157,7 +157,7 @@ class TestHostScope(unittest.TestCase):
                                   "value": "/hostName-report"}}
         self.assertEqual(
             ga_export.host_scope(["date"], dict_filter,
-                                 ["a.example.edu", "b.example.edu"]),
+                                 ["a.example.net", "b.example.net"]),
             "mixed_unscoped")
 
     def test_a_self_referential_dict_does_not_raise(self):
@@ -165,7 +165,7 @@ class TestHostScope(unittest.TestCase):
         cyclic["x"] = cyclic
         self.assertEqual(
             ga_export.host_scope(["date"], cyclic,
-                                 ["a.example.edu", "b.example.edu"]),
+                                 ["a.example.net", "b.example.net"]),
             "mixed_unscoped")
 
     def test_a_dict_nested_past_the_cap_does_not_raise(self):
@@ -174,7 +174,7 @@ class TestHostScope(unittest.TestCase):
             deep = {"nested": deep}
         self.assertEqual(
             ga_export.host_scope(["date"], deep,
-                                 ["a.example.edu", "b.example.edu"]),
+                                 ["a.example.net", "b.example.net"]),
             "mixed_unscoped")
 
     def test_a_self_referential_list_in_an_and_group_does_not_raise(self):
@@ -183,7 +183,7 @@ class TestHostScope(unittest.TestCase):
         dict_filter = {"and_group": {"expressions": cyclic_list}}
         self.assertEqual(
             ga_export.host_scope(["date"], dict_filter,
-                                 ["a.example.edu", "b.example.edu"]),
+                                 ["a.example.net", "b.example.net"]),
             "mixed_unscoped")
 
     def test_a_hostname_filter_nested_a_few_levels_deep_is_still_filtered(self):
@@ -198,7 +198,7 @@ class TestHostScope(unittest.TestCase):
                 ])))
         self.assertEqual(
             ga_export.host_scope(["date"], nested,
-                                 ["a.example.edu", "b.example.edu"]),
+                                 ["a.example.net", "b.example.net"]),
             "filtered")
 
 
@@ -296,11 +296,11 @@ class TestRunAcceptsBothFilterSpellings(unittest.TestCase):
 
     def test_camel_case_rest_json_filter_succeeds(self):
         camel = {"filter": {"fieldName": "hostName",
-                            "stringFilter": {"value": "admissions.example.edu"}}}
+                            "stringFilter": {"value": "shop.example.net"}}}
         client, _, rows, meta = self._run(camel)
         self.assertEqual(rows, [["2026-08-06", "1"]])
         self.assertEqual(
-            ga_export.host_scope(["date"], camel, ["admissions.example.edu"]),
+            ga_export.host_scope(["date"], camel, ["shop.example.net"]),
             "filtered")
         # The real client actually received a filter naming hostName, not
         # just a filter that looked plausible in the dict sent to run().
@@ -309,7 +309,7 @@ class TestRunAcceptsBothFilterSpellings(unittest.TestCase):
 
     def test_snake_case_filter_succeeds_identically(self):
         snake = {"filter": {"field_name": "hostName",
-                            "string_filter": {"value": "admissions.example.edu"}}}
+                            "string_filter": {"value": "shop.example.net"}}}
         client, _, rows, meta = self._run(snake)
         self.assertEqual(rows, [["2026-08-06", "1"]])
         sent = client.last_request.dimension_filter
@@ -341,7 +341,7 @@ class TestFilterForMeta(unittest.TestCase):
 
     def test_a_dict_filter_is_recorded_verbatim(self):
         f = {"filter": {"fieldName": "hostName",
-                        "stringFilter": {"value": "admissions.example.edu"}}}
+                        "stringFilter": {"value": "shop.example.net"}}}
         self.assertEqual(ga_export.filter_for_meta(f), f)
         json.dumps(ga_export.filter_for_meta(f))
 
@@ -403,7 +403,7 @@ class TestExportReportToolWiring(unittest.TestCase):
             dimensions=["date"], out_file=out, **kw)
         return json.loads(text)
 
-    def test_the_card_131_options_reach_the_report_call(self):
+    def test_filter_order_comparison_and_currency_reach_the_report_call(self):
         mf = {"filter": {"fieldName": "sessions", "numericFilter": {
             "operation": "GREATER_THAN", "value": {"int64Value": "1"}}}}
         ob = [{"metric": {"metricName": "sessions"}, "desc": True}]
@@ -444,18 +444,18 @@ class TestExportReportToolWiring(unittest.TestCase):
     def test_a_hostname_filter_makes_the_scope_read_filtered(self):
         receipt = self._export(dimension_filter={
             "filter": {"fieldName": "hostName",
-                       "stringFilter": {"value": "admissions.example.edu"}}})
+                       "stringFilter": {"value": "shop.example.net"}}})
         self.assertEqual(receipt["host_scope"], "filtered")
 
     def test_the_filter_reaches_the_report_call_not_just_the_receipt(self):
         f = {"filter": {"fieldName": "hostName",
-                        "stringFilter": {"value": "admissions.example.edu"}}}
+                        "stringFilter": {"value": "shop.example.net"}}}
         self._export(dimension_filter=f)
         self.assertEqual(self.calls[0]["dimension_filter"], f)
 
     def test_the_filter_appears_in_the_receipt_so_it_can_be_re_run(self):
         f = {"filter": {"fieldName": "hostName",
-                        "stringFilter": {"value": "admissions.example.edu"}}}
+                        "stringFilter": {"value": "shop.example.net"}}}
         receipt = self._export(dimension_filter=f)
         self.assertEqual(receipt["dimension_filter"], f)
 
@@ -471,10 +471,10 @@ class TestExportReportToolWiring(unittest.TestCase):
         self.assertEqual(receipt["host_scope"], "mixed_unscoped")
 
     def test_a_single_observed_hostname_is_recorded_as_single_host(self):
-        receipt = self._export(hostnames=["admissions.example.edu"])
+        receipt = self._export(hostnames=["shop.example.net"])
         self.assertEqual(receipt["host_scope"], "single_host")
         self.assertEqual(receipt["hostnames_observed"],
-                         ["admissions.example.edu"])
+                         ["shop.example.net"])
 
 
 class TestExportReportToolLayerWithTheRealReportCode(unittest.TestCase):
@@ -519,7 +519,7 @@ class TestExportReportToolLayerWithTheRealReportCode(unittest.TestCase):
             dimensions=["date"], out_file=out,
             dimension_filter={"filter": {"fieldName": "hostName",
                                          "stringFilter": {
-                                             "value": "admissions.example.edu"}}})
+                                             "value": "shop.example.net"}}})
         receipt = json.loads(text)
         self.assertEqual(receipt["host_scope"], "filtered")
         self.assertEqual(self.client.last_request.dimension_filter.filter

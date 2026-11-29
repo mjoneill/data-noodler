@@ -195,8 +195,8 @@ def write_export(path, columns, rows, meta, overwrite=False, preview_rows=5):
 
     rows, neutralized = neutralize_rows(rows)
 
-    # next_step goes FIRST, so it is the first thing a model reads. #1 was
-    # an agent reading straight past a row_count buried mid-payload.
+    # next_step goes FIRST, so it is the first thing a model reads. An agent
+    # can read straight past a row_count buried mid-payload.
     receipt = {"next_step": next_step(meta, len(rows))}
     receipt.update(meta)
     receipt.update({

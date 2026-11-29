@@ -1,7 +1,7 @@
 """Search Console sites, and the property-type distinction that changes meaning.
 
-This is the GA subdomain rule inverted. sc-domain:example.edu covers every
-subdomain; https://example.edu/ covers only that exact prefix. The two look
+This is the GA subdomain rule inverted. sc-domain:example.net covers every
+subdomain; https://example.net/ covers only that exact prefix. The two look
 nearly identical in a list, and getting it wrong produces real numbers for the
 wrong scope.
 """
@@ -41,13 +41,13 @@ class _FakeSession:
 
 class TestPropertyType(unittest.TestCase):
     def test_sc_domain_prefix_is_a_domain_property(self):
-        self.assertEqual(gsc.property_type("sc-domain:example.edu"), "domain")
+        self.assertEqual(gsc.property_type("sc-domain:example.net"), "domain")
 
     def test_an_https_url_is_a_url_prefix_property(self):
-        self.assertEqual(gsc.property_type("https://example.edu/"), "url_prefix")
+        self.assertEqual(gsc.property_type("https://example.net/"), "url_prefix")
 
     def test_an_http_url_is_also_a_url_prefix_property(self):
-        self.assertEqual(gsc.property_type("http://example.edu/"), "url_prefix")
+        self.assertEqual(gsc.property_type("http://example.net/"), "url_prefix")
 
 
 class TestListSites(unittest.TestCase):
@@ -62,46 +62,46 @@ class TestListSites(unittest.TestCase):
     def test_each_site_carries_its_type(self):
         sites = gsc.list_sites(session=_FakeSession(self.payload))
         by_url = {s["site_url"]: s for s in sites}
-        self.assertEqual(by_url["sc-domain:example.edu"]["type"], "domain")
-        self.assertEqual(by_url["https://example.edu/"]["type"], "url_prefix")
+        self.assertEqual(by_url["sc-domain:example.net"]["type"], "domain")
+        self.assertEqual(by_url["https://example.net/"]["type"], "url_prefix")
 
     def test_coverage_is_spelled_out_not_left_to_be_inferred(self):
         sites = gsc.list_sites(session=_FakeSession(self.payload))
         by_url = {s["site_url"]: s for s in sites}
-        self.assertIn("subdomain", by_url["sc-domain:example.edu"]["covers"])
-        self.assertIn("only", by_url["https://example.edu/"]["covers"].lower())
+        self.assertIn("subdomain", by_url["sc-domain:example.net"]["covers"])
+        self.assertIn("only", by_url["https://example.net/"]["covers"].lower())
 
     def test_a_domain_property_says_subdomains_ARE_covered(self):
         # Direction, not vocabulary. Asserting only that the word
         # "subdomain" appears would accept "no subdomains are included" for
         # an sc-domain: property -- an inverted rule passing its own test,
         # which is the most expensive way this can be wrong.
-        covers = gsc._covers("sc-domain:example.edu").lower()
+        covers = gsc._covers("sc-domain:example.net").lower()
         self.assertIn("all subdomains", covers)
         self.assertNotIn("not included", covers)
         self.assertNotIn("excluded", covers)
 
     def test_a_url_prefix_property_says_subdomains_are_NOT_covered(self):
-        covers = gsc._covers("https://example.edu/").lower()
+        covers = gsc._covers("https://example.net/").lower()
         self.assertIn("not included", covers)
         self.assertNotIn("all subdomains", covers)
 
     def test_the_two_property_types_never_describe_the_same_coverage(self):
-        self.assertNotEqual(gsc._covers("sc-domain:example.edu"),
-                            gsc._covers("https://example.edu/"))
+        self.assertNotEqual(gsc._covers("sc-domain:example.net"),
+                            gsc._covers("https://example.net/"))
 
     def test_a_domain_property_says_both_protocols(self):
-        self.assertIn("http and https", gsc._covers("sc-domain:example.edu"))
+        self.assertIn("http and https", gsc._covers("sc-domain:example.net"))
 
     def test_a_url_prefix_coverage_names_the_protocol_it_is_bound_to(self):
         # An https prefix property reports the site's http URLs as absent,
         # which an agent reads as unindexed.
-        self.assertIn("https://example.edu/", gsc._covers("https://example.edu/"))
+        self.assertIn("https://example.net/", gsc._covers("https://example.net/"))
 
     def test_permission_level_is_preserved(self):
         sites = gsc.list_sites(session=_FakeSession(self.payload))
         by_url = {s["site_url"]: s for s in sites}
-        self.assertEqual(by_url["sc-domain:example.edu"]["permission_level"],
+        self.assertEqual(by_url["sc-domain:example.net"]["permission_level"],
                          "siteOwner")
 
     def test_an_empty_account_returns_an_empty_list_not_an_error(self):
@@ -127,9 +127,9 @@ class TestListSitesContainsFilter(unittest.TestCase):
 
     def test_contains_filters_case_insensitively_on_site_url(self):
         sites = gsc.list_sites(session=_FakeSession(self.payload),
-                               contains="JOURNALISM")
+                               contains="MAGAZINE")
         self.assertEqual([s["site_url"] for s in sites],
-                         ["https://journalism.example.edu/"])
+                         ["https://magazine.example.net/"])
 
     def test_empty_contains_behaves_exactly_as_today(self):
         sites = gsc.list_sites(session=_FakeSession(self.payload),
@@ -143,31 +143,31 @@ class TestListSitesContainsFilter(unittest.TestCase):
 
     def test_enrichment_runs_only_over_the_filtered_subset(self):
         impressions = {
-            "sc-domain:example.edu": 41000,
-            "https://example.edu/": 900,
-            "https://journalism.example.edu/": 7,
+            "sc-domain:example.net": 41000,
+            "https://example.net/": 900,
+            "https://magazine.example.net/": 7,
         }
         s = _RoutingSession(self.payload, impressions)
-        sites = gsc.list_sites(session=s, contains="example.edu",
+        sites = gsc.list_sites(session=s, contains="example.net",
                                enrich=True)
-        # "example.edu" matches all three -- narrow it further so the subset
+        # "example.net" matches all three -- narrow it further so the subset
         # is smaller than the account, and prove the call count follows.
         self.assertEqual(len(s.analytics_calls), 3)
 
         s2 = _RoutingSession(self.payload, impressions)
-        sites2 = gsc.list_sites(session=s2, contains="journalism",
+        sites2 = gsc.list_sites(session=s2, contains="magazine",
                                 enrich=True)
         self.assertEqual(len(sites2), 1)
         self.assertEqual(len(s2.analytics_calls), 1)
 
     def test_enrich_false_with_contains_makes_no_impression_calls(self):
         impressions = {
-            "sc-domain:example.edu": 41000,
-            "https://example.edu/": 900,
-            "https://journalism.example.edu/": 7,
+            "sc-domain:example.net": 41000,
+            "https://example.net/": 900,
+            "https://magazine.example.net/": 7,
         }
         s = _RoutingSession(self.payload, impressions)
-        sites = gsc.list_sites(session=s, contains="example.edu", enrich=False)
+        sites = gsc.list_sites(session=s, contains="example.net", enrich=False)
         self.assertEqual(s.analytics_calls, [])
         self.assertEqual(len(sites), 3)
 
@@ -212,19 +212,19 @@ class TestListSitesEnrichment(unittest.TestCase):
         with open(os.path.join(FIXTURES, "gsc_sites.json")) as f:
             self.payload = json.load(f)
         self.impressions = {
-            "sc-domain:example.edu": 41000,
-            "https://example.edu/": 900,
-            "https://journalism.example.edu/": 0,
+            "sc-domain:example.net": 41000,
+            "https://example.net/": 900,
+            "https://magazine.example.net/": 0,
         }
 
     def test_enrichment_adds_impressions_per_site(self):
         s = _RoutingSession(self.payload, self.impressions)
         sites = gsc.list_sites(session=s, enrich=True)
         by_url = {x["site_url"]: x for x in sites}
-        self.assertEqual(by_url["sc-domain:example.edu"]["impressions"], 41000)
-        self.assertEqual(by_url["https://example.edu/"]["impressions"], 900)
+        self.assertEqual(by_url["sc-domain:example.net"]["impressions"], 41000)
+        self.assertEqual(by_url["https://example.net/"]["impressions"], 900)
         self.assertEqual(
-            by_url["https://journalism.example.edu/"]["impressions"], 0)
+            by_url["https://magazine.example.net/"]["impressions"], 0)
 
     def test_enrichment_makes_one_analytics_call_per_site(self):
         s = _RoutingSession(self.payload, self.impressions)
@@ -243,25 +243,25 @@ class TestListSitesEnrichment(unittest.TestCase):
         # the user needs most; losing it to one site's 403 would be worse
         # than losing that site's number.
         impressions = dict(self.impressions)
-        impressions["https://example.edu/"] = gsc.GscError(
+        impressions["https://example.net/"] = gsc.GscError(
             "Search Console returned 403: User does not have sufficient "
             "permission for site")
         s = _RoutingSession(self.payload, impressions)
         sites = gsc.list_sites(session=s, enrich=True)
         by_url = {x["site_url"]: x for x in sites}
         self.assertEqual(len(sites), 3)
-        self.assertIsNone(by_url["https://example.edu/"]["impressions"])
-        self.assertIn("403", by_url["https://example.edu/"]["impressions_error"])
+        self.assertIsNone(by_url["https://example.net/"]["impressions"])
+        self.assertIn("403", by_url["https://example.net/"]["impressions_error"])
         # The sites either side of the failure keep their numbers.
-        self.assertEqual(by_url["sc-domain:example.edu"]["impressions"], 41000)
+        self.assertEqual(by_url["sc-domain:example.net"]["impressions"], 41000)
         self.assertEqual(
-            by_url["https://journalism.example.edu/"]["impressions"], 0)
+            by_url["https://magazine.example.net/"]["impressions"], 0)
 
     def test_an_unknown_count_is_never_reported_as_zero(self):
         # Zero is the answer this enrichment exists to detect. Rendering a
         # failure as zero would turn a permission problem into a confident
         # claim that the property is dead.
-        impressions = {"sc-domain:example.edu": RuntimeError("boom")}
+        impressions = {"sc-domain:example.net": RuntimeError("boom")}
         s = _RoutingSession(self.payload, impressions)
         sites = gsc.list_sites(session=s, enrich=True)
         first = sites[0]
@@ -270,7 +270,7 @@ class TestListSitesEnrichment(unittest.TestCase):
         self.assertTrue(first["impressions_error"])
 
     def test_a_message_less_failure_still_yields_a_showable_reason(self):
-        impressions = {"sc-domain:example.edu": RuntimeError()}
+        impressions = {"sc-domain:example.net": RuntimeError()}
         s = _RoutingSession(self.payload, impressions)
         sites = gsc.list_sites(session=s, enrich=True)
         self.assertIn("RuntimeError", sites[0]["impressions_error"])
@@ -293,8 +293,8 @@ class TestListSitesEnrichment(unittest.TestCase):
 
 class TestSiteImpressions(unittest.TestCase):
     def test_it_queries_with_no_dimensions_and_a_row_limit(self):
-        s = _RoutingSession({}, {"sc-domain:example.edu": 5})
-        gsc.site_impressions("sc-domain:example.edu", session=s)
+        s = _RoutingSession({}, {"sc-domain:example.net": 5})
+        gsc.site_impressions("sc-domain:example.net", session=s)
         _, _, kw = s.analytics_calls[0]
         self.assertEqual(kw["json"]["dimensions"], [])
         # One row of totals is all this needs; it must not paginate a

@@ -2,7 +2,7 @@
 """Upgrade an existing install in one go, or put it back exactly as it was.
 
 Why this is a script when the rest of the install is an agent following
-instructions (decided 2026-10-25, #164):
+instructions:
 the venv can only be swapped with every app that runs our servers fully
 quit, and the agent always runs inside one of those apps. So this is the
 one part no agent can be present for -- a transaction the user runs alone,
@@ -23,7 +23,8 @@ What the run does:
     1. Moves the venv aside to <home>/<venv name>.old-<stamp> (beside the
        venv instead when the two are on different drives).
     2. Builds a fresh venv at the SAME path: pip by exact URL and sha256
-       (eMudhra/emSign, #163), then the pins from constraints.txt.
+       (a new venv's own pip may trust the compromised eMudhra/emSign
+       keys), then the pins from constraints.txt.
     3. Proves it before touching anything else: imports, and both servers
        from THIS package answering with the right tool counts.
     4. Copies the payload and registers the Claude apps present
@@ -235,8 +236,7 @@ class Plan:
         self.repo_root = repo_root
         # config.json's analytics_mcp_bin, as written and as resolved: the
         # launcher can sit outside the venv (a link in ~/.local/bin), and a
-        # server started through it names neither the venv nor the payload
-        # (#2130).
+        # server started through it names neither the venv nor the payload.
         self.launchers = list(launchers)
         self.dist = os.path.join(repo_root, "data-noodler")
         self.ga_home = ga_home
@@ -245,7 +245,7 @@ class Plan:
         self.venv_dir = venv_dir_for(venv_python)
         # Kept under ga_home, not beside the venv: for a pipx- or uv-managed
         # venv the sibling folder is the tool manager's own, and `pipx list`
-        # would show the kept copy as a phantom package (code review #7).
+        # would show the kept copy as a phantom package.
         # A venv that already lives in ga_home gets the same sibling as
         # before. Same filesystem in every layout seen; a cross-device
         # rename falls back to the sibling (rebuild_venv).
@@ -309,7 +309,7 @@ def launchers_from(cfg):
 
 def running_servers(venv_dir, ga_home, platform, run_ps=None, launchers=()):
     """Command lines of processes running from this venv or payload, or
-    started through one of `launchers` (#2130).
+    started through one of `launchers`.
 
     Every app that hosts our servers must be fully quit before the swap.
     On Windows a running one makes the rename fail; on macOS nothing stops
@@ -330,7 +330,7 @@ def running_servers(venv_dir, ga_home, platform, run_ps=None, launchers=()):
             return None  # unknown -- reported as such
         # A lister that failed (PowerShell in Constrained Language mode,
         # Get-CimInstance blocked by policy) printed nothing; that is
-        # "unknown", not "nothing is running" (code review #5).
+        # "unknown", not "nothing is running".
         if proc.returncode != 0:
             return None
         text = proc.stdout or ""
@@ -346,21 +346,21 @@ def running_servers(venv_dir, ga_home, platform, run_ps=None, launchers=()):
 def server_matcher(venv_dir, ga_home, platform, launchers=()):
     """A test for one command line: is it running from this venv or payload,
     or through one of `launchers`? Shared by running_servers and the
-    who-holds-it lookup (#2132 item 2), so the two count the same processes."""
+    who-holds-it lookup, so the two count the same processes."""
     # Each needle ends in a separator, so .../venvs/analytics-mcp does not
-    # match .../venvs/analytics-mcp-dev or a kept analytics-mcp.old-<stamp>
-    # (code review #8). Either separator: Windows command lines use both.
+    # match .../venvs/analytics-mcp-dev or a kept analytics-mcp.old-<stamp>.
+    # Either separator: Windows command lines use both.
     roots = [venv_dir, os.path.join(ga_home, "bin"),
              os.path.join(ga_home, "server")]
     # Also the venv path itself followed by a quote, a space or the end of
     # the line: `python -m venv <venv_dir>` names it with no separator after
-    # it (code review round 4).
+    # it.
     ends = ("/", "\\", '"', "'", " ")
     needles = [r.rstrip("/\\") + e for r in roots for e in ends]
     bare = [r.rstrip("/\\") for r in roots]
     # A launcher is a file, so it is followed by a space, a quote or the end
     # of the line, never a separator. Like the roots, `analytics-mcp` must
-    # not match `analytics-mcp-dev` (#2130).
+    # not match `analytics-mcp-dev`.
     for path in launchers:
         if not isinstance(path, str) or not path.strip():
             continue                  # "" + " " would match nearly anything
@@ -380,7 +380,7 @@ def server_matcher(venv_dir, ga_home, platform, launchers=()):
 
 def process_table(platform):
     """{pid: (parent pid, command line)} for every process, or None when the
-    list can't be read. Read-only (#2132 item 2)."""
+    list can't be read. Read-only."""
     if platform.startswith("win"):
         cmd = ["powershell", "-NoProfile", "-Command",
                "Get-CimInstance Win32_Process | ForEach-Object { "
@@ -474,7 +474,7 @@ def _identify(command, platform):
 
 def owner_of(pid, table, platform):
     """Which app holds the server process `pid`, by walking its parents:
-    "Claude Code (pid 80553, in Terminal)" (#2132 item 2)."""
+    "Claude Code (pid 80553, in Terminal)"."""
     holder = host = other = None
     seen = {pid}
     cur = table[pid][0] if pid in table else None
@@ -513,7 +513,7 @@ def holders(table, matches, platform):
 
 PLUGIN_JSON = ("marketplace", "plugins", "data-noodler", ".codex-plugin",
                "plugin.json")
-# An install from before 2026-11-19 has the plugin under its old name. Only
+# An install from before the rename has the plugin under its old name. Only
 # the INSTALLED side looks there: this package is always the new layout.
 LEGACY_PLUGIN_JSON = ("marketplace", "plugins", "ga-analytics",
                       ".codex-plugin", "plugin.json")
@@ -533,9 +533,9 @@ def _plugin_version(root, *layouts):
 
 
 def version_line(plan):
-    """The installed version beside this package's (#2130). Never a guess:
+    """The installed version beside this package's. Never a guess:
     a version that can't be read is "unknown"."""
-    # #2132 item 1: the install record names the package version; an
+    # The install record names the package version; an
     # install from before the record has only its plugin's to go on.
     record, _ = install_record.read(plan.ga_home)
     installed = record.get("version") if record else None
@@ -566,7 +566,7 @@ def list_codex_marketplaces(codex):
 
 def codex_has_old_marketplace(codex, lister=None):
     """True or False: does Codex still list the old-named marketplace?
-    None when the listing could not be read (#2132 item 7). The names are
+    None when the listing could not be read. The names are
     read by codex_cli, the same code probe.py reports them from."""
     names = codex_cli.marketplaces(codex, runner=lister or list_codex_marketplaces)
     return None if names is None else OLD_CODEX_MARKETPLACE in names
@@ -614,7 +614,7 @@ def preflight(plan, config_paths, running=None, table=None):
         full = out.strip().splitlines()[-1] if rc == 0 and out.strip() \
             else ""
         # Every comparison is at major.minor: a venv runs on any patch of
-        # its minor. The patch is shown, never judged (#2132 item 12).
+        # its minor. The patch is shown, never judged.
         version = ".".join(full.split(".")[:2])
         try:
             ok = tuple(int(x) for x in version.split(".")) >= platform_floors.PYTHON
@@ -638,7 +638,7 @@ def preflight(plan, config_paths, running=None, table=None):
     # A fresh venv has python / python3 (Scripts\\python.exe on Windows)
     # whatever the version, but a version-named interpreter only for its own
     # minor version. config.json's venv_python must survive the rebuild,
-    # because config.json is not rewritten (code review #2).
+    # because config.json is not rewritten.
     pathmod = ntpath if plan.platform.startswith("win") else os.path
     name = pathmod.basename(plan.venv_python).lower()
     if plan.platform.startswith("win"):
@@ -699,7 +699,7 @@ def preflight(plan, config_paths, running=None, table=None):
     elif hits:
         held = holders(table, matches, plan.platform) if table else []
         if held:
-            # #2132 item 2: name the app holding each server, not a command
+            # Name the app holding each server, not a command
             # line cut at 160 characters.
             where = "held by " + "; ".join(
                 f"{who}, {n} process{'es' if n != 1 else ''}"
@@ -754,7 +754,7 @@ def rebuild_venv(plan, log):
     if not os.path.exists(py):
         # config.json names an interpreter the new venv does not have
         # (a version-named one, and a different base version). Caught here
-        # as an UpgradeError so the rollback runs (code review #2).
+        # as an UpgradeError so the rollback runs.
         raise UpgradeError(
             f"The new venv has no {py}, which config.json names. Re-run "
             "with the --base-python of the same Python version.")
@@ -771,8 +771,8 @@ def rebuild_venv(plan, log):
 
 
 def refresh_uv_receipt(text, requirement):
-    """The receipt with its analytics-mcp pin set to `requirement`'s
-    (#2132 item 5). Only a `{ name = "analytics-mcp", specifier = ... }`
+    """The receipt with its analytics-mcp pin set to `requirement`'s.
+    Only a `{ name = "analytics-mcp", specifier = ... }`
     entry changes: an unpinned one stays unpinned, and every other byte is
     kept, because uv owns this file."""
     name, sep, spec = requirement.partition("==")
@@ -856,8 +856,8 @@ def install_and_register(plan, log):
                              env=dict(os.environ,
                                       DATA_NOODLER_CONFIG=plan.config_path)))
     # install.py writes the install record and only warns when it can't;
-    # its output is shown only on failure, so the warning is repeated here
-    # (#2132 item 4). Never a reason to fail the upgrade.
+    # its output is shown only on failure, so the warning is repeated here.
+    # Never a reason to fail the upgrade.
     record, _ = install_record.read(plan.ga_home)
     if not record or record.get("version") != _plugin_version(plan.dist):
         log("Warning: the install record could not be written "
@@ -869,9 +869,9 @@ def _verify(plan, config_path, step, names=None):
     """verify.py with every --require; --name only for a shared config.
 
     One builder for both callers, so a change to verify.py's flags is made
-    once (code review #10). names: a config also holds the user's other MCP
+    once. names: a config also holds the user's other MCP
     servers, and one of those being broken is not a reason to undo an
-    upgrade (found by the upgrade rehearsal test).
+    upgrade.
     """
     args = [plan.venv_python, os.path.join(plan.dist, "installer", "verify.py"),
             "--config", config_path]
@@ -935,7 +935,7 @@ def save_state(state):
 
     The rollback runs in-process for anything Python can catch; a killed
     process (SIGKILL, power loss) cannot run it, so the facts it needs are
-    on disk from the first change onwards (code review round 2).
+    on disk from the first change onwards.
     """
     safe_write.write_atomically(_state_path(state["ga_home"]),
                                 json.dumps(state, indent=2) + "\n")
@@ -983,7 +983,7 @@ def _record_text(ga_home):
 def new_state(plan, candidate_configs):
     import install
     # Resolved exactly as install.py resolves it, from the same config that
-    # install_and_register points it at (code review round 4).
+    # install_and_register points it at.
     sessions_root = install.resolve_sessions_root(plan.repo_root,
                                                   plan.config_path)
     return {
@@ -993,7 +993,7 @@ def new_state(plan, candidate_configs):
         # Both places the old venv can be moved to are recorded up front: the
         # cross-device fallback used to update the record only after the
         # rebuild, so a failure inside the rebuild looked in the wrong place
-        # and reported a restore that had not happened (code review round 3).
+        # and reported a restore that had not happened.
         "old_venv_candidates": [plan.old_venv,
                                 f"{plan.venv_dir}.old-{plan.stamp}"],
         "stage": "starting",
@@ -1005,11 +1005,11 @@ def new_state(plan, candidate_configs):
         "sessions_root": {"path": sessions_root,
                           "existed": os.path.exists(sessions_root)},
         # The install record as it was, so an undo leaves it true: a record
-        # naming a version that isn't installed is worse than none (#2132).
+        # naming a version that isn't installed is worse than none.
         "install_record": _record_text(plan.ga_home),
         # Only OUR entries are recorded and put back: a config holds the
         # app's own state too, and writing back a whole stale copy would
-        # throw away anything the app saved meanwhile (code review round 2).
+        # throw away anything the app saved meanwhile.
         "configs": {path: {"existed": os.path.exists(path),
                            "entries": _read_entries(path)}
                     for path in candidate_configs},
@@ -1072,9 +1072,9 @@ def _remove_created(path, stamp, log):
 def _move_aside_then_restore(target, original, stamp, log):
     """Remove `target` (built by this run) and rename `original` into place.
 
-    Never raises. A partial delete (a locked file on Windows) used to leave
-    `target` in the way so the rename back crashed inside the error handler
-    (code review #3); now `target` is moved aside if it cannot be deleted.
+    Never raises. A partial delete (a locked file on Windows) can leave
+    `target` in the way, and the rename back would then crash inside the
+    error handler, so `target` is moved aside if it cannot be deleted.
     """
     if os.path.lexists(target):
         problem = _remove_created(target, stamp, log)
@@ -1094,7 +1094,7 @@ def _restore_config(path, info, stamp, log):
 
     (kind, message) or None. kind "warning" is reported but does not keep
     the undo record: re-running cannot change it, and a record that can
-    never clear would block every later upgrade (code review round 3).
+    never clear would block every later upgrade.
     """
     if not os.path.exists(path):
         if info.get("existed") and any((info.get("entries") or {}).values()):
@@ -1109,7 +1109,7 @@ def _restore_config(path, info, stamp, log):
     except (OSError, ValueError) as exc:
         # Retryable: a Windows sharing violation, or a half-written file,
         # can clear -- so this keeps the record for --recover rather than
-        # reporting a restore that did not happen (code review round 4).
+        # reporting a restore that did not happen.
         return ("problem", f"Could not read {path} to restore our entries "
                 f"({exc}). If it stays unreadable, fix or move it, then run "
                 "--recover again.")
@@ -1121,7 +1121,7 @@ def _restore_config(path, info, stamp, log):
     before = info.get("entries") or {}
     changed = False
     import register
-    # #1999: the retired names are restored too, or an undone upgrade would
+    # The retired names are restored too, or an undone upgrade would
     # leave an app with neither the old server nor the new one.
     for name in OUR_SERVERS + register.LEGACY_SERVERS:
         old = before.get(name)
@@ -1144,7 +1144,7 @@ def _restore_config(path, info, stamp, log):
                     f"created ({exc}).")
     data["mcpServers"] = servers
     try:
-        # private=True: never loosen a config back to 0644 (#157).
+        # private=True: never loosen a config back to 0644.
         safe_write.write_atomically(path, json.dumps(data, indent=2) + "\n",
                                     private=True)
     except safe_write.SafeWriteError as exc:
@@ -1159,7 +1159,7 @@ def restore(state, log):
     Returns (problems, warnings). Problems keep the undo record so
     --recover can retry; warnings cannot be fixed by retrying. Every step is
     attempted on its own -- one failing step used to skip the rest -- and
-    Ctrl-C/SIGTERM/SIGHUP are ignored throughout (code review rounds 2-3).
+    Ctrl-C/SIGTERM/SIGHUP are ignored throughout.
     """
     log = _never_raising(log)
     previous = _ignore_signals()
@@ -1322,7 +1322,7 @@ def upgrade(plan, config_paths, log=print, running=None,
         list(candidate_configs or []) + list(config_paths))))
     # The process's original handlers, put back at the very end on every
     # path -- not _raise_terminated, which a SIGTERM landing after the undo
-    # finished would otherwise turn into a traceback (code review round 4).
+    # finished would otherwise turn into a traceback.
     originals = _set_signals(("SIGTERM", "SIGHUP"), _raise_terminated)
     originals.update(_set_signals(("SIGINT",), signal.getsignal(signal.SIGINT)))
     try:
@@ -1341,7 +1341,7 @@ def upgrade(plan, config_paths, log=print, running=None,
                                       if os.path.exists(p)])
     except BaseException as exc:  # noqa: BLE001
         # First, before anything else can be interrupted: a second Ctrl-C
-        # landing here used to escape before the undo began (round 3).
+        # landing here would otherwise escape before the undo began.
         # The originals come back in the outer finally, after the undo.
         _ignore_signals()
         # Anything at all, once the venv has moved: our errors, a missing
@@ -1364,7 +1364,7 @@ def upgrade(plan, config_paths, log=print, running=None,
 
     _clear_state(plan.ga_home)
     # config.json is not rewritten by an upgrade, so make it private here --
-    # earlier versions created it 0644 (#157).
+    # earlier versions created it 0644.
     if os.name != "nt":
         try:
             mode = os.stat(plan.config_path).st_mode & 0o777
@@ -1373,7 +1373,7 @@ def upgrade(plan, config_paths, log=print, running=None,
         except OSError:
             pass
     # The undo is gone by now, so nothing here may raise: building the list
-    # is guarded as well as writing it (review of the 0.9.15 change).
+    # is guarded as well as writing it.
     try:
         remaining = remaining_after_upgrade(plan)
     except Exception as exc:                  # noqa: BLE001
@@ -1396,7 +1396,7 @@ def upgrade(plan, config_paths, log=print, running=None,
     log("Now reopen your apps and tell your agent the upgrade finished -- "
         "it refreshes the Codex plugin and the Claude Code skills next.")
     # The reopened session has the old skill until copy_skills.py runs, and
-    # the user pastes this output into it (fifth rehearsal, #2132 item 6).
+    # the user pastes this output into it.
     skill = os.path.join(plan.repo_root, "data-noodler", "skills",
                          "data-noodler-setup", "SKILL.md")
     log(f"For your agent: the package is at {plan.repo_root}. Open {skill} "
@@ -1407,7 +1407,7 @@ def upgrade(plan, config_paths, log=print, running=None,
 
 def remaining_after_upgrade(plan):
     """What the agent still has to do, in the setup skill's "After" order,
-    naming only what applies here (#2132 item 6)."""
+    naming only what applies here."""
     items = ["Run probe.py again: dependencies.below_floor must be empty "
              "(the setup skill's Step 2, \"After\" item 1)."]
     codex, _ = codex_cli.find_codex(plan.platform, which=shutil.which)
@@ -1430,8 +1430,8 @@ def _upgrade_still_running(pid, platform, run_query=None):
 
     Checks the process's command line, not merely that the pid is alive: a
     pid recorded before a crash or reboot can belong to something unrelated
-    later, and refusing on that would block --recover forever (code review
-    round 4). Works on Windows too, where os.kill(pid, 0) is not a probe.
+    later, and refusing on that would block --recover forever. Works on
+    Windows too, where os.kill(pid, 0) is not a probe.
     """
     if not pid:
         return False

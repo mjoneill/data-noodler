@@ -89,7 +89,7 @@ class TestAShortRowIsPaddedNotFatal(unittest.TestCase):
                 {"keys": ["2026-08-01"], "clicks": 1,
                  "impressions": 2, "ctr": 0.5, "position": 1.0}]
         cols, out, _ = gsc.search_analytics(
-            "sc-domain:example.edu", "2026-08-01", "2026-08-01",
+            "sc-domain:example.net", "2026-08-01", "2026-08-01",
             ["date", "page", "query"], session=_OnePage(rows))
         self.assertEqual({len(r) for r in out}, {len(cols)})
         self.assertEqual(out[1][:3], ["2026-08-01", "", ""])
@@ -100,7 +100,7 @@ class TestAShortRowIsPaddedNotFatal(unittest.TestCase):
         rows = [{"keys": ["2026-08-01", "https://x/a", "q", "surprise"],
                  "clicks": 1, "impressions": 2, "ctr": 0.5, "position": 1.0}]
         cols, out, _ = gsc.search_analytics(
-            "sc-domain:example.edu", "2026-08-01", "2026-08-01",
+            "sc-domain:example.net", "2026-08-01", "2026-08-01",
             ["date", "page", "query"], session=_OnePage(rows))
         self.assertIn("surprise", out[0])
         self.assertGreater(len(out[0]), len(cols))

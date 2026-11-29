@@ -7,14 +7,14 @@ This reads a local CSV snapshot instead, and returns only matching rows --
 typically a few hundred tokens or less.
 
 It separates exact from partial matches on purpose. On accounts where every
-subdomain is its own property, a substring like "example.edu" can match hundreds
+subdomain is its own property, a substring like "example.net" can match hundreds
 of rows while exactly one property is actually named that. Reporting a number
 from the wrong property is the most likely way to be confidently wrong here,
 so the distinction is surfaced rather than guessed at.
 
 Usage:
-    lookup_property.py example.edu
-    lookup_property.py admissions --limit 40
+    lookup_property.py example.net
+    lookup_property.py shop --limit 40
 """
 
 import argparse
@@ -33,7 +33,7 @@ INCOMPLETE_ID = "?"
 def property_id(row):
     """The row's id, or None when the snapshot row is incomplete.
 
-    The same rule as the server's matching.property_id (#2007 R2). A short
+    The same rule as the server's matching.property_id. A short
     row -- a truncated last line, a hand edit -- arrives from DictReader with
     None in the missing fields, and formatting None against a width spec
     raised TypeError here long after the server stopped doing so.

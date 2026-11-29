@@ -114,9 +114,8 @@ def probe_dependencies(interpreter, timeout=60):
 
     The venv is the one part of an install that an upgrade never touched:
     copying a new payload leaves the libraries underneath exactly as old as
-    they were. On 2026-10-23 that meant PyJWT 2.13.0 (critical) and a
-    certifi still trusting compromised roots on machines that had been
-    "upgraded" (#152). A non-empty below_floor means refresh the venv.
+    they were: an "upgraded" install can still run PyJWT 2.13.0 (critical)
+    and a certifi that trusts compromised roots. A non-empty below_floor means refresh the venv.
 
     Runs the interpreter once to read package metadata; imports nothing from
     the packages themselves and writes nothing.
@@ -147,7 +146,7 @@ def probe_uv(which=None, run=None):
     """uv's version against its security floor, when uv is installed.
 
     uv downloads packages itself, so below 0.13.4 it trusts the compromised
-    eMudhra/emSign CA keys (#163). Windows installs don't use uv; there it is
+    eMudhra/emSign CA keys. Windows installs don't use uv; there it is
     simply reported absent.
     """
     import shutil
@@ -229,7 +228,7 @@ def probe_harnesses(home=None, env=None, platform=None):
                 n for n in GA_SERVERS if n in servers),
             # Names this package used to register under. The install retires
             # them, so they get their own list: other_servers is the one the
-            # setup skill tells the agent to leave alone (#2034). The names
+            # setup skill tells the agent to leave alone. The names
             # are register.py's, the code that does the retiring.
             "legacy_servers": sorted(
                 n for n in register.LEGACY_SERVERS if n in servers),
@@ -241,8 +240,8 @@ def probe_harnesses(home=None, env=None, platform=None):
 
 
 def probe_codex(platform, finder=None, runner=None):
-    """Is Codex here, how was it found, and which marketplaces does it list
-    (#2132 item 3)? marketplaces is None when there is no Codex or the
+    """Is Codex here, how was it found, and which marketplaces does it
+    list? marketplaces is None when there is no Codex or the
     listing could not be read; marketplaces_error says which."""
     command, via = (finder or codex_cli.find_codex)(platform)
     out = {"installed": command is not None, "command": command,
@@ -256,7 +255,7 @@ def probe_codex(platform, finder=None, runner=None):
 
 
 def probe_install_record(home=None):
-    """The install record (#2132 item 4): version, source folder, commit and
+    """The install record: version, source folder, commit and
     time. `source` is a folder under the user's home: it stays out of an
     install report."""
     home = os.path.expanduser("~") if home is None else home
@@ -266,7 +265,7 @@ def probe_install_record(home=None):
     out = {"path": path, "exists": os.path.exists(path), "error": error}
     for key in ("version", "source", "commit", "recorded_at"):
         out[key] = (record or {}).get(key)
-    # #2132 item 6: what remained when the last upgrade finished. Read it
+    # What remained when the last upgrade finished. Read it
     # first in a new session, then check each item against the machine.
     if record and "remaining" in record:
         out["remaining"] = record["remaining"]

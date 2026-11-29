@@ -24,8 +24,8 @@ FIXED = datetime.datetime(2026, 9, 3, 14, 30, 0)
 class TestStartSession(unittest.TestCase):
     def test_creates_a_dated_folder_under_the_given_root(self):
         root = tempfile.mkdtemp()
-        path = sessions.start_session("law-pillar", root=root, now=FIXED)
-        self.assertEqual(path, os.path.join(root, "2026-09-03-law-pillar"))
+        path = sessions.start_session("pricing-page", root=root, now=FIXED)
+        self.assertEqual(path, os.path.join(root, "2026-09-03-pricing-page"))
         self.assertTrue(os.path.isdir(path))
 
     def test_returns_an_absolute_path(self):
@@ -54,9 +54,9 @@ class TestStartSession(unittest.TestCase):
 
     def test_slugifies_a_messy_name(self):
         root = tempfile.mkdtemp()
-        path = sessions.start_session("Law Pillar / Review!", root=root,
+        path = sessions.start_session("Pricing Page / Review!", root=root,
                                       now=FIXED)
-        self.assertEqual(os.path.basename(path), "2026-09-03-law-pillar-review")
+        self.assertEqual(os.path.basename(path), "2026-09-03-pricing-page-review")
 
     def test_rejects_a_name_that_slugifies_to_nothing(self):
         root = tempfile.mkdtemp()
@@ -83,7 +83,7 @@ class TestStartSession(unittest.TestCase):
         root = os.path.expanduser("~/.claude")
         before = set(os.listdir(root)) if os.path.isdir(root) else set()
         with self.assertRaises(sessions.SessionError):
-            sessions.start_session("law-pillar", root=root, now=FIXED)
+            sessions.start_session("pricing-page", root=root, now=FIXED)
         after = set(os.listdir(root)) if os.path.isdir(root) else set()
         self.assertEqual(before, after)
 

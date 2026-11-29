@@ -55,7 +55,7 @@ class TestProbeNeverWrites(unittest.TestCase):
 
 
 class TestProbeCodex(unittest.TestCase):
-    """#2132 item 3: probe.py reports Codex, so the setup skill's "Codex
+    """probe.py reports Codex, so the setup skill's "Codex
     installed?" step has a key to read."""
 
     LISTING = "MARKETPLACE  ROOT\ndata-noodler  /h/m\nopenai-bundled  /h/o\n"
@@ -96,7 +96,7 @@ class TestProbeCodex(unittest.TestCase):
 
 
 class TestProbeInstallRecord(unittest.TestCase):
-    """#2132 item 4: probe.py reports the install record, so an agent can
+    """probe.py reports the install record, so an agent can
     say which version is installed and where it came from."""
 
     def _home(self):
@@ -204,8 +204,8 @@ class TestProbeReportsRatherThanFails(unittest.TestCase):
     def test_an_entry_under_a_retired_name_is_reported_as_legacy(self):
         # An install made before the rename still has its old entry. The
         # install retires it, so listing it under other_servers, which the
-        # setup skill says to leave alone, sends the agent the wrong way
-        # (#2034). The names come from register.py, the code that retires
+        # setup skill says to leave alone, sends the agent the wrong way.
+        # The names come from register.py, the code that retires
         # them, so probe and register always agree on what counts as legacy.
         import register
         self.assertTrue(register.LEGACY_SERVERS)
@@ -254,12 +254,12 @@ class TestProbeCommandLine(unittest.TestCase):
 
 class TestProbeReportsVulnerableDependencies(unittest.TestCase):
     """An upgrade copies the payload and never touches the venv, so the venv
-    is where old, vulnerable libraries survive (#152, 2026-10-23)."""
+    is where old, vulnerable libraries survive."""
 
     # The fake interpreter is a #!/bin/sh script, which Windows cannot run.
     # On Windows probe_dependencies reports that as an error and
     # below_floor stays {}, so the "nothing below" test would pass without
-    # testing anything (#2008).
+    # testing anything.
     _POSIX_FAKE = unittest.skipIf(sys.platform.startswith("win"),
                                   "the fake interpreter is a sh script")
 

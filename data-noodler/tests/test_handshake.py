@@ -144,7 +144,7 @@ class TestHandshake(unittest.TestCase):
                 async with ClientSession(read, write) as session:
                     await session.initialize()
                     result = await session.call_tool(
-                        "lookup_property", {"query": "admissions.example.edu"})
+                        "lookup_property", {"query": "shop.example.net"})
                     return "".join(c.text for c in result.content
                                    if hasattr(c, "text"))
 
@@ -184,7 +184,7 @@ class TestHandshake(unittest.TestCase):
         wrong_columns = "not,the,right,columns\n1,2,3,4\n"
         short_row = (
             "account_name,property_name,property_id,property,account\n"
-            "Admissions,admissions.example.edu\n")
+            "Shop,shop.example.net\n")
 
         for label, body in (("wrong columns", wrong_columns),
                             ("short row", short_row)):
@@ -194,7 +194,7 @@ class TestHandshake(unittest.TestCase):
                 with open(bad_csv, "w") as f:
                     f.write(body)
 
-                out = _call_lookup(bad_csv, "admissions.example.edu")
+                out = _call_lookup(bad_csv, "shop.example.net")
 
                 self.assertIn("refresh_property_snapshot", out)
                 self.assertNotIn("KeyError", out)
@@ -472,7 +472,7 @@ class TestRequireSkill(unittest.TestCase):
     Code". verify.py --require analytics-mcp=9 --require data-noodler=9 exited
     0, because it only counts MCP tools. Claude Code then had the tools all day
     but not the skill that says which tool to use -- which fed straight into
-    the truncated-report near miss in #1.
+    a truncated report nearly being taken for a whole one.
 
     A skipped step should be a failed check, not something to remember.
     """
