@@ -75,6 +75,7 @@ import install_record  # noqa: E402
 import home as home_mod  # noqa: E402
 import safe_write  # noqa: E402
 import platform_floors  # noqa: E402
+import python_owner  # noqa: E402
 import security_floors  # noqa: E402
 
 PAYLOAD = ("server", "bin", "marketplace")
@@ -592,11 +593,20 @@ def preflight(plan, config_paths, running=None, table=None):
             ok = tuple(int(x) for x in version.split(".")) >= platform_floors.PYTHON
         except ValueError:
             ok = False
+        try:
+            owned = python_owner.owner(base)
+        except OSError:
+            owned = None
+        owner_note = python_owner.note(owned)
         add(ok, "base python",
-            f"{base} ({base_python_note(full, venv_python_version(plan.venv_dir))})"
+            f"{base} ({base_python_note(full, venv_python_version(plan.venv_dir))}"
+            f"{'; ' + owner_note if owner_note else ''})"
             if ok else
             f"{base} did not run as Python {'.'.join(map(str, platform_floors.PYTHON))} or later ({out.strip()[-200:]}). "
             "Pass --base-python with the right interpreter.")
+
+        if ok and python_owner.at_risk(owned):
+            add(None, "python owner", "WARNING: " + python_owner.warning(owned))
 
     # A fresh venv has python / python3 (Scripts\\python.exe on Windows)
     # whatever the version, but a version-named interpreter only for its own

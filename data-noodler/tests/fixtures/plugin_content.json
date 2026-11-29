@@ -1,5 +1,5 @@
 {
-  "version": "0.9.19",
-  "sha256": "6d3f668d4bd93974ef5dde2c62a500714e08512bc783c69a8498aed3c3efc7b2",
-  "recorded_from": "the repo at the old-copies count, 2026-11-29 (only plugin.json changed inside the plugin since 0.9.18)"
+  "version": "0.9.20",
+  "sha256": "3b6e644c8db382b56028dfb5d92174a18079822e2279eb90188b3dc8526abdc9",
+  "recorded_from": "the repo at the base-Python owner report, 2026-11-29 (only plugin.json changed inside the plugin since 0.9.19)"
 }

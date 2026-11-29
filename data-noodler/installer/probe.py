@@ -33,6 +33,7 @@ import bootstrap_config
 import codex_cli
 import harness_paths
 import install_record
+import python_owner
 import home as home_mod
 import register
 import security_floors
@@ -56,6 +57,22 @@ def probe_python():
         "running": sys.executable,
         "version": ".".join(str(n) for n in sys.version_info[:3]),
     }
+
+
+def probe_base_python(interpreter):
+    """The Python the servers' venv is built on, and who owns it: Homebrew
+    (and whether it was installed on request), uv, or other. at_risk is True
+    only when Homebrew says it is there as a dependency, which a later brew
+    clean-up can remove. Read from files; nothing is run."""
+    empty = {"home": None, "kind": None, "formula": None, "version": None,
+             "installed_on_request": None, "at_risk": None}
+    if not interpreter:
+        return empty
+    venv = os.path.dirname(os.path.dirname(os.path.abspath(interpreter)))
+    found = python_owner.for_venv(venv)
+    if not found:
+        return empty
+    return dict(empty, **found, at_risk=python_owner.at_risk(found))
 
 
 def probe_analytics_mcp(platform=None, check_imports=True):
@@ -284,6 +301,7 @@ def collect(home=None, env=None, platform=None, check_imports=True):
         "home": home,
         "python": probe_python(),
         "analytics_mcp": analytics_mcp,
+        "base_python": probe_base_python(interpreter),
         "dependencies": (probe_dependencies(interpreter) if check_imports
                          else {"skipped": "--skip-import-check"}),
         "uv": probe_uv(),

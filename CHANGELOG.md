@@ -6,6 +6,16 @@ What changed in how Data Noodler behaves, newest first, in plain language.
 
 An entry is added whenever something a user or an agent can see changes: a tool, one of its options, the instructions the server gives the agent, a file in either skill, an installer flag, or the version of Google's analytics-mcp that gets installed. Each entry names the documents that were checked against the change and says which of them changed. A test compares the "Surface" code on the newest entry with those things and fails when they differ, so a change to any of them can't ship without an entry. Each entry needs a heading, a Surface line and a Docs checked line; the description can be one line. From 0.9.14 on, each entry also needs a Version line: higher than the entry below it, and the same as the Codex plugin's version. How big a step to take is a person's choice. The test does not cover the wording of a tool's reply, the fields in an export's receipt, the upgrade script's messages, or the documents outside the two skills. Changes there are entered by habit.
 
+## 2026-11-29: The check says whether Homebrew may remove the Python the servers run on
+
+**Version:** 0.9.20
+
+The servers' venv is built on an existing Python. When that is a Homebrew Python Homebrew installed only because another formula needed it, a later `brew install`, `brew upgrade` or clean-up can remove it once nothing needs it, and both servers then stop starting. This has happened on a real machine. The machine check (`probe.py`) now has a `base_python` section saying which Python the venv is built on and who owns it, with `at_risk` set when Homebrew says it is only a dependency. `upgrade.py --plan` names the owner on its base Python row and adds a warning row in that case. The fix it names, `brew install <formula>`, marks the formula as wanted and downloads nothing when it is already installed. It is the user's call, and nothing is run for them. The warning never blocks the upgrade. Everything is read from files: no brew command runs and nothing is fetched.
+
+**Surface:** `e5e818301757`
+
+**Docs checked:** `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `data-noodler/skills/data-noodler-setup/references/troubleshooting.md`, `data-noodler/skills/data-noodler-setup/references/install-report.md`.
+
 ## 2026-11-29: The upgrade says how many earlier copies it keeps, and how big they are
 
 **Version:** 0.9.19
