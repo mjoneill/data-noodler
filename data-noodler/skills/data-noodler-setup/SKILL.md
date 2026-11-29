@@ -34,11 +34,11 @@ If you can't tell which you are running in, ask the user whether they started yo
 
 **On an upgrade, get the newest package first, and follow its copy of this skill.** The copy of this skill installed on the machine came with the version being replaced, so it is the older one. Before Step 1:
 
-1. Get the newest package onto this machine. Its source is the repository the user pointed you at, `https://github.com/mjoneill/data-noodler` unless their maintainer gave them another. If `~/.config/data-noodler/install-record.json` exists, its `source` is the folder this install came from: ask whether that is still the copy they keep. Otherwise ask whether they already keep a clone of it. If they do, update that one: `git -C <repo> pull --ff-only`, and if that refuses, stop and tell the user what it said. Otherwise clone it into a folder the user chooses, one that stays put (never a temporary folder): the steps after the upgrade run from it too. If they have no preference, suggest `data-noodler` in their home folder (`git clone <url> ~/data-noodler`, which makes that folder `<repo>`; in PowerShell `git clone <url> "$env:USERPROFILE\data-noodler"`, because PowerShell 5.1 hands git a literal `~`) and use it once they agree. If you cloned somewhere else just to read these instructions, that copy is a throwaway: from here on use the copy the user keeps or the folder they chose, cloning again there. In commands that put `<repo>` in quotes, write the folder's full path, because a `~` inside quotes does not expand. With no git, download the repository as a zip and unpack it.
+1. Get the newest package onto this machine. Its source is the repository the user pointed you at, `https://github.com/mjoneill/data-noodler` unless their maintainer gave them another. If `~/.config/data-noodler/install-record.json` exists, its `source` is the folder this install came from: ask whether that is still the copy they keep. Otherwise ask whether they already keep a clone of it. If they do, update that one: `git -C <repo> pull --ff-only`. If that refuses, read what it said. When it names `data-noodler/deployment.json` or the plugin's `plugin.json` as having local changes, those are the two files a deployer fills in: copy each named file to a folder outside the repo, restore the tracked copy (`git -C <repo> checkout -- <file>`), pull again, then put the user's values back into the new file, keeping the new file's `version` and any keys it gained, and tell the user what you did. For any other refusal, stop and tell the user what it said. Otherwise clone it into a folder the user chooses, one that stays put (never a temporary folder): the steps after the upgrade run from it too. If they have no preference, suggest `data-noodler` in their home folder (`git clone <url> ~/data-noodler`, which makes that folder `<repo>`; in PowerShell `git clone <url> "$env:USERPROFILE\data-noodler"`, because PowerShell 5.1 hands git a literal `~`) and use it once they agree. If you cloned somewhere else just to read these instructions, that copy is a throwaway: from here on use the copy the user keeps or the folder they chose, cloning again there. In commands that put `<repo>` in quotes, write the folder's full path, because a `~` inside quotes does not expand. With no git, download the repository as a zip and unpack it.
 2. Use that copy and no other. Do not search the disk for a Data Noodler folder and upgrade from what you find: an old copy installs an old version with no error. A filled-in `deployment.json` names their maintainer and where install reports go. A clone they updated in item 1 already has theirs. For a new clone, ask once whether they still have the folder they installed from last time; if they do and its `deployment.json` is filled in, copy that file into the new copy. If they don't know, carry on without it, and tell them the install report will stay on this machine until `deployment.json` names where to send it.
 3. Open `<repo>/data-noodler/skills/data-noodler-setup/SKILL.md` in that folder and follow it from here on, in place of the installed copy.
 
-**On a fresh install, get the package the same way.** Ask where the copy should live (a `data-noodler` folder in their home folder is a good default; never a temporary folder), then `git clone https://github.com/mjoneill/data-noodler <folder>` (in PowerShell, name the folder as `"$env:USERPROFILE\data-noodler"`), or the address their maintainer gave them. With no git, the user downloads the repository as a zip from its GitHub page (**Code**, then **Download ZIP**) and unpacks it into that folder. A zip unpacks into a folder of its own inside the one chosen, so look for the folder that holds `README.md`.
+**On a fresh install, get the package the same way.** Ask where the copy should live (a `data-noodler` folder in their home folder is a good default; never a temporary folder), then `git clone https://github.com/mjoneill/data-noodler <folder>` (in PowerShell, name the folder as `"$env:USERPROFILE\data-noodler"`), or the address their maintainer gave them. With no git (`git --version` fails), the user downloads the repository as a zip from its GitHub page (**Code**, then **Download ZIP**) and unpacks it into that folder. A zip unpacks into a folder of its own inside the one chosen, so look for the folder that holds both `README.md` and the `data-noodler/` folder.
 
 `<repo>` in this document is that folder: the one that holds `README.md` and the `data-noodler/` folder.
 
@@ -321,7 +321,11 @@ On Windows:
 & "<venv_python>" "<repo>\data-noodler\installer\install.py" --targets "claude_code,claude_desktop"
 ```
 
-Inside Claude Desktop, register `--targets claude_code` only, and hand Desktop to the user as the next paragraph says.
+Inside Claude Desktop, register Claude Code only, and hand Desktop to the user as the next paragraph says:
+
+```powershell
+& "<venv_python>" "<repo>\data-noodler\installer\install.py" --targets claude_code
+```
 
 This resolves the *active* Claude Desktop data directory itself. Two can exist — `Claude/` and `Claude-3p/` — and a config written to the inactive one is ignored with no error at all: no error, no warning, the tools just never appear. `install.py` prints which path it chose — read that line and confirm it looks right; if it looks wrong, `CLAUDE_USER_DATA_DIR` overrides it.
 
@@ -335,7 +339,7 @@ Both Claude Desktop and ChatGPT.app persist their own settings into the same con
 # 2. Then run:
 & "<venv_python>" "<repo>\data-noodler\installer\install.py" --targets claude_desktop
 & "<venv_python>" "<repo>\data-noodler\installer\verify.py" --config claude_desktop --require analytics-mcp=10 --require data-noodler=15
-# 3. Reopen Claude Desktop, start a new chat, and paste the note below and both outputs.
+# 3. Reopen Claude Desktop, open its Code tab, start a new session there, and paste the note below and both outputs.
 ```
 
 **The setup continues in a new session, which will not remember this one.** Quitting the app takes this conversation off the user's screen, so before they quit, have them copy the block above and this note to somewhere they can still see, such as a text file:
@@ -346,7 +350,7 @@ Data Noodler setup: Claude Desktop has just been registered. Continue from Step 
 Notes so far: <one line per step: what ran, who ran it, any workaround>
 ```
 
-Fill in `<repo>` and the notes yourself before handing it over: the notes are what Step 10's install report is written from, and the next session has nothing else to go on.
+Fill in `<repo>` and the notes yourself before handing it over: the notes are what Step 10's install report is written from, and the next session has nothing else to go on. The next session has to be one that can run commands: Desktop's Code tab, or Claude Code in a terminal. Desktop's ordinary chat has no shell; it is where Step 8's test question is asked, and nothing else.
 
 On macOS the same block runs in Terminal, after quitting Claude with Cmd-Q. `verify.py` exiting 0 is what tells you it worked. Ask for the output. Do not take "it worked" on trust.
 

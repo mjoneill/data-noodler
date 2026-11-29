@@ -6,6 +6,16 @@ What changed in how Data Noodler behaves, newest first, in plain language.
 
 An entry is added whenever something a user or an agent can see changes: a tool, one of its options, the instructions the server gives the agent, a file in either skill, an installer flag, or the version of Google's analytics-mcp that gets installed. Each entry names the documents that were checked against the change and says which of them changed. A test compares the "Surface" code on the newest entry with those things and fails when they differ, so a change to any of them can't ship without an entry. Each entry needs a heading, a Surface line and a Docs checked line; the description can be one line. From 0.9.14 on, each entry also needs a Version line: higher than the entry below it, and the same as the Codex plugin's version. How big a step to take is a person's choice. The test does not cover the wording of a tool's reply, the fields in an export's receipt, the upgrade script's messages, or the documents outside the two skills. Changes there are entered by habit.
 
+## 2026-11-29: An upgrade gets through when the kept copy holds a filled-in deployment profile
+
+**Version:** 0.9.26
+
+A deployer fills in `data-noodler/deployment.json` and the plugin's `plugin.json`, and git refuses to update a kept copy over files that were changed. The setup skill's upgrade step now says what to do then: save those files outside the repository, restore the tracked copies, update, put the user's values back into the new files, and tell the user. Any other refusal still stops the upgrade. On Windows, the note a user keeps when Claude Desktop has to be quit now sends the next session to Desktop's Code tab, which can run commands; the Claude Code only registration has its own command; and the step that gets the package says how to tell whether git is installed and which unpacked folder is the package.
+
+**Surface:** `8ca1ba4ff5f1`
+
+**Docs checked:** `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `data-noodler/START-HERE.md`, `README.md`, `data-noodler/skills/data-noodler-setup/references/windows.md`, `data-noodler/skills/data-noodler-setup/references/troubleshooting.md`.
+
 ## 2026-11-29: verify.py finds the Claude configs by name, and a Windows setup that quits Claude Desktop can continue
 
 **Version:** 0.9.25
