@@ -1645,6 +1645,27 @@ class TestOldCopies(unittest.TestCase):
         self.assertIn(self.home, detail)
         self.assertIn(side, detail)
 
+    def test_payload_copies_follow_the_installs_own_list_of_names(self):
+        # One rule for which folders are old payload copies: a name the
+        # install learns to keep a rollback for is counted here too.
+        import install
+        self._dir("oldname.ga-old-1")
+        with mock.patch.object(install, "LEGACY_PAYLOAD",
+                               install.LEGACY_PAYLOAD + ("oldname",)):
+            found = upgrade.old_copies(self.home, self.venv)
+        self.assertEqual([os.path.basename(p) for p in found],
+                         ["oldname.ga-old-1"])
+
+    def test_every_payload_copy_the_install_reports_is_counted(self):
+        import install
+        for n in ("bin.ga-old-1", "server.ga-old-1", "companion.ga-old-1"):
+            self._dir(n)
+        open(os.path.join(self.home, "config.json.ga-backup-1"), "w").close()
+        rollbacks = {p for p in install.find_backups(self.home, [])
+                     if ".ga-old-" in os.path.basename(p)}
+        self.assertEqual(rollbacks, set(upgrade.old_copies(self.home,
+                                                           self.venv)))
+
     def test_the_size_is_every_byte_inside(self):
         a = self._dir("bin.ga-old-1", 1000)
         b = self._dir("server.ga-old-1", 2500)
@@ -1726,6 +1747,18 @@ class TestATemporaryPackageFolderIsNamed(unittest.TestCase):
                 mock.patch.dict(upgrade.os.environ, env, clear=True):
             self.assertTrue(upgrade.in_temporary_folder(
                 "/scratch/own-temp/c/data-noodler"))
+
+    def test_a_package_reached_through_a_link_into_a_temporary_folder(self):
+        inside = os.path.realpath(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, inside, True)
+        kept = os.path.realpath(tempfile.mkdtemp(dir=os.path.expanduser("~")))
+        self.addCleanup(shutil.rmtree, kept, True)
+        link = os.path.join(kept, "data-noodler")
+        try:
+            os.symlink(inside, link)
+        except (OSError, NotImplementedError):
+            self.skipTest("no links here")
+        self.assertTrue(upgrade.in_temporary_folder(link))
 
     def test_a_folder_that_only_starts_with_tmp_is_not_temporary(self):
         self.assertFalse(upgrade.in_temporary_folder("/tmpfiles/data-noodler"))

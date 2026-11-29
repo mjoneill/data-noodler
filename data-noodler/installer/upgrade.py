@@ -71,6 +71,7 @@ sys.path.insert(0, HERE)
 
 import codex_cli  # noqa: E402
 import harness_paths  # noqa: E402
+import install  # noqa: E402
 import install_record  # noqa: E402
 import home as home_mod  # noqa: E402
 import safe_write  # noqa: E402
@@ -144,8 +145,8 @@ def old_copies(ga_home, venv_dir):
     (<name>.failed-<stamp>), and previous venvs (<venv name>.old-<stamp>, in
     the home or beside the venv when that is on another disk). Sorted."""
     found = set()
-    for name in PAYLOAD + ("companion",):
-        found.update(glob.glob(os.path.join(ga_home, name + ".ga-old-*")))
+    for pattern in install.payload_rollback_patterns(ga_home):
+        found.update(glob.glob(pattern))
     found.update(glob.glob(os.path.join(ga_home, "*.failed-*")))
     venv_name = os.path.basename(os.path.normpath(venv_dir))
     found.update(glob.glob(os.path.join(ga_home, venv_name + ".old-*")))
