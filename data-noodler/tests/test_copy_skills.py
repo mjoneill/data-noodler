@@ -29,8 +29,6 @@ class TestInstallSkill(unittest.TestCase):
         self.src = tempfile.mkdtemp()
         with open(os.path.join(self.src, "SKILL.md"), "w") as f:
             f.write("new version")
-        with open(os.path.join(self.src, copy_skills.MARKER), "w") as f:
-            f.write(copy_skills.MARKER_TEXT)
         self.skills = tempfile.mkdtemp()
         self.dest = os.path.join(self.skills, "data-noodler")
 
@@ -291,7 +289,6 @@ class TestExitCodesNeverSayDoneWhenItIsNot(unittest.TestCase):
         import shutil
         shutil.copytree(os.path.join(ROOT, "skills", "data-noodler-setup"),
                         os.path.join(skills, "data-noodler-setup"))
-        os.remove(os.path.join(skills, "data-noodler-setup", copy_skills.MARKER))
         status, _ = copy_skills.install_skill(
             "data-noodler-setup", os.path.join(ROOT, "skills", "data-noodler-setup"),
             skills)
@@ -299,25 +296,63 @@ class TestExitCodesNeverSayDoneWhenItIsNot(unittest.TestCase):
         self.assertIn(status, copy_skills.DONE)
 
 
-class TestTheShippedSkillsCarryTheMarker(unittest.TestCase):
+class TestTheShippedSkillsCarryNoMarker(unittest.TestCase):
+    """The marker means "the installer put this folder here". A source folder
+    that carried it would hand that claim to every copy made by hand, and a
+    later install would refresh such a copy over the user's own edits."""
 
-    def test_every_shipped_skill_folder_is_marked(self):
+    def test_no_shipped_skill_folder_carries_the_marker(self):
         for path in SHIPPED_SKILLS:
-            self.assertTrue(os.path.exists(os.path.join(path,
-                                                        copy_skills.MARKER)),
-                            path)
+            for name in (copy_skills.MARKER,) + copy_skills.LEGACY_MARKERS:
+                self.assertFalse(os.path.lexists(os.path.join(path, name)),
+                                 os.path.join(path, name))
 
-    def test_the_install_places_the_marked_skill_inside_the_plugin(self):
+    def test_a_hand_copy_of_a_shipped_skill_with_an_edit_is_left_alone(self):
+        for src in SHIPPED_SKILLS:
+            name = os.path.basename(src)
+            skills = tempfile.mkdtemp()
+            self.addCleanup(shutil.rmtree, skills, True)
+            dest = os.path.join(skills, name)
+            shutil.copytree(src, dest, ignore=shutil.ignore_patterns(
+                "__pycache__", "*.pyc"))
+            with open(os.path.join(dest, "SKILL.md"), "a",
+                      encoding="utf-8") as f:
+                f.write("\nA line the user added.\n")
+            status, _ = copy_skills.install_skill(name, src, skills)
+            self.assertEqual(status, "not-ours-differs", name)
+            self.assertIn(status, copy_skills.DECIDE)
+            with open(os.path.join(dest, "SKILL.md"), encoding="utf-8") as f:
+                self.assertIn("A line the user added.", f.read(), name)
+
+    def test_an_installed_copy_is_still_refreshed(self):
+        # The control for the test above: a folder the installer placed gets
+        # the marker from the installer, so the same edit is refreshed away.
+        src = SHIPPED_SKILLS[0]
+        name = os.path.basename(src)
+        skills = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, skills, True)
+        status, _ = copy_skills.install_skill(name, src, skills)
+        self.assertEqual(status, "installed")
+        dest = os.path.join(skills, name)
+        self.assertTrue(os.path.exists(os.path.join(dest, copy_skills.MARKER)))
+        with open(os.path.join(dest, "SKILL.md"), "a", encoding="utf-8") as f:
+            f.write("\nA line the user added.\n")
+        status, _ = copy_skills.install_skill(name, src, skills)
+        self.assertEqual(status, "refreshed")
+        with open(os.path.join(dest, "SKILL.md"), encoding="utf-8") as f:
+            self.assertNotIn("A line the user added.", f.read())
+
+    def test_the_install_places_the_skill_inside_the_plugin(self):
         # The repo holds one copy, skills/data-noodler/. Codex needs it
-        # inside the plugin, so the install puts it there, marker included, so
-        # copy_skills.py can refresh Claude Code's copy from it later.
+        # inside the plugin, so the install puts it there. Nothing refreshes
+        # that copy in place, so it needs no marker.
         import install
         mkt = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, mkt, True)
         install.place_plugin_skill(ROOT, mkt)
         placed = os.path.join(mkt, *install.SKILL_IN_PLUGIN)
         self.assertTrue(os.path.exists(os.path.join(placed, "SKILL.md")))
-        self.assertTrue(os.path.exists(os.path.join(placed, copy_skills.MARKER)))
+        self.assertFalse(os.path.exists(os.path.join(placed, copy_skills.MARKER)))
 
     def test_the_repo_has_no_second_copy_of_the_analytics_skill(self):
         self.assertFalse(os.path.exists(os.path.join(

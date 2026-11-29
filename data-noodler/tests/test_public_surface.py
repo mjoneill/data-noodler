@@ -126,10 +126,8 @@ def skill_files(skills_dir=None):
     text counts by a hash of its bytes.
 
     The folder is walked the way test_plugin_manifests.plugin_digest walks the
-    plugin, so the gate needs no git checkout. The .data-noodler-installed
-    marker is included on purpose: its text tells a user what deleting it
-    does. A file git doesn't track is counted too, which is why a failure
-    names the files (counted_note). The query skill is also inside the plugin's fingerprint, which
+    plugin, so the gate needs no git checkout. A file git doesn't track is
+    counted too, which is why a failure names the files (counted_note). The query skill is also inside the plugin's fingerprint, which
     forces a version bump. That check asks for no changelog entry, and the
     setup skill is outside it.
     """
