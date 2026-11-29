@@ -354,7 +354,7 @@ Nothing in this step is removed by a script, and nothing is removed by you witho
 - **`retired-skills/`** in the Data Noodler home: old-named skill folders, and files the skills no longer ship, that `copy_skills.py` moved aside. Offer to delete them once the new skills work.
 - **Old unzipped package folders**, for example an earlier `data-noodler-src`. Check what is in one before calling it old.
 - **The previous venv** `upgrade.py` left, at the path it printed: `~/.config/data-noodler/<venv name>.old-<stamp>` (beside the venv only if that is on another disk). Installs upgraded before 2026-10-26 may also have one beside the venv, e.g. in pipx's `venvs` folder. Nothing uses it once the upgrade verified; it is only the undo. Offer to delete it -- after the user has used the upgraded tools once is a sensible time.
-- **Older payload copies** (`~/.config/data-noodler/{server,bin,marketplace}.ga-old-<stamp>`, and `companion.ga-old-<stamp>` (the server folder's old name)). `install.py` keeps one per run and never removes them. Offer to delete all but the newest. Likewise any `*.failed-<stamp>` folder a rolled-back upgrade had to move aside.
+- **Older payload copies** (`~/.config/data-noodler/{server,bin,marketplace}.ga-old-<stamp>`, and `companion.ga-old-<stamp>` (the server folder's old name)). `install.py` keeps one per run and never removes them. Offer to delete all but the newest. Likewise any `*.failed-<stamp>` folder a rolled-back upgrade had to move aside. `upgrade.py --plan` (its `old copies` row) and the upgrade's closing message give how many earlier copies there are, their size and where they are, the previous venvs included: tell the user both numbers when you make the offer.
 
 Leave these alone:
 
