@@ -59,28 +59,28 @@ class TheFormsOfOneSiteAreGrouped(unittest.TestCase):
 
     def test_an_institution_is_many_sites_not_one(self):
         # Shape A. Keyed on the covering domain, all five landed in
-        # one "example.edu" group, though admissions does not cover the
+        # one "example.net" group, though shop does not cover the
         # homepage. Each host is its own question.
         groups = gsc.site_form_groups([_site(u) for u in (
-            "sc-domain:example.edu", "https://example.edu/",
-            "https://journalism.example.edu/",
-            "https://admissions.example.edu/", "http://admissions.example.edu/")])
-        self.assertEqual(sorted(groups), ["admissions.example.edu",
-                                          "example.edu", "journalism.example.edu"])
-        self.assertEqual(sorted(groups["example.edu"]),
-                         ["https://example.edu/", "sc-domain:example.edu"])
-        self.assertEqual(sorted(groups["admissions.example.edu"]),
-                         ["http://admissions.example.edu/",
-                          "https://admissions.example.edu/",
-                          "sc-domain:example.edu"])
+            "sc-domain:example.net", "https://example.net/",
+            "https://magazine.example.net/",
+            "https://shop.example.net/", "http://shop.example.net/")])
+        self.assertEqual(sorted(groups), ["example.net",
+                                          "magazine.example.net", "shop.example.net"])
+        self.assertEqual(sorted(groups["example.net"]),
+                         ["https://example.net/", "sc-domain:example.net"])
+        self.assertEqual(sorted(groups["shop.example.net"]),
+                         ["http://shop.example.net/",
+                          "https://shop.example.net/",
+                          "sc-domain:example.net"])
 
     def test_nested_domain_properties_meet_on_the_inner_host(self):
-        # Shape B: both cover journalism.example.edu.
+        # Shape B: both cover magazine.example.net.
         groups = gsc.site_form_groups(
-            [_site("sc-domain:example.edu"),
-             _site("sc-domain:journalism.example.edu")])
-        self.assertEqual(list(groups), ["journalism.example.edu"])
-        self.assertEqual(len(groups["journalism.example.edu"]), 2)
+            [_site("sc-domain:example.net"),
+             _site("sc-domain:magazine.example.net")])
+        self.assertEqual(list(groups), ["magazine.example.net"])
+        self.assertEqual(len(groups["magazine.example.net"]), 2)
 
     def test_a_path_prefix_is_another_form_of_its_host(self):
         # Shape C: for the blog they give different answers.
@@ -116,8 +116,8 @@ class TheListingSaysAsk(unittest.TestCase):
         self.assertNotIn("AMBIGUOUS", out)
 
     def test_a_large_account_gets_one_line_not_hundreds(self):
-        urls = ["sc-domain:example.edu"] + [
-            f"https://dept{i}.example.edu/" for i in range(40)]
+        urls = ["sc-domain:example.net"] + [
+            f"https://dept{i}.example.net/" for i in range(40)]
         out = self._listing(urls)
         self.assertEqual(out.count("AMBIGUOUS"), 1)
         self.assertIn("40 sites", out)

@@ -89,8 +89,8 @@ class TestLookupSurvivesADamagedSnapshot(unittest.TestCase):
     def test_a_short_row_is_shown_with_a_rebuild_hint_not_a_type_error(self):
         # A short row: the name matches, the id is missing.
         self._snapshot("property_name,account_name,property_id\n"
-                       "example.edu,Example\n")
-        r = _run("lookup_property.py", ["example.edu"], self.config)
+                       "example.net,Example\n")
+        r = _run("lookup_property.py", ["example.net"], self.config)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertNotIn("Traceback", r.stderr)
         self.assertIn("properties/?", r.stdout)
@@ -104,15 +104,15 @@ class TestLookupSurvivesADamagedSnapshot(unittest.TestCase):
         # not a missing one. Without the strip() half of property_id() this
         # printed "Unambiguous: use properties/".
         self._snapshot("property_name,account_name,property_id\n"
-                       "example.edu,Example,\n")
-        r = _run("lookup_property.py", ["example.edu"], self.config)
+                       "example.net,Example,\n")
+        r = _run("lookup_property.py", ["example.net"], self.config)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("properties/?", r.stdout)
         self.assertNotIn("Unambiguous", r.stdout)
 
     def test_a_wrong_header_is_a_message_not_a_key_error(self):
-        self._snapshot("name,account,id\nexample.edu,Example,123\n")
-        r = _run("lookup_property.py", ["example.edu"], self.config)
+        self._snapshot("name,account,id\nexample.net,Example,123\n")
+        r = _run("lookup_property.py", ["example.net"], self.config)
         self.assertNotEqual(r.returncode, 0)
         self.assertNotIn("Traceback", r.stderr)
         self.assertIn("refresh_properties.py", r.stderr)
@@ -133,9 +133,9 @@ class TestLookupSurvivesADamagedSnapshot(unittest.TestCase):
 
     def test_a_healthy_snapshot_still_answers_unambiguously(self):
         self._snapshot("property_name,account_name,property_id\n"
-                       "example.edu,Example,123456\n"
-                       "news.example.edu,Example,234567\n")
-        r = _run("lookup_property.py", ["example.edu"], self.config)
+                       "example.net,Example,123456\n"
+                       "news.example.net,Example,234567\n")
+        r = _run("lookup_property.py", ["example.net"], self.config)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("Unambiguous: use properties/123456", r.stdout)
 

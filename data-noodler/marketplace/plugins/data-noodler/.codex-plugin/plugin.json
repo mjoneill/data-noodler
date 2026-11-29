@@ -1,6 +1,6 @@
 {
   "name": "data-noodler",
-  "version": "0.9.21",
+  "version": "0.9.22",
   "description": "Data Noodler: ask about your Google Analytics 4 and Search Console data, read-only, with reporting discipline and credential self-service.",
   "author": {
     "name": "Data Noodler maintainers (see deployment.json)"
@@ -24,8 +24,8 @@
       "Read"
     ],
     "defaultPrompt": [
-      "How much traffic did admissions.example.edu get last month?",
-      "Which of our sites send the most traffic to admissions.example.edu?",
+      "How much traffic did shop.example.net get last month?",
+      "Which of our sites send the most traffic to shop.example.net?",
       "Is my Google Analytics credential still valid?"
     ]
   }

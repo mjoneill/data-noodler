@@ -51,7 +51,7 @@ def _page(n, start=0):
 class TestColumnsAndRows(unittest.TestCase):
     def test_columns_are_dimensions_then_metrics_then_path(self):
         cols, _, _ = gsc.search_analytics(
-            "sc-domain:example.edu", "2026-08-06", "2026-08-07",
+            "sc-domain:example.net", "2026-08-06", "2026-08-07",
             ["date", "page"], session=_PagingSession([_fixture()]))
         self.assertEqual(
             cols, ["date", "page", "clicks", "impressions", "ctr",
@@ -59,15 +59,15 @@ class TestColumnsAndRows(unittest.TestCase):
 
     def test_page_path_is_split_out_so_a_later_join_is_a_lookup(self):
         _, rows, _ = gsc.search_analytics(
-            "sc-domain:example.edu", "2026-08-06", "2026-08-07",
+            "sc-domain:example.net", "2026-08-06", "2026-08-07",
             ["date", "page"], session=_PagingSession([_fixture()]))
-        self.assertEqual(rows[0][-1], "/explore/law-school")
+        self.assertEqual(rows[0][-1], "/guides/getting-started")
 
     def test_page_path_is_empty_when_page_is_not_a_dimension(self):
         payload = {"rows": [{"keys": ["2026-08-06"], "clicks": 1,
                              "impressions": 2, "ctr": 0.5, "position": 1.0}]}
         _, rows, _ = gsc.search_analytics(
-            "sc-domain:example.edu", "2026-08-06", "2026-08-07", ["date"],
+            "sc-domain:example.net", "2026-08-06", "2026-08-07", ["date"],
             session=_PagingSession([payload]))
         self.assertEqual(rows[0][-1], "")
 
@@ -77,7 +77,7 @@ class TestColumnsAndRows(unittest.TestCase):
         payload = {"rows": [{"keys": ["2026-08-06"], "clicks": 1,
                              "impressions": 2, "ctr": 0.5, "position": 1.0}]}
         _, rows, _ = gsc.search_analytics(
-            "sc-domain:example.edu", "2026-08-06", "2026-08-07",
+            "sc-domain:example.net", "2026-08-06", "2026-08-07",
             ["date", "page"], session=_PagingSession([payload]))
         self.assertEqual(rows[0][-1], "")
 
@@ -85,7 +85,7 @@ class TestColumnsAndRows(unittest.TestCase):
         payload = {"rows": [{"keys": ["2026-08-06"], "clicks": None,
                              "impressions": 2, "ctr": 0.5, "position": 1.0}]}
         _, rows, _ = gsc.search_analytics(
-            "sc-domain:example.edu", "2026-08-06", "2026-08-07", ["date"],
+            "sc-domain:example.net", "2026-08-06", "2026-08-07", ["date"],
             session=_PagingSession([payload]))
         clicks_cell = rows[0][1]
         self.assertEqual(clicks_cell, "")
@@ -96,7 +96,7 @@ class TestPagination(unittest.TestCase):
     def test_a_short_page_ends_pagination(self):
         s = _PagingSession([_page(3)])
         _, rows, meta = gsc.search_analytics(
-            "sc-domain:example.edu", "2026-08-06", "2026-08-07", ["date"],
+            "sc-domain:example.net", "2026-08-06", "2026-08-07", ["date"],
             session=s)
         self.assertEqual(len(rows), 3)
         self.assertEqual(len(s.calls), 1)
@@ -105,21 +105,21 @@ class TestPagination(unittest.TestCase):
     def test_a_full_page_triggers_another_request(self):
         s = _PagingSession([_page(gsc.PAGE_SIZE), _page(2)])
         _, rows, _ = gsc.search_analytics(
-            "sc-domain:example.edu", "2026-08-06", "2026-08-07", ["date"],
+            "sc-domain:example.net", "2026-08-06", "2026-08-07", ["date"],
             session=s)
         self.assertEqual(len(rows), gsc.PAGE_SIZE + 2)
         self.assertEqual(len(s.calls), 2)
 
     def test_the_second_request_advances_start_row(self):
         s = _PagingSession([_page(gsc.PAGE_SIZE), _page(1)])
-        gsc.search_analytics("sc-domain:example.edu", "2026-08-06",
+        gsc.search_analytics("sc-domain:example.net", "2026-08-06",
                              "2026-08-07", ["date"], session=s)
         self.assertEqual(s.calls[1][2]["json"]["startRow"], gsc.PAGE_SIZE)
 
     def test_row_limit_stops_early_and_is_recorded(self):
         s = _PagingSession([_page(gsc.PAGE_SIZE), _page(gsc.PAGE_SIZE)])
         _, rows, meta = gsc.search_analytics(
-            "sc-domain:example.edu", "2026-08-06", "2026-08-07", ["date"],
+            "sc-domain:example.net", "2026-08-06", "2026-08-07", ["date"],
             row_limit=10, session=s)
         self.assertEqual(len(rows), 10)
         self.assertTrue(meta["row_limit_hit"])
@@ -134,7 +134,7 @@ class TestPagination(unittest.TestCase):
         """
         s = _PagingSession([_page(3)])
         _, rows, meta = gsc.search_analytics(
-            "sc-domain:example.edu", "2026-08-06", "2026-08-07", ["date"],
+            "sc-domain:example.net", "2026-08-06", "2026-08-07", ["date"],
             row_limit=3, session=s)
         self.assertEqual(len(rows), 3)
         self.assertEqual(len(s.calls), 1)
@@ -147,7 +147,7 @@ class TestPagination(unittest.TestCase):
         empty second page) must be fetched and must NOT flip limit_hit."""
         s = _PagingSession([_page(gsc.PAGE_SIZE), _page(0)])
         _, rows, meta = gsc.search_analytics(
-            "sc-domain:example.edu", "2026-08-06", "2026-08-07", ["date"],
+            "sc-domain:example.net", "2026-08-06", "2026-08-07", ["date"],
             row_limit=gsc.PAGE_SIZE, session=s)
         self.assertEqual(len(rows), gsc.PAGE_SIZE)
         self.assertFalse(meta["row_limit_hit"])
@@ -158,7 +158,7 @@ class TestPagination(unittest.TestCase):
         s = _PagingSession([_page(gsc.PAGE_SIZE),
                             _page(gsc.PAGE_SIZE, start=gsc.PAGE_SIZE)])
         _, rows, meta = gsc.search_analytics(
-            "sc-domain:example.edu", "2026-08-06", "2026-08-07", ["date"],
+            "sc-domain:example.net", "2026-08-06", "2026-08-07", ["date"],
             row_limit=gsc.PAGE_SIZE, session=s)
         self.assertEqual(len(rows), gsc.PAGE_SIZE)
         self.assertTrue(meta["row_limit_hit"])
@@ -166,7 +166,7 @@ class TestPagination(unittest.TestCase):
     def test_rows_returned_reflects_the_trimmed_count(self):
         s = _PagingSession([_page(gsc.PAGE_SIZE), _page(gsc.PAGE_SIZE)])
         _, rows, meta = gsc.search_analytics(
-            "sc-domain:example.edu", "2026-08-06", "2026-08-07", ["date"],
+            "sc-domain:example.net", "2026-08-06", "2026-08-07", ["date"],
             row_limit=10, session=s)
         self.assertEqual(meta["rows_returned"], len(rows))
         self.assertEqual(meta["rows_returned"], 10)
@@ -176,7 +176,7 @@ class TestRequestShape(unittest.TestCase):
     def test_data_state_defaults_to_final_and_is_recorded(self):
         s = _PagingSession([_fixture()])
         _, _, meta = gsc.search_analytics(
-            "sc-domain:example.edu", "2026-08-06", "2026-08-07", ["date"],
+            "sc-domain:example.net", "2026-08-06", "2026-08-07", ["date"],
             session=s)
         self.assertEqual(s.calls[0][2]["json"]["dataState"], "final")
         self.assertEqual(meta["data_state"], "final")
@@ -184,27 +184,27 @@ class TestRequestShape(unittest.TestCase):
     def test_data_state_all_is_passed_through_and_recorded(self):
         s = _PagingSession([_fixture()])
         _, _, meta = gsc.search_analytics(
-            "sc-domain:example.edu", "2026-08-06", "2026-08-07", ["date"],
+            "sc-domain:example.net", "2026-08-06", "2026-08-07", ["date"],
             data_state="all", session=s)
         self.assertEqual(s.calls[0][2]["json"]["dataState"], "all")
         self.assertEqual(meta["data_state"], "all")
 
     def test_page_contains_becomes_a_dimension_filter(self):
         s = _PagingSession([_fixture()])
-        gsc.search_analytics("sc-domain:example.edu", "2026-08-06",
+        gsc.search_analytics("sc-domain:example.net", "2026-08-06",
                              "2026-08-07", ["date"],
-                             page_contains="/explore/", session=s)
+                             page_contains="/guides/", session=s)
         groups = s.calls[0][2]["json"]["dimensionFilterGroups"]
         f = groups[0]["filters"][0]
         self.assertEqual(f["dimension"], "page")
         self.assertEqual(f["operator"], "contains")
-        self.assertEqual(f["expression"], "/explore/")
+        self.assertEqual(f["expression"], "/guides/")
 
     def test_the_site_url_is_percent_encoded_in_the_path(self):
         s = _PagingSession([_fixture()])
-        gsc.search_analytics("sc-domain:example.edu", "2026-08-06",
+        gsc.search_analytics("sc-domain:example.net", "2026-08-06",
                              "2026-08-07", ["date"], session=s)
-        self.assertIn("sc-domain%3Aexample.edu", s.calls[0][1])
+        self.assertIn("sc-domain%3Aexample.net", s.calls[0][1])
 
 
 class TestGscSearchAnalyticsToolClampsRowLimit(unittest.TestCase):
@@ -258,7 +258,7 @@ class TestGscSearchAnalyticsToolClampsRowLimit(unittest.TestCase):
     def _call(self, row_limit, name):
         out = os.path.join(self.d, name)
         self.mod.gsc_search_analytics(
-            "sc-domain:example.edu", "2026-08-06", "2026-08-07", ["date"],
+            "sc-domain:example.net", "2026-08-06", "2026-08-07", ["date"],
             row_limit=row_limit, out_file=out)
 
     def test_a_negative_row_limit_is_clamped_to_unlimited(self):
@@ -277,7 +277,7 @@ class TestGscSearchAnalyticsToolClampsRowLimit(unittest.TestCase):
         flt = [{"dimension": "query", "operator": "contains",
                 "expression": "apply"}]
         self.mod.gsc_search_analytics(
-            "sc-domain:example.edu", "2026-08-06", "2026-08-07", ["date"],
+            "sc-domain:example.net", "2026-08-06", "2026-08-07", ["date"],
             out_file=os.path.join(self.d, "out4.csv"), search_type="discover",
             filters=flt, aggregation_type="byProperty")
         self.assertEqual(self.received["search_type"], "discover")
@@ -286,7 +286,7 @@ class TestGscSearchAnalyticsToolClampsRowLimit(unittest.TestCase):
 
     def test_a_discover_export_is_not_named_like_a_web_one(self):
         out = self.mod.gsc_search_analytics(
-            "sc-domain:example.edu", "2026-08-06", "2026-08-07", ["date"],
+            "sc-domain:example.net", "2026-08-06", "2026-08-07", ["date"],
             session_dir=self.d, search_type="discover")
         self.assertIn("performance-discover", out)
 
@@ -308,7 +308,7 @@ class TestAggregationNote(unittest.TestCase):
 
     def _meta(self, dims):
         _, _, meta = gsc.search_analytics(
-            "sc-domain:example.edu", "2025-09-29", "2026-09-28", dims,
+            "sc-domain:example.net", "2025-09-29", "2026-09-28", dims,
             session=_PagingSession([{"rows": []}]))
         return meta
 
@@ -354,14 +354,14 @@ class TestTheRestOfTheSearchAnalyticsApi(unittest.TestCase):
     -- Discover, News, image and video were out of reach, and Discover is half
     of what Google's AI report covers. It filtered only page-contains. It did
     not offer aggregationType at all, which is the API's own answer to the
-    by-page vs by-date mismatch in field report #3.
+    by-page vs by-date mismatch.
 
     Every refusal below happens BEFORE the request leaves, with the allowed
     values in the message: an agent handed a Google 400 has to guess, and an
     agent that guesses at a wall improvises.
     """
 
-    SITE = "sc-domain:example.edu"
+    SITE = "sc-domain:example.net"
 
     def _run(self, dims=("date",), **kw):
         session = _PagingSession([{"rows": []}])
@@ -421,11 +421,11 @@ class TestTheRestOfTheSearchAnalyticsApi(unittest.TestCase):
 
     def test_a_query_filter_reaches_the_api(self):
         body, meta = self._run(filters=[{"dimension": "query", "operator":
-                                         "contains", "expression": "admissions"}])
+                                         "contains", "expression": "shop"}])
         f = body["dimensionFilterGroups"][0]["filters"]
         self.assertIn({"dimension": "query", "operator": "contains",
-                       "expression": "admissions"}, f)
-        self.assertEqual(meta["filters"][0]["expression"], "admissions")
+                       "expression": "shop"}, f)
+        self.assertEqual(meta["filters"][0]["expression"], "shop")
 
     def test_page_contains_still_works_and_joins_the_same_group(self):
         body, _ = self._run(page_contains="/apply",
@@ -499,7 +499,7 @@ class TestDiscoverAndGoogleNewsHaveNoQueries(unittest.TestCase):
     these feeds are not searches, so there is no query to report.
     """
 
-    SITE = "sc-domain:example.edu"
+    SITE = "sc-domain:example.net"
 
     def _refused(self, dims=("date",), **kw):
         with self.assertRaises(gsc.GscError) as ctx:

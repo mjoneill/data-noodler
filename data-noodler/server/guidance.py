@@ -78,10 +78,10 @@ ones (30daysAgo, yesterday). Choose deliberately and say which.
 ## Subdomains are usually separate properties
 
 Organizations commonly track each subdomain as its own property. A search for
-example.edu may match hundreds of rows while exactly one property is named
+example.net may match hundreds of rows while exactly one property is named
 that -- and that one measures only the parent site.
 
-So "traffic to example.edu" has two very different readings: the homepage
+So "traffic to example.net" has two very different readings: the homepage
 property, or the whole domain family. Ask which is meant when it is unclear.
 Summing properties is not a safe shortcut for the second reading: it
 double-counts anyone who crossed subdomains and silently misses untracked
@@ -91,7 +91,7 @@ sum with those caveats rather than presenting it as a deduplicated figure.
 ## When no property is named after the site, look at the page
 
 A site is often tracked in a property whose name does not mention it, and
-most sites send to more than one property: their own, plus a campus- or
+most sites send to more than one property: their own, plus an
 organization-wide rollup. lookup_property matches names, so it can find only
 the rollup, or nothing. Searching every property for a hostName filter shows
 which properties receive the site's traffic, but not which one is the site's
@@ -109,7 +109,7 @@ If you can fetch web pages, look at what the page itself loads:
   own, and Y, the rollup") and let the user choose.
 - Prefer the site's own property for questions about the site. Use the
   rollup when it is the only property on the page, or when the user wants
-  the site in campus-wide context, and say which one you used.
+  the site in organization-wide context, and say which one you used.
 
 A page can load tags that its consent banner or its Tag Manager rules never
 fire, so what the page carries is a strong hint, not proof. Confirm with a
@@ -197,7 +197,7 @@ tokens on a large account for a fact that needs one line. This reads a local
 snapshot and returns only matches -- typically under 300 tokens.
 
 Exact matches are reported separately from partial ones on purpose. Where every
-subdomain is its own property, a substring like "example.edu" can match
+subdomain is its own property, a substring like "example.net" can match
 hundreds of rows while exactly one property is named that; reporting a number
 from the wrong property is the most likely way to be confidently wrong.
 
@@ -218,9 +218,9 @@ In GA4, subdomains are usually separate properties, so a parent domain's
 property does NOT include its subdomains. Search Console is the opposite, and
 which rule applies depends on the property type:
 
-- `sc-domain:example.edu` — a domain property. Covers ALL subdomains, both
-  http and https. `journalism.example.edu` is included.
-- `https://example.edu/` — a URL-prefix property. Covers ONLY that prefix.
+- `sc-domain:example.net` — a domain property. Covers ALL subdomains, both
+  http and https. `magazine.example.net` is included.
+- `https://example.net/` — a URL-prefix property. Covers ONLY that prefix.
   Subdomains are excluded, and so is the other protocol: an `https://`
   property knows nothing about the site's `http://` URLs. Legacy http pages
   come back absent rather than unindexed, which looks identical in an export
@@ -303,8 +303,8 @@ done it.
 
 ## GA and Search Console do not share identifiers
 
-GA4 reports `pagePath` (`/explore/law-school`). Search Console reports full
-URLs (`https://example.edu/explore/law-school`). Nothing reconciles them
+GA4 reports `pagePath` (`/guides/getting-started`). Search Console reports full
+URLs (`https://example.net/guides/getting-started`). Nothing reconciles them
 automatically. Search Console exports include a `page_path` column split from
 the URL so a comparison is a lookup rather than string surgery — but the
 comparison itself is analysis you do over the two files. Whether a trailing
@@ -426,8 +426,8 @@ List the Search Console properties this credential can reach.
 
 Call this before any other Search Console tool when the site is not already
 established. Each entry reports its `type` and what it `covers`, which is not
-cosmetic: a domain property (`sc-domain:example.edu`) includes every
-subdomain, while a URL-prefix property (`https://example.edu/`) includes none
+cosmetic: a domain property (`sc-domain:example.net`) includes every
+subdomain, while a URL-prefix property (`https://example.net/`) includes none
 of them. This is the opposite of GA4's rule, where subdomains are usually
 separate properties — so intuition carried over from GA will be wrong.
 
@@ -436,8 +436,8 @@ bare to find the site's exact identifier, then go straight to
 gsc_search_analytics for that one site. That is one request instead of
 hundreds.
 
-**One site is often listed in several forms** — `sc-domain:example.edu`,
-`https://example.edu/`, `http://example.edu/` — and each covers different
+**One site is often listed in several forms** — `sc-domain:example.net`,
+`https://example.net/`, `http://example.net/` — and each covers different
 URLs, so each gives a different answer. The listing marks these AMBIGUOUS.
 Then ask the user which they want, unless they already named one, and say
 what each covers in plain words. Never choose for them: `type` and `covers`
@@ -453,9 +453,9 @@ it — enrichment then runs only over the filtered subset, so the request count
 follows what was actually asked about rather than the whole account.
 
 enrich is for the genuinely ambiguous case — the user gestured at a family of
-sites (`contains="example.edu"` still matching several) and nobody knows
+sites (`contains="example.net"` still matching several) and nobody knows
 which are live, which is usually the only way to tell which of
-`sc-domain:example.edu` and `https://example.edu/` is the one anybody is
+`sc-domain:example.net` and `https://example.net/` is the one anybody is
 actually looking at. It is not the default way to look something up. A site
 whose impressions cannot be read is reported as unknown rather than zero, and
 never stops the listing.""",
@@ -646,7 +646,7 @@ is written beside the CSV so the provenance survives the conversation.
 
 dimension_filter takes a GA4 FilterExpression as a JSON object, e.g.
 {"filter": {"fieldName": "hostName", "stringFilter": {"value":
-"admissions.example.edu"}}}. It is recorded verbatim in the sidecar, so a filtered
+"shop.example.net"}}}. It is recorded verbatim in the sidecar, so a filtered
 export can be re-run exactly from its provenance record, and a filter naming
 hostName is what makes host_scope read "filtered".
 

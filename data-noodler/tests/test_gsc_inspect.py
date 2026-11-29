@@ -48,7 +48,7 @@ def _payload():
 
 class TestInspectRow(unittest.TestCase):
     def test_row_matches_the_declared_column_order(self):
-        row = gsc.inspect_row("https://example.edu/explore/law-school",
+        row = gsc.inspect_row("https://example.net/guides/getting-started",
                               _payload())
         self.assertEqual(len(row), len(gsc.INSPECT_COLUMNS))
 
@@ -60,23 +60,23 @@ class TestInspectRow(unittest.TestCase):
         "usually the real story", with every cell still looking plausible.
         Only a positional assertion over the whole row catches that.
         """
-        row = gsc.inspect_row("https://example.edu/explore/law-school",
+        row = gsc.inspect_row("https://example.net/guides/getting-started",
                               _payload())
         self.assertEqual(row, [
-            "https://example.edu/explore/law-school",
+            "https://example.net/guides/getting-started",
             "PASS",
             "Submitted and indexed",
-            "https://example.edu/explore/law-school",
-            "https://example.edu/explore/law-school",
+            "https://example.net/guides/getting-started",
+            "https://example.net/guides/getting-started",
             "ALLOWED",
             "INDEXING_ALLOWED",
             "SUCCESSFUL",
             "2026-08-28T14:22:11Z",
             "MOBILE",
-            "https://example.edu/sitemap.xml",
-            "https://example.edu/explore",
+            "https://example.net/sitemap.xml",
+            "https://example.net/guides",
             "https://search.google.com/search-console/inspect"
-            "?resource_id=sc-domain%3Aexample.edu&id=abc",
+            "?resource_id=sc-domain%3Aexample.net&id=abc",
             "", "", "",          # rich results: none on this page
         ])
 
@@ -86,13 +86,13 @@ class TestInspectRow(unittest.TestCase):
         # pins each to its own column.
         p = copy.deepcopy(_payload())
         status = p["inspectionResult"]["indexStatusResult"]
-        status["googleCanonical"] = "https://example.edu/explore/law"
-        status["userCanonical"] = "https://example.edu/explore/law-school"
+        status["googleCanonical"] = "https://example.net/guides/getting"
+        status["userCanonical"] = "https://example.net/guides/getting-started"
         row = gsc.inspect_row("https://x", p)
         self.assertEqual(row[gsc.INSPECT_COLUMNS.index("googleCanonical")],
-                         "https://example.edu/explore/law")
+                         "https://example.net/guides/getting")
         self.assertEqual(row[gsc.INSPECT_COLUMNS.index("userCanonical")],
-                         "https://example.edu/explore/law-school")
+                         "https://example.net/guides/getting-started")
 
     def test_carries_the_actionable_coverage_state(self):
         row = gsc.inspect_row("https://x", _payload())
@@ -105,13 +105,13 @@ class TestInspectRow(unittest.TestCase):
     def test_lists_are_joined_not_stringified_as_python(self):
         row = gsc.inspect_row("https://x", _payload())
         joined = row[gsc.INSPECT_COLUMNS.index("sitemap")]
-        self.assertEqual(joined, "https://example.edu/sitemap.xml")
+        self.assertEqual(joined, "https://example.net/sitemap.xml")
         self.assertNotIn("[", joined)
 
     def test_a_canonical_mismatch_is_visible_in_the_row(self):
         p = copy.deepcopy(_payload())
         p["inspectionResult"]["indexStatusResult"]["googleCanonical"] = \
-            "https://example.edu/explore/law"
+            "https://example.net/guides/getting"
         row = gsc.inspect_row("https://x", p)
         g = row[gsc.INSPECT_COLUMNS.index("googleCanonical")]
         u = row[gsc.INSPECT_COLUMNS.index("userCanonical")]
@@ -127,7 +127,7 @@ class TestInspectUrls(unittest.TestCase):
     def test_one_request_per_url(self):
         s = _SeqSession([_payload(), _payload()])
         cols, rows, meta = gsc.inspect_urls(
-            "sc-domain:example.edu", ["https://a", "https://b"], session=s)
+            "sc-domain:example.net", ["https://a", "https://b"], session=s)
         self.assertEqual(len(s.calls), 2)
         self.assertEqual(len(rows), 2)
         self.assertEqual(meta["urls_requested"], 2)
@@ -135,7 +135,7 @@ class TestInspectUrls(unittest.TestCase):
 
     def test_it_posts_to_the_inspection_endpoint(self):
         s = _SeqSession([_payload()])
-        gsc.inspect_urls("sc-domain:example.edu", ["https://a"], session=s)
+        gsc.inspect_urls("sc-domain:example.net", ["https://a"], session=s)
         method, url, _ = s.calls[0]
         self.assertEqual(method, "POST")
         self.assertTrue(url.endswith("/v1/urlInspection/index:inspect"))
@@ -143,14 +143,14 @@ class TestInspectUrls(unittest.TestCase):
     def test_a_failure_partway_records_where_it_stopped(self):
         s = _SeqSession([_payload(), gsc.GscError("quota exceeded")])
         cols, rows, meta = gsc.inspect_urls(
-            "sc-domain:example.edu", ["https://a", "https://b"], session=s)
+            "sc-domain:example.net", ["https://a", "https://b"], session=s)
         self.assertEqual(meta["urls_requested"], 2)
         self.assertEqual(meta["rows_written"], 1)
         self.assertIn("quota", meta["stopped_reason"].lower())
 
     def test_a_complete_run_has_no_stopped_reason(self):
         s = _SeqSession([_payload()])
-        _, _, meta = gsc.inspect_urls("sc-domain:example.edu", ["https://a"],
+        _, _, meta = gsc.inspect_urls("sc-domain:example.net", ["https://a"],
                                       session=s)
         self.assertIsNone(meta["stopped_reason"])
 
@@ -159,7 +159,7 @@ class TestInspectUrls(unittest.TestCase):
         # is ambiguous when missing: the reader cannot tell a clean run from
         # a sidecar written before the field existed.
         s = _SeqSession([_payload()])
-        _, _, meta = gsc.inspect_urls("sc-domain:example.edu", ["https://a"],
+        _, _, meta = gsc.inspect_urls("sc-domain:example.net", ["https://a"],
                                       session=s)
         self.assertIn("stopped_reason", meta)
 
@@ -168,12 +168,12 @@ class TestInspectUrls(unittest.TestCase):
         # got a sidecar with no record of what the site_url covers -- while
         # search_analytics recorded it here all along.
         s = _SeqSession([_payload()])
-        _, _, meta = gsc.inspect_urls("sc-domain:example.edu", ["https://a"],
+        _, _, meta = gsc.inspect_urls("sc-domain:example.net", ["https://a"],
                                       session=s)
         self.assertEqual(meta["site_type"], "domain")
 
         s = _SeqSession([_payload()])
-        _, _, meta = gsc.inspect_urls("https://example.edu/", ["https://a"],
+        _, _, meta = gsc.inspect_urls("https://example.net/", ["https://a"],
                                       session=s)
         self.assertEqual(meta["site_type"], "url_prefix")
 
@@ -182,7 +182,7 @@ class TestInspectUrls(unittest.TestCase):
         # the same key search_analytics uses, so both sidecars read alike.
         import datetime
         s = _SeqSession([_payload()])
-        _, _, meta = gsc.inspect_urls("sc-domain:example.edu", ["https://a"],
+        _, _, meta = gsc.inspect_urls("sc-domain:example.net", ["https://a"],
                                       session=s,
                                       today=datetime.date(2026, 9, 3))
         self.assertEqual(meta["date_range"],
@@ -194,7 +194,7 @@ class TestInspectUrls(unittest.TestCase):
         """
         s = _SeqSession([_payload()])
         _, _, inspect_meta = gsc.inspect_urls(
-            "sc-domain:example.edu", ["https://a"], session=s)
+            "sc-domain:example.net", ["https://a"], session=s)
 
         class _Rows:
             status_code = 200
@@ -208,7 +208,7 @@ class TestInspectUrls(unittest.TestCase):
                 return _Rows()
 
         _, _, analytics_meta = gsc.search_analytics(
-            "sc-domain:example.edu", "2026-08-06", "2026-09-02", ["date"],
+            "sc-domain:example.net", "2026-08-06", "2026-09-02", ["date"],
             session=_S())
 
         for key in ("source", "site_url", "site_type", "date_range",

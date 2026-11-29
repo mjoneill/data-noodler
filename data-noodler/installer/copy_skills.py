@@ -9,7 +9,7 @@ The rule (decided 2026-10-25): a skill folder is refreshed only when this
 package put it there, which the marker file inside it records. A folder
 without the marker is someone's own -- edits a user made to their copy, or a
 copy they wrote themselves -- and an upgrade that overwrote it would silently
-replace them. (The skills' source is the repo's skills/ folder, #2106.)
+replace them. (The skills' source is the repo's skills/ folder.)
 Those are reported, never touched; the agent tells the user and, only on a
 yes, re-runs with --replace NAME.
 
@@ -38,7 +38,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import home as home_mod  # noqa: E402
 
 MARKER = ".data-noodler-installed"
-# #1999: the marker's name before the product had one name; still ours.
+# The marker's name before the product had one name; still ours.
 LEGACY_MARKERS = (".ga-" "mcp-installed",)
 MARKER_TEXT = ("Installed by Data Noodler. Its presence lets a later "
                "install refresh this folder. Delete this file to keep your "
@@ -46,7 +46,7 @@ MARKER_TEXT = ("Installed by Data Noodler. Its presence lets a later "
 
 
 def sources(ga_home, dist):
-    # #2106: both skills install from the package's own skills/ folder. The
+    # Both skills install from the package's own skills/ folder. The
     # analytics skill used to come from the Codex plugin inside ga_home; the
     # install still puts a copy there for Codex, but this is its source.
     # ga_home is kept for callers; retire_legacy still needs it.
@@ -66,7 +66,7 @@ def _same_tree(a, b):
     if cmp.left_only or cmp.right_only or cmp.diff_files or cmp.funny_files:
         return False
     # dircmp's diff_files is a SHALLOW compare: same size and mtime reads as
-    # the same file whatever it holds (#2009). Read the bytes.
+    # the same file whatever it holds. Read the bytes.
     _match, mismatch, errors = filecmp.cmpfiles(a, b, cmp.common_files,
                                                 shallow=False)
     if mismatch or errors:
@@ -99,7 +99,7 @@ def _extra_files(src, dest):
 
 
 # Statuses, and what each means for the exit code. Structured rather than
-# read out of the message text (code review #6).
+# read out of the message text.
 DONE = ("installed", "refreshed", "unchanged", "not-ours-same")
 DECIDE = ("not-ours-differs", "legacy-not-ours")
 FAILED = ("missing-source", "blocked")
@@ -132,7 +132,7 @@ def install_skill(name, src, skills_dir, replace=False, retire_to=None):
     if os.path.islink(dest):
         # A linked skill folder points somewhere this package did not choose
         # -- often someone's working copy. Refreshing or replacing it would
-        # write into that, so it is never touched, even on --replace (#2009).
+        # write into that, so it is never touched, even on --replace.
         return "blocked", (f"{dest} is a link (to {os.path.realpath(dest)}). "
                            "Left untouched; the skill is NOT installed. "
                            "Replace the link with a real folder, or remove "
@@ -157,8 +157,8 @@ def install_skill(name, src, skills_dir, replace=False, retire_to=None):
             "its files differ from the new version. Left untouched.")
     # Everything below writes into dest, and copytree follows a link inside
     # it -- a linked subfolder or file -- into whatever it points at. The
-    # top-level check above is not enough on its own (review of
-    # PR #22), so nothing is written while any link is inside.
+    # top-level check above is not enough on its own, so nothing is written
+    # while any link is inside.
     inner = _first_link(dest)
     if inner is not None:
         return "blocked", (f"{inner} is a link (to {os.path.realpath(inner)})."
@@ -184,7 +184,7 @@ def install_skill(name, src, skills_dir, replace=False, retire_to=None):
         else "")
 
 
-# #1999: skill names this package used before the product had one name.
+# Skill names this package used before the product had one name.
 LEGACY_SKILLS = ("google-analytics", "ga-mcp-setup")
 
 

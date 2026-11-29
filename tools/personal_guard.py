@@ -10,7 +10,7 @@ This hook checks the private list, and the list never leaves your machine:
     properties_csv that ~/.config/data-noodler/config.json names), matched as a
     whole number;
   * every line of ~/.config/data-noodler/personal-guard.txt (your institution, team
-    or colleague names, a Cloud project id...), matched anywhere, ignoring
+    or coworkers' names, a Cloud project id...), matched anywhere, ignoring
     case. A line starting with `re:` is a regular expression instead (also
     ignoring case), for a value that needs word boundaries or variants.
     Blank lines and lines starting with # are skipped.

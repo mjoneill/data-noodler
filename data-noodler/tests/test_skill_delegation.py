@@ -93,11 +93,11 @@ class TestSkillCoversSearchConsole(unittest.TestCase):
         # a substring search for "subdomain", so a rewrite that inverted the
         # rule would have passed. Read each bullet on its own: the document
         # as a whole contains both directions by design.
-        domain = self._bullet("`sc-domain:example.edu`").lower()
+        domain = self._bullet("`sc-domain:example.net`").lower()
         self.assertIn("covers every subdomain", domain)
         self.assertNotIn("excluded", domain)
 
-        prefix = self._bullet("`https://example.edu/`").lower()
+        prefix = self._bullet("`https://example.net/`").lower()
         self.assertIn("subdomains are excluded", prefix)
         self.assertNotIn("covers every subdomain", prefix)
 

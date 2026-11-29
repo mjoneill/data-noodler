@@ -218,7 +218,7 @@ class TestDryRun(unittest.TestCase):
     A script that removes or overwrites files can make mistakes nobody sees
     until afterward. An install that can be read before it is run guards
     against that, and it is also
-    what lets a Claude Code session review the plan rather than discover it.
+    what lets a Claude Code session read the plan first rather than discover it.
     """
 
     def setUp(self):

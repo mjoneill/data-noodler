@@ -39,9 +39,8 @@ def oauthlib_install_hint(executable):
     This used to say `pipx inject` unconditionally. That is a real command and
     correct for a pipx install -- but uv has no inject verb, and a Windows
     venv has no pipx at all. A wall message is what the next reader runs, so it
-    has to match how this interpreter was actually installed. Round 3 found it;
-    the same drift was fixed once before in bootstrap_config and this string
-    was missed.
+    has to match how this interpreter was actually installed. The same drift
+    was fixed once before in bootstrap_config and this string was missed.
     """
     path = executable.replace("\\", "/")
     if "/pipx/venvs/" in path:
@@ -118,8 +117,8 @@ adc = {
 # makes google-auth send x-goog-user-project on every call -- which Google
 # then requires the caller to hold serviceusage.services.use on. That is
 # correct for someone who owns the named Cloud project, but wrong to default
-# for everyone else: a colleague authorized as an OAuth test user has consent,
-# not IAM, on the author's project, and would see every GA call fail.
+# for everyone else: a person authorized as an OAuth test user has consent,
+# not IAM, on the owner's project, and would see every GA call fail.
 if cfg.get("quota_project"):
     adc["quota_project_id"] = cfg["quota_project"]
 

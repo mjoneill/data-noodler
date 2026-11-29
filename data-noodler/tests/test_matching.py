@@ -1,7 +1,7 @@
 """Property matching must separate exact from partial hits.
 
 On an account where every subdomain is its own property, a substring like
-"example.edu" matches almost everything while exactly one property is named
+"example.net" matches almost everything while exactly one property is named
 that. Reporting a number from the wrong property is the most likely way to be
 confidently wrong, so the split is asserted here rather than trusted.
 """
@@ -28,26 +28,26 @@ class TestMatching(unittest.TestCase):
         self.assertEqual(len(self.rows), 6)
 
     def test_exact_match_is_isolated_from_prefix_match(self):
-        m = matching.match_properties(self.rows, "admissions.example.edu")
+        m = matching.match_properties(self.rows, "shop.example.net")
         self.assertEqual([r["property_id"] for r in m["exact"]], ["314159265"])
         # "... - GA4 archive" starts with the term but is not it
         self.assertEqual([r["property_id"] for r in m["near"]], ["111111111"])
 
     def test_exact_match_is_case_and_space_insensitive(self):
-        m = matching.match_properties(self.rows, "  ADMISSIONS.EXAMPLE.EDU ")
+        m = matching.match_properties(self.rows, "  SHOP.EXAMPLE.NET ")
         self.assertEqual([r["property_id"] for r in m["exact"]], ["314159265"])
 
     def test_subdomain_lands_in_partial_not_exact(self):
-        m = matching.match_properties(self.rows, "admissions.example.edu")
+        m = matching.match_properties(self.rows, "shop.example.net")
         self.assertIn("222222222", [r["property_id"] for r in m["partial"]])
 
     def test_parent_domain_matches_one_exactly_but_many_partially(self):
-        m = matching.match_properties(self.rows, "example.edu")
+        m = matching.match_properties(self.rows, "example.net")
         self.assertEqual([r["property_id"] for r in m["exact"]], ["333333333"])
         self.assertGreaterEqual(len(m["partial"]), 3)
 
     def test_account_name_is_searchable(self):
-        m = matching.match_properties(self.rows, "engineering")
+        m = matching.match_properties(self.rows, "support")
         ids = [r["property_id"] for r in m["exact"] + m["near"] + m["partial"]]
         self.assertIn("444444444", ids)
 
@@ -57,10 +57,10 @@ class TestMatching(unittest.TestCase):
 
     def test_decisive_only_when_one_exact_and_nothing_near(self):
         self.assertTrue(matching.is_decisive(
-            matching.match_properties(self.rows, "example.edu")))
-        # admissions.example.edu has a near match, so it is not decisive
+            matching.match_properties(self.rows, "example.net")))
+        # shop.example.net has a near match, so it is not decisive
         self.assertFalse(matching.is_decisive(
-            matching.match_properties(self.rows, "admissions.example.edu")))
+            matching.match_properties(self.rows, "shop.example.net")))
 
 
 class TestFormatting(unittest.TestCase):
@@ -68,21 +68,21 @@ class TestFormatting(unittest.TestCase):
         self.rows = matching.load_rows(FIXTURE)
 
     def test_decisive_output_names_the_property_and_suppresses_the_list(self):
-        m = matching.match_properties(self.rows, "example.edu")
-        out = matching.format_matches("example.edu", m)
+        m = matching.match_properties(self.rows, "example.net")
+        out = matching.format_matches("example.net", m)
         self.assertIn("properties/333333333", out)
         self.assertIn("Unambiguous", out)
         # the 3 subdomains are counted, not enumerated
-        self.assertNotIn("engineering.example.edu", out)
+        self.assertNotIn("support.example.net", out)
 
     def test_include_all_expands_the_suppressed_list(self):
-        m = matching.match_properties(self.rows, "example.edu")
-        out = matching.format_matches("example.edu", m, include_all=True)
-        self.assertIn("engineering.example.edu", out)
+        m = matching.match_properties(self.rows, "example.net")
+        out = matching.format_matches("example.net", m, include_all=True)
+        self.assertIn("support.example.net", out)
 
     def test_ambiguous_output_warns_before_reporting_numbers(self):
-        m = matching.match_properties(self.rows, "admissions.example.edu")
-        out = matching.format_matches("admissions.example.edu", m)
+        m = matching.match_properties(self.rows, "shop.example.net")
+        out = matching.format_matches("shop.example.net", m)
         self.assertIn("AMBIGUOUS", out)
         self.assertIn("subdomains are usually separate properties", out)
 
@@ -113,16 +113,16 @@ class TestShortRows(unittest.TestCase):
         # Guards the premise: if this ever stops being None the tests below
         # would pass for the wrong reason.
         rows = self._rows("account_name,property_name,property_id\n"
-                          "Admissions,admissions.example.edu\n")
+                          "Shop,shop.example.net\n")
         self.assertIsNone(rows[0]["property_id"])
 
     def test_missing_id_renders_a_placeholder_and_names_the_rebuild(self):
         rows = self._rows(
             "account_name,property_name,property_id\n"
-            "Admissions,admissions.example.edu\n"
-            "Admissions,admissions.example.edu - GA4 archive\n")
-        m = matching.match_properties(rows, "admissions.example.edu")
-        out = matching.format_matches("admissions.example.edu", m)
+            "Shop,shop.example.net\n"
+            "Shop,shop.example.net - GA4 archive\n")
+        m = matching.match_properties(rows, "shop.example.net")
+        out = matching.format_matches("shop.example.net", m)
         self.assertIn(f"properties/{matching.INCOMPLETE_ID}", out)
         self.assertIn("property_id missing", out)
         self.assertIn("refresh_property_snapshot", out)
@@ -131,21 +131,21 @@ class TestShortRows(unittest.TestCase):
         # The decisive branch prints the id without a width spec, so it never
         # raised -- it would have printed the literal "properties/None".
         rows = self._rows("account_name,property_name,property_id\n"
-                          "Main,example.edu\n")
-        m = matching.match_properties(rows, "example.edu")
+                          "Main,example.net\n")
+        m = matching.match_properties(rows, "example.net")
         self.assertTrue(matching.is_decisive(m))
-        out = matching.format_matches("example.edu", m)
+        out = matching.format_matches("example.net", m)
         self.assertNotIn("properties/None", out)
         self.assertIn("refresh_property_snapshot", out)
 
     def test_a_blank_id_field_counts_as_missing(self):
         rows = self._rows("account_name,property_name,property_id\n"
-                          "Main,example.edu,   \n")
+                          "Main,example.net,   \n")
         self.assertIsNone(matching.property_id(rows[0]))
 
     def test_complete_rows_are_unaffected(self):
         rows = matching.load_rows(FIXTURE)
-        m = matching.match_properties(rows, "example.edu")
-        out = matching.format_matches("example.edu", m, include_all=True)
+        m = matching.match_properties(rows, "example.net")
+        out = matching.format_matches("example.net", m, include_all=True)
         self.assertIn("properties/333333333", out)
         self.assertNotIn(matching.INCOMPLETE_ID, out)

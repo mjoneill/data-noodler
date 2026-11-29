@@ -150,14 +150,14 @@ class TestGscGuide(unittest.TestCase):
         self.assertNotIn("excluded", bullet)
 
     def test_a_url_prefix_property_is_said_to_EXCLUDE_subdomains(self):
-        bullet = _bullet_for(guidance.GSC_GUIDE, "`https://example.edu/`").lower()
+        bullet = _bullet_for(guidance.GSC_GUIDE, "`https://example.net/`").lower()
         self.assertIn("subdomains are excluded", bullet)
         self.assertNotIn("all subdomains", bullet)
 
     def test_a_url_prefix_property_is_said_to_be_protocol_specific(self):
         # An https prefix property reports legacy http URLs as absent, and an
         # agent reads absent as unindexed.
-        bullet = _bullet_for(guidance.GSC_GUIDE, "`https://example.edu/`")
+        bullet = _bullet_for(guidance.GSC_GUIDE, "`https://example.net/`")
         self.assertIn("http://", bullet)
         self.assertIn("protocol", bullet.lower())
 
@@ -207,7 +207,7 @@ class TestGscToolDocs(unittest.TestCase):
 
     def test_list_sites_doc_attaches_inclusion_to_the_domain_property(self):
         doc = guidance.GSC_TOOL_DOCS["gsc_list_sites"]
-        domain_at = doc.index("sc-domain:example.edu")
+        domain_at = doc.index("sc-domain:example.net")
         prefix_at = doc.index("URL-prefix")
         self.assertLess(domain_at, prefix_at)
         self.assertIn("includes every subdomain",
@@ -379,7 +379,7 @@ class TestRoutingRuleIsWhereClaudeCodeLooks(unittest.TestCase):
         self.assertLess(len(self.s), INSTRUCTIONS_CAP)
 
     def test_the_module_no_longer_claims_descriptions_always_arrive(self):
-        # The assumption that produced #1. Leaving it in the docstring would
+        # The assumption behind the wrong-channel advice. Leaving it in the docstring would
         # invite the next change to move rules back out of the instructions.
         self.assertNotIn("which always reaches the", guidance.__doc__)
 

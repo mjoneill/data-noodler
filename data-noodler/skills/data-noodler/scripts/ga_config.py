@@ -13,7 +13,7 @@ import sys
 
 def _config_path():
     """DATA_NOODLER_CONFIG, else the new home's, else an old home's that
-    exists (#1999: installs from before the rename keep working until
+    exists (installs from before the rename keep working until
     migrate_home.py moves them). The same rule as the server's config.py."""
     if os.environ.get("DATA_NOODLER_CONFIG"):
         return os.environ["DATA_NOODLER_CONFIG"]
@@ -38,7 +38,7 @@ REQUIRED = [
 ]
 # quota_project is deliberately absent from REQUIRED, matching the
 # data-noodler's config.py: both GA APIs work with no quota-project header, and
-# a colleague does not own the author's Cloud project, so requiring it here
+# a user does not own anyone else's Cloud project, so requiring it here
 # would fail every install that doesn't set one. mint_adc.py reads it with
 # cfg.get("quota_project"), never cfg["quota_project"], for the same reason.
 
@@ -60,7 +60,7 @@ def load():
             "This machine has not been set up yet -- run the data-noodler-setup "
             "skill (an agent runs it, or follow its steps yourself)."
         )
-    # The same checks, in the same order, as the server's config.py (#2007 R3):
+    # The same checks, in the same order, as the server's config.py:
     # a terminal user with a half-written file deserves at least the guidance
     # the server gives. tests/test_fallback_copies.py runs one set of
     # malformed files through both loaders.

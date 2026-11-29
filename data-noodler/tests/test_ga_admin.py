@@ -160,7 +160,7 @@ class TestCompatibilityWhenTheRequestItselfClashes(unittest.TestCase):
 
 class _AdminClient:
     def get_property(self, name):
-        return NS(display_name="admissions.example.edu", time_zone="America/Chicago",
+        return NS(display_name="shop.example.net", time_zone="Etc/UTC",
                   currency_code="USD", create_time="2023-05-25",
                   industry_category=_enum("JOBS_AND_EDUCATION"))
 
@@ -170,9 +170,9 @@ class _AdminClient:
                   reset_user_data_on_new_activity=True)
 
     def list_data_streams(self, parent):
-        return [NS(type_=_enum("WEB_DATA_STREAM"), display_name="admissions",
+        return [NS(type_=_enum("WEB_DATA_STREAM"), display_name="shop",
                    web_stream_data=NS(measurement_id="G-X",
-                                      default_uri="https://admissions.example.edu"),
+                                      default_uri="https://shop.example.net"),
                    android_app_stream_data=None, ios_app_stream_data=None)]
 
     def list_key_events(self, parent):
@@ -200,7 +200,7 @@ class TestPropertySetup(unittest.TestCase):
                         "key_events", "audiences", "channel_groups"):
             self.assertIn(section, out, section)
         self.assertEqual(out["data_streams"][0]["default_uri"],
-                         "https://admissions.example.edu")
+                         "https://shop.example.net")
         self.assertEqual(out["key_events"][0]["event_name"], "purchase")
         self.assertEqual(out["data_retention"]["event_data_retention"],
                          "FOURTEEN_MONTHS")

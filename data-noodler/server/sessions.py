@@ -163,7 +163,7 @@ def start_session(name, root=None, now=None):
     if not slug:
         raise SessionError(
             f"{name!r} has no usable characters for a folder name. Give the "
-            "session a short name like 'law-pillar-review'.")
+            "session a short name like 'pricing-page-review'.")
 
     path = os.path.join(root, f"{now:%Y-%m-%d}-{slug}")
     os.makedirs(path, exist_ok=True)
