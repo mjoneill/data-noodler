@@ -23,3 +23,8 @@ __pycache__/
 
 # macOS
 .DS_Store
+
+# A deployment's own profile, made from deployment.template.json. It
+# names the maintainer and where install reports go, so it stays with the
+# deployment and an update never changes it.
+/deployment.json

@@ -6,6 +6,16 @@ What changed in how Data Noodler behaves, newest first, in plain language.
 
 An entry is added whenever something a user or an agent can see changes: a tool, one of its options, the instructions the server gives the agent, a file in either skill, an installer flag, or the version of Google's analytics-mcp that gets installed. Each entry names the documents that were checked against the change and says which of them changed. A test compares the "Surface" code on the newest entry with those things and fails when they differ, so a change to any of them can't ship without an entry. Each entry needs a heading, a Surface line and a Docs checked line; the description can be one line. From 0.9.14 on, each entry also needs a Version line: higher than the entry below it, and the same as the Codex plugin's version. How big a step to take is a person's choice. The test does not cover the wording of a tool's reply, the fields in an export's receipt, the upgrade script's messages, or the documents outside the two skills. Changes there are entered by habit.
 
+## 2026-11-29: A deployment's own profile is no longer tracked by git
+
+**Version:** 0.9.29
+
+The package now ships only `deployment.template.json`. A deployment's filled-in `deployment.json` stays in the same folder, and git ignores it, so updating a kept copy never collides with it and it can't be committed by accident. START-HERE has a first-time setup copy the template to `deployment.json` and fill that in, asks, when there is no `deployment.json`, whether someone gave the user the package and gets theirs first, and otherwise treats it the way it treats a blank `maintainer`; and says to zip the package folder itself for a hand-off, or send `deployment.json` alongside, since git-based copies leave it out. It no longer asks anyone to edit the plugin's `plugin.json`, which changes with every release, so the example prompts Codex shows stay as shipped. A kept copy with a filled-in `deployment.json` meets one last refusal on its first update to this version; the setup skill's four steps get through it, now ending with copying the saved file back.
+
+**Surface:** `01ba563e158d`
+
+**Docs checked:** `data-noodler/START-HERE.md` (changed), `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `README.md`, `data-noodler/BUILD-YOUR-OWN.md`, `data-noodler/GOOGLE-CLOUD-SETUP.md`, `data-noodler/skills/data-noodler-setup/references/windows.md`.
+
 ## 2026-11-29: A skill folder copied by hand is no longer refreshed over
 
 **Version:** 0.9.28
