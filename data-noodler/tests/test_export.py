@@ -276,7 +276,7 @@ class TestTheTempFileHasNoPredictableName(unittest.TestCase):
 
     @unittest.skipUnless(hasattr(os, "symlink"), "needs symlink support")
     def test_overwrite_never_writes_through_a_symlinked_destination(self):
-        # The 2026-11-20 follow-up: overwrite=True must not turn a link at
+        # overwrite=True must not turn a link at
         # the destination itself into a way to write somewhere else.
         os.symlink(self.victim, self.p)
         with self.assertRaises(export.ExportError):

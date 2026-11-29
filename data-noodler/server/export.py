@@ -39,8 +39,8 @@ def _meta_path_for(path):
 #
 # That temp file used to have a fixed name, `<destination>.ga-tmp`, opened
 # with O_CREAT|O_EXCL (plus O_NOFOLLOW where it exists). This guard exists
-# because on 2026-09-02 an agent redirected output through a symlink and
-# truncated Homebrew's python3.14, breaking every MCP server on the machine.
+# because output redirected through a symlink can truncate a live file, and
+# truncating Homebrew's python3.14 breaks every MCP server on the machine.
 # The old comment here said O_EXCL alone refused a symlink on every platform,
 # "measured rather than assumed". That was true on POSIX and false on
 # Windows: there, a DANGLING link planted at the fixed name was followed. The

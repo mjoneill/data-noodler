@@ -1,7 +1,6 @@
 """verify.py must say WHY a server failed when the failure has a known cause.
 
-The case that prompted this (2026-10-09): on a managed Windows
-machine verify.py printed
+On a managed Windows machine, verify.py once printed
 
     FAIL analytics-mcp: PermissionError: [WinError 5] Access is denied
 

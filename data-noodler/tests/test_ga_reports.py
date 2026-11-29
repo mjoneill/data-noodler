@@ -1,6 +1,6 @@
 """Cohort, realtime and funnel reports to file, and pivoting.
 
-Response shapes are from live calls on 2026-10-07, including two quirks:
+Response shapes are from live calls in October 2026, including two quirks:
 a funnel table lists its metric headers twice (8 headers, 4 values per row),
 and its breakdown carries a RESERVED_TOTAL row.
 """

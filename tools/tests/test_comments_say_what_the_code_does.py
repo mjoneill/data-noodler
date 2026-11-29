@@ -1,8 +1,10 @@
 """Comments, docstrings and test names say what the code does and why.
 
 They do not say where a change came from: no tracker number, no account of
-how a change was checked or by whom, no pointer to a recorded choice, and
-nothing about whose computer something was seen on. That history belongs to
+how a change was checked or by whom, no pointer to a recorded choice, nothing
+about whose computer something was seen on, and no day on which something
+happened. A measurement of other software may carry its month ("measured in
+October 2026"), which tells a reader how fresh it is. That history belongs to
 whoever keeps it, and a public repository is not that place.
 
 This reads every tracked code file. In Python it reads comments, docstrings,
@@ -60,7 +62,13 @@ TEXT_RULES = [
     ("whose computer it was",
      _searcher(r"\bcolleague|\bpartner Mac\b|\bthis Mac\b"
                r"|\bmaintainer'?s? (?:own )?(?:machine|Mac|laptop)", re.I)),
+    ("the day something happened",
+     _searcher(r"\b20\d\d-\d\d-\d\d\b")),
 ]
+
+# The pins file records the day each set was captured, written by the
+# workflow that captures it; a reader checks the pins against that day.
+DATES_ALLOWED_IN = ("data-noodler/installer/constraints.txt",)
 NAME_RULES = [
     ("a tracker number or a checking story in a name",
      _searcher(r"^test_review_|review_(?:\d|round|nit)|round_?\d"
@@ -78,6 +86,7 @@ def code_files(top=TOP):
         if not f:
             continue
         if (f.endswith((".py", ".sh", ".yml", ".yaml", ".toml"))
+                or os.path.basename(f) in (".gitignore", ".gitattributes")
                 or f.startswith(("data-noodler/bin/", "tools/hooks/"))
                 or (f.endswith(".txt")
                     and f.startswith("data-noodler/installer/"))):
@@ -125,6 +134,9 @@ def findings_in(path, src):
         rules = NAME_RULES if kind == "name" else TEXT_RULES
         for offset, piece in enumerate(text.split("\n")):
             for label, rx in rules:
+                if label == "the day something happened" \
+                        and path in DATES_ALLOWED_IN:
+                    continue
                 if rx(piece):
                     found.append("%s:%d: %s: %s" % (
                         path, line + offset, label, piece.strip()[:110]))
@@ -191,6 +203,21 @@ class TestEachRuleFires(unittest.TestCase):
                       "on this " + "Mac", "the maintainer's " + "machine"):
             self.assertIn("whose computer it was",
                           self._labels("a.py", "# " + words + "\n"), words)
+
+    def test_a_day(self):
+        for words in ("decided 2026" + "-10-25", "measured 2026" + "-10-07:"):
+            self.assertIn("the day something happened",
+                          self._labels("a.py", "# " + words + "\n"), words)
+        self.assertEqual(findings_in("a.py", "# measured in October 2026\n"), [])
+        self.assertEqual(findings_in(DATES_ALLOWED_IN[0],
+                                     "# Captured 2026" + "-11-20\n"), [])
+        # A date in the program's own data is left alone.
+        self.assertEqual(findings_in("a.py", 'x = "2026' + '-09-03"\n'), [])
+
+    def test_a_dotfile_is_read(self):
+        self.assertIn(".gitignore", code_files())
+        self.assertIn("a tracker number", self._labels(
+            ".gitignore", "# kept out since " + "#" + "1999\n"))
 
     def test_a_name(self):
         label = "a tracker number or a checking story in a name"

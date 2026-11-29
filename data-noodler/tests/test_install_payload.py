@@ -359,8 +359,8 @@ class TestBackupsAreReported(unittest.TestCase):
 class TestBackupsAreDatedByWhenTheyWereMade(unittest.TestCase):
     """Found on the author's own machine, the first time the report ran.
 
-    Three rollbacks made at 08:45 on 2026-10-06 were reported as 2026-09-03 and
-    2026-09-04. A directory's mtime is when its CONTENTS last changed, and a
+    Three rollbacks made on one morning were reported under two earlier days.
+    A directory's mtime is when its CONTENTS last changed, and a
     rename does not touch it -- so the date shown was when that code was first
     installed, a month earlier. Ordering by it was wrong too, which made "the
     newest are your undo" point at the wrong ones. The name carries the true

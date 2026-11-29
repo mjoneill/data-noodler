@@ -726,7 +726,7 @@ class TestExportCanDoWhatRunReportCan(unittest.TestCase):
 
 
 class _ComparingClient:
-    """Models GA4 with several date ranges, as measured 2026-10-07.
+    """Models GA4 with several date ranges, as measured in October 2026.
 
     limit, offset and row_count all count dimension COMBINATIONS; each
     combination comes back as one row per range. Measured on a real property:
@@ -787,7 +787,7 @@ class TestComparedExportsPageByCombination(unittest.TestCase):
 
 
 class _TotalsClient:
-    """Models GA4 for a report with NO dimensions, as measured 2026-11-20.
+    """Models GA4 for a report with NO dimensions, as measured in November 2026.
 
     With several date ranges GA4 adds a dateRange column, returns one row per
     range, says row_count = the number of ranges, and hands the same rows

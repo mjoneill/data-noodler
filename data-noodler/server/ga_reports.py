@@ -5,7 +5,7 @@ None pages: cohort and funnel tables are small by construction, and realtime
 covers at most the last half hour. Each records GA4's own row count where it
 gives one, and marks the file incomplete if fewer rows arrived.
 
-Response shapes were taken from live calls on 2026-10-07.
+Response shapes were taken from live calls in October 2026.
 """
 
 import datetime

@@ -355,7 +355,7 @@ class TestServerEntriesOnWindows(unittest.TestCase):
         # Not venv\Scripts\analytics-mcp.exe. pip generates that launcher on
         # each machine, so no other machine has ever seen it, and Defender's
         # "block low-prevalence executables" ASR rule refuses it -- measured on
-        # a managed machine 2026-10-09 as "[WinError 5] Access is denied".
+        # a managed machine in October 2026 as "[WinError 5] Access is denied".
         # python.exe is the interpreter data-noodler already runs through, and analytics_mcp/server.py has a __main__ guard, so
         # -m starts the same server.
         entry = self._entries()["analytics-mcp"]

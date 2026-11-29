@@ -134,7 +134,7 @@ def _console_script_beside(venv_python, platform):
 # way, which is wrong, so that shape is detected and unwrapped below.
 #
 # pip up to 25.x single-quoted the interpreter on the exec line; pip 26
-# double-quotes it. Seen 2026-10-25: a venv rebuilt with pip 26.2.2 made
+# double-quotes it. Seen in October 2026: a venv rebuilt with pip 26.2.2 made
 # discovery read "/bin/sh" (the clean-home dry run caught it). Either quote.
 _GENERIC_SHELLS = ("/bin/sh", "/bin/bash")
 _POLYGLOT_EXEC_RE = re.compile(

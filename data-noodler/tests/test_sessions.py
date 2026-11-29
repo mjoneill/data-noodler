@@ -1,8 +1,8 @@
 """Where files may be written, and where directories may be created.
 
-The symlink rule is not hypothetical: on 2026-09-02 an agent wrote through a
-scratch-directory symlink and truncated Homebrew's python3.14, breaking every
-MCP server on the machine until a reinstall.
+The symlink rule is not hypothetical: writing through a scratch-directory
+symlink can truncate a live file, and truncating Homebrew's python3.14 breaks
+every MCP server on the machine until a reinstall.
 """
 
 import datetime
@@ -230,8 +230,8 @@ class TestResolveDestination(unittest.TestCase):
 class TestDenylistCoversWindowsToo(unittest.TestCase):
     """%APPDATA% is not derivable from "~", so it was not protected at all.
 
-    This module exists because on 2026-09-02 an export redirected through a
-    symlink truncated Homebrew's python3.14. The denylist is the other half of
+    This module exists because an export redirected through a symlink can
+    truncate a live file, such as Homebrew's python3.14. The denylist is the other half of
     that lesson -- and on Windows it named nothing that mattered, because
     Claude Desktop's data lives under %APPDATA% and every entry was
     home-relative.
@@ -347,7 +347,7 @@ class TestRelativeOutFileLandsUnderTheSessionsRoot(unittest.TestCase):
 class TestARelativeOutFileBelongsToTheSessionItNames(unittest.TestCase):
     """out_file="x.csv" plus session_dir must land in that session.
 
-    Seen live on Windows, 2026-10-09: the export went to the sessions root,
+    Seen live on Windows: the export went to the sessions root,
     not the dated session folder the call also named, because a relative
     out_file was resolved against the root before session_dir was read. The
     caller had said which session; ignoring it scatters one analysis across

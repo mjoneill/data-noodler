@@ -51,8 +51,7 @@ def write_atomically(path, text, default_mode=DEFAULT_MODE, private=False):
     private=True also removes group and other access from an existing file.
     That repairs the damage earlier versions did: their plain open() left
     ~/.claude.json 0644 after every registration, so on machines already
-    installed the "original" mode is the loosened one (found by the upgrade
-    rehearsal, 2026-10-25).
+    installed the "original" mode is the loosened one.
     """
     target = resolve_target(path)
     try:

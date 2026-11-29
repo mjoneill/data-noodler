@@ -26,7 +26,7 @@ from security_floors import FLOORS, below_floor, version_key as _version_key  # 
 # It must not be ignored again.
 FORMERLY_ACCEPTED = "CVE-2026-114603"
 
-# The 2026-11-19 scan's findings and the versions that fixed them.
+# The November 2026 scan's findings and the versions that fixed them.
 # opentelemetry-sdk had no advisory of its own: it moves in lockstep with
 # opentelemetry-api, so it is floored with it.
 FIXED_2026_11 = {"oauthlib": "4.0.1", "pyasn1": "0.6.5",
@@ -64,7 +64,7 @@ class TestNoPinBelowAKnownFix(unittest.TestCase):
         self.assertIn("pip", _pins())
 
     def test_the_floors_reject_the_set_that_was_actually_shipped(self):
-        # The 2026-09-14 pins, as found 2026-10-23. If the floors ever stop
+        # The September 2026 pins, as shipped. If the floors ever stop
         # catching these, they are not floors.
         shipped = {"PyJWT": "2.13.0", "urllib3": "2.7.0",
                    "cryptography": "49.0.0", "certifi": "2026.7.22",

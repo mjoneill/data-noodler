@@ -1,6 +1,6 @@
 # Never commit credentials. They live in ~/.config, outside this repo.
 # The OAuth client's real filename is data-noodler-client.json
-# (ga-mcp-client.json before #1999; both stay excluded).
+# (ga-mcp-client.json before the rename; both stay excluded).
 *adc*.json
 *client_secret*.json
 *data-noodler-client*.json

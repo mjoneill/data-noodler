@@ -221,7 +221,7 @@ class TestInspectUrls(unittest.TestCase):
 class TestRichResults(unittest.TestCase):
     """inspectionResult.richResultsResult was dropped, so "why did
     our rich snippets disappear" could not be answered. Shape as returned live
-    on 2026-10-07 for a video page; issues sit under each item.
+    in October 2026 for a video page; issues sit under each item.
     """
 
     PAYLOAD = {"inspectionResult": {
