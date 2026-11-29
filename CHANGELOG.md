@@ -12,7 +12,7 @@ An entry is added whenever something a user or an agent can see changes: a tool,
 
 Steps 1 to 8 of the setup skill now give the PowerShell form wherever the command differs on Windows. Step 1 says what to do when `python` is only the Store placeholder: install Python first, then run the probe by the new interpreter's full path. Step 4 has a Windows command that names the venv directly. Step 5's check reads the credential from `probe.py`, and Step 8 is one line per config with `$env:USERPROFILE` in place of `~`. Each line that starts with a quoted path has the `& ` PowerShell needs. The skill says to ask the user when it is unclear whether the agent runs inside the Claude app or a terminal. The Windows reference links the Python download, says the install folder follows the version (`Python312`, `Python313`), and gives `bootstrap_config.py` by its full path. Troubleshooting says how the DNS setting reaches a Windows entry, and that the weekly sign-in applies to an app in Testing, not an Internal one.
 
-**Surface:** `c3f2926ca76f`
+**Surface:** `a478cbd3642f`
 
 **Docs checked:** `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `data-noodler/skills/data-noodler-setup/references/windows.md` (changed), `data-noodler/skills/data-noodler-setup/references/troubleshooting.md` (changed), `data-noodler/skills/data-noodler-setup/references/install-report.md` (changed), `README.md`, `data-noodler/START-HERE.md`.
 

@@ -213,8 +213,7 @@ fi
 On Windows, with `<python>` the interpreter you ran Step 1 with:
 
 ```powershell
-if (Test-Path "$env:USERPROFILE\.config\data-noodler\config.json") { "config already present; leaving it alone" }
-else { & "<python>" "<repo>\data-noodler\installer\bootstrap_config.py" --venv-python "$env:USERPROFILE\.config\data-noodler\venv\Scripts\python.exe" }
+if (Test-Path "$env:USERPROFILE\.config\data-noodler\config.json") { "config already present; leaving it alone" } else { & "<python>" "<repo>\data-noodler\installer\bootstrap_config.py" --venv-python "$env:USERPROFILE\.config\data-noodler\venv\Scripts\python.exe" }
 ```
 
 `--venv-python` names the venv `references/windows.md` created, so nothing has to be found by search.
