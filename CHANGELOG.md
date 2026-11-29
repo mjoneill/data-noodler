@@ -12,7 +12,7 @@ An entry is added whenever something a user or an agent can see changes: a tool,
 
 Step 3 of the setup skill now gives the commands for finding a loose OAuth client file, for checking it without printing its contents, and for copying it into place; the Windows forms are on the Windows page. The install line for macOS quotes the constraints path, in the skill and in the hint `bootstrap_config.py` prints, so a package kept in a folder with a space in its name installs. The two Codex lines that add the marketplace say how to name the folder on Windows, where a program is not given `~` expanded, and the note for saving the client file gives the Windows folder. `<data-noodler home>` in the Codex lines is defined.
 
-**Surface:** `5e85784dab48`
+**Surface:** `ff082eb14b47`
 
 **Docs checked:** `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `data-noodler/skills/data-noodler-setup/references/windows.md` (changed), `data-noodler/skills/data-noodler-setup/references/troubleshooting.md`, `README.md`, `data-noodler/START-HERE.md`, `data-noodler/BUILD-YOUR-OWN.md`.
 

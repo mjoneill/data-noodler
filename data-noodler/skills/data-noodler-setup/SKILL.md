@@ -186,11 +186,11 @@ If it is there, say so and move to Step 4.
 
 If it is not, **look for it where people actually save things** before asking. People download what they are sent wherever their browser puts it, so check the Downloads, Desktop and Documents folders, the folder the package was unzipped into, and the current working folder. Search each folder and up to two levels of subfolders beneath it. Look for `data-noodler-client.json` and browser renames of it, such as `data-noodler-client (1).json`. **Never print the file's contents.** To check that a candidate is the right kind of file, read only its top-level key (`"installed"`) and its `client_id`. A `client_secret_*.json` may belong to something else entirely, so ask the user before using one.
 
-The search, and the check that prints only the top-level keys and the `client_id`:
+The search, and the check that prints only the top-level keys and the `client_id` (`<python>` is the interpreter you ran Step 1 with):
 
 ```bash
 find ~/Downloads ~/Desktop ~/Documents "<repo>" . -maxdepth 3 -name 'data-noodler-client*.json' 2>/dev/null
-python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(list(d), (d.get('installed') or {}).get('client_id'))" "<candidate>"
+"<python>" -c "import json,sys; d=json.load(open(sys.argv[1])); print(list(d), (d.get('installed') or {}).get('client_id'))" "<candidate>"
 ```
 
 On Windows, both lines are in `references/windows.md`, "Step 3: finding the client file".
