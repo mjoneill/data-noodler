@@ -6,6 +6,16 @@ What changed in how Data Noodler behaves, newest first, in plain language.
 
 An entry is added whenever something a user or an agent can see changes: a tool, one of its options, the instructions the server gives the agent, a file in either skill, an installer flag, or the version of Google's analytics-mcp that gets installed. Each entry names the documents that were checked against the change and says which of them changed. A test compares the "Surface" code on the newest entry with those things and fails when they differ, so a change to any of them can't ship without an entry. Each entry needs a heading, a Surface line and a Docs checked line; the description can be one line. From 0.9.14 on, each entry also needs a Version line: higher than the entry below it, and the same as the Codex plugin's version. How big a step to take is a person's choice. The test does not cover the wording of a tool's reply, the fields in an export's receipt, the upgrade script's messages, or the documents outside the two skills. Changes there are entered by habit.
 
+## 2026-11-29: The check warns when the package is in a temporary folder
+
+**Version:** 0.9.21
+
+The README says a temporary folder won't do for the package, but `upgrade.py --plan` still said "ok" for one. It now adds a `package place` row with a warning when the package sits in a folder the system may empty: Python's temporary folder, TMPDIR, TEMP or TMP, `/tmp`, `/var/tmp`, or macOS's `/var/folders`. The steps after the upgrade, and the next upgrade, run from the package. The warning never blocks the upgrade. The setup skill tells the agent to move to a copy in a folder the user keeps before the hand-off.
+
+**Surface:** `0b593be277c7`
+
+**Docs checked:** `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `README.md`, `data-noodler/START-HERE.md`, `data-noodler/skills/data-noodler-setup/references/troubleshooting.md`.
+
 ## 2026-11-29: The check says whether Homebrew may remove the Python the servers run on
 
 **Version:** 0.9.20

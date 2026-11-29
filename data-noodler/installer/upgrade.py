@@ -178,6 +178,28 @@ def old_copies_line(ga_home, venv_dir):
             "to remove them")
 
 
+def in_temporary_folder(path):
+    """True when path is inside a folder the system may empty: the
+    temporary folder Python reports, TMPDIR/TEMP/TMP, /tmp, /var/tmp, or
+    macOS's per-user /var/folders. Compared as whole path parts."""
+    roots = {tempfile.gettempdir(), "/tmp", "/var/tmp", "/var/folders"}
+    roots.update(v for v in (os.environ.get(k) for k in
+                             ("TMPDIR", "TEMP", "TMP")) if v)
+    seen = set()
+    for r in roots:
+        seen.add(os.path.normcase(os.path.abspath(r)))
+        seen.add(os.path.normcase(os.path.realpath(r)))
+    for candidate in {os.path.abspath(path), os.path.realpath(path)}:
+        c = os.path.normcase(candidate)
+        for r in seen:
+            try:
+                if os.path.commonpath([c, r]) == r:
+                    return True
+            except ValueError:            # different drives on Windows
+                continue
+    return False
+
+
 def venv_python_version(venv_dir):
     """The Python version the venv was built from, as its pyvenv.cfg says
     (`version`, or `version_info` from uv). None when it can't be read."""
@@ -631,6 +653,12 @@ def preflight(plan, config_paths, running=None, table=None):
         os.path.join(plan.dist, n) for n in PAYLOAD] if not os.path.exists(p)]
     add(not missing, "package", f"{plan.dist}" if not missing else
         "missing: " + ", ".join(missing))
+    if in_temporary_folder(plan.dist):
+        add(None, "package place", f"WARNING: {plan.dist} is in a temporary "
+            "folder, which the system may empty. The steps after the upgrade "
+            "and the next upgrade run from the package, so keep it in a "
+            "folder the user keeps (a data-noodler folder in their home "
+            "folder, say) and run from there.")
 
     desktop = harness_paths.claude_desktop_config(platform=plan.platform)
     why = harness_paths.claude_desktop_choice(platform=plan.platform)
