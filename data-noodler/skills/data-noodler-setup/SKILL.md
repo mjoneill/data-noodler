@@ -115,7 +115,7 @@ command -v uv || curl -LsSf https://astral.sh/uv/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 command -v uv    # must print a path before continuing
 uv --version     # must be 0.13.4 or later (eMudhra/emSign); see below
-uv tool install analytics-mcp==1.1.0 --with google-auth-oauthlib -c <repo>/data-noodler/installer/constraints.txt
+uv tool install analytics-mcp==1.1.0 --with google-auth-oauthlib -c "<repo>/data-noodler/installer/constraints.txt"
 uv tool update-shell    # puts the tool dir on PATH permanently
 ```
 
@@ -163,7 +163,7 @@ First read `install_record.remaining` in probe.py's output: what remained when t
 1. `probe.py` again: `dependencies.below_floor` must be empty.
 2. **Codex installed?** (`codex.installed` in probe.py's output; use `codex.command` wherever this item says `codex`.) If the home is still `~/.config/ga-mcp`, do item 4 below first. If the user agrees to the move there, skip this item: item 4 does Codex once, after the move. Otherwise: `codex plugin add data-noodler@data-noodler`. Codex caches plugins by version; without this it keeps the old plugin. If `codex.marketplaces` (or `codex plugin marketplace list`) still shows `ga-tools`, first run `codex plugin remove ga-analytics@ga-tools` and `codex plugin marketplace remove ga-tools`, then `codex plugin marketplace add <home>/marketplace`, so only Data Noodler remains. `<home>` is the folder probe.py's payload section names: `~/.config/data-noodler`, or `~/.config/ga-mcp` when the user declined the move.
 3. **Claude Code used?** `<venv_python> <repo>/data-noodler/installer/copy_skills.py` (on Windows `& "<venv_python>" "<repo>\data-noodler\installer\copy_skills.py"`). It refreshes only skill folders this package installed (they carry a `.data-noodler-installed` marker). It prints one line per skill; read every line, whatever the exit code. Exit 0: done. Exit 2: a folder exists that this package did not put there (`not-ours-differs`) -- an earlier hand copy, or the maintainer's own master; tell the user, and only on a yes re-run with `--replace <name>`. Exit 1: a skill could not be installed (`blocked`: a file or broken link where the folder should be; `missing-source`: the payload is missing) -- say so, and do not report the skills as installed. Exit 1 wins over 2, so check the lines for a `not-ours-differs` decision too. Exit 2 can also come from a `legacy-not-ours` line: a folder under an old name of this package's skill that this package did not install. `--replace` does not act on it, so ask the user whether to remove that folder themselves. A `retired` line means an old-named folder this package had installed was moved to `retired-skills/` in the Data Noodler home. A `refreshed` line that says "moved out, no longer shipped" names files the new version dropped, now in `retired-skills/` too. Nothing was deleted either way.
-4. **Home still `~/.config/ga-mcp`?** (probe.py's payload section names it.) It keeps working, so the move is an offer, never a requirement. Run `"<base python>" <repo>/data-noodler/installer/migrate_home.py` and show the user what it prints. It renames their Google sign-in files, so ask; only on a yes, with every app fully quit, re-run it with `--yes`. Then re-run install.py (re-registers every app at the new path), copy_skills.py, and for Codex `codex plugin marketplace remove data-noodler` + `codex plugin marketplace add ~/.config/data-noodler/marketplace` + `codex plugin add data-noodler@data-noodler` (run item 2's two `ga-tools` remove commands before these if `codex plugin marketplace list` still shows `ga-tools`), then Step 8 (verify). `NOT MOVED: ...` means nothing changed: relay the reason. Undo: `migrate_home.py --undo`, then install.py again.
+4. **Home still `~/.config/ga-mcp`?** (probe.py's payload section names it.) It keeps working, so the move is an offer, never a requirement. Run `"<base python>" <repo>/data-noodler/installer/migrate_home.py` and show the user what it prints. It renames their Google sign-in files, so ask; only on a yes, with every app fully quit, re-run it with `--yes`. Then re-run install.py (re-registers every app at the new path), copy_skills.py, and for Codex `codex plugin marketplace remove data-noodler` + `codex plugin marketplace add ~/.config/data-noodler/marketplace` (in PowerShell, `"$env:USERPROFILE\.config\data-noodler\marketplace"` in place of the `~` path) + `codex plugin add data-noodler@data-noodler` (run item 2's two `ga-tools` remove commands before these if `codex plugin marketplace list` still shows `ga-tools`), then Step 8 (verify). `NOT MOVED: ...` means nothing changed: relay the reason. Undo: `migrate_home.py --undo`, then install.py again.
 5. Step 9 (offer to remove the old venv and older backups), then Step 10.
 
 ## Step 3: Make sure the shared OAuth client file is present
@@ -186,11 +186,20 @@ If it is there, say so and move to Step 4.
 
 If it is not, **look for it where people actually save things** before asking. People download what they are sent wherever their browser puts it, so check the Downloads, Desktop and Documents folders, the folder the package was unzipped into, and the current working folder. Search each folder and up to two levels of subfolders beneath it. Look for `data-noodler-client.json` and browser renames of it, such as `data-noodler-client (1).json`. **Never print the file's contents.** To check that a candidate is the right kind of file, read only its top-level key (`"installed"`) and its `client_id`. A `client_secret_*.json` may belong to something else entirely, so ask the user before using one.
 
-If you find it, **copy** it into place (create `~/.config/gcloud` first; on Windows `New-Item -ItemType Directory -Force "$env:USERPROFILE\.config\gcloud"`) and tell the user where it came from. Copy, not move: the loose original is dealt with in Step 9, with the user's say-so, once you know the installed copy works.
+The search, and the check that prints only the top-level keys and the `client_id`:
+
+```bash
+find ~/Downloads ~/Desktop ~/Documents "<repo>" . -maxdepth 3 -name 'data-noodler-client*.json' 2>/dev/null
+python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(list(d), (d.get('installed') or {}).get('client_id'))" "<candidate>"
+```
+
+On Windows, both lines are in `references/windows.md`, "Step 3: finding the client file".
+
+If you find it, **copy** it into place (create `~/.config/gcloud` first; on Windows `New-Item -ItemType Directory -Force "$env:USERPROFILE\.config\gcloud"`) and tell the user where it came from. Copy, not move: the loose original is dealt with in Step 9, with the user's say-so, once you know the installed copy works. The copy itself is `cp "<found>" ~/.config/gcloud/data-noodler-client.json`, or on Windows `Copy-Item "<found>" "$env:USERPROFILE\.config\gcloud\data-noodler-client.json"`.
 
 If it is nowhere, **stop and ask the user for it** -- do not try to generate, download or reconstruct one. If they have no maintainer to get it from (they are setting this up just for themselves, or for their own team, organization or institution), point them to `data-noodler/GOOGLE-CLOUD-SETUP.md`: they create their own client once, then come back to this step. It is deliberately not in the repo, and there is nowhere you can fetch it from.
 
-What to tell them: `deployment.json` names the maintainer and says how the file is handed over -- directly, by password manager, a shared drive only the team can open, or in person, never over chat or a mailing list. Save it as `data-noodler-client.json` at `~/.config/gcloud/data-noodler-client.json` (`mkdir -p ~/.config/gcloud` first). `START-HERE.md` says what it is and why it is kept out of the package.
+What to tell them: `deployment.json` names the maintainer and says how the file is handed over -- directly, by password manager, a shared drive only the team can open, or in person, never over chat or a mailing list. Save it as `data-noodler-client.json` at `~/.config/gcloud/data-noodler-client.json` (`mkdir -p ~/.config/gcloud` first; on Windows the folder is `%USERPROFILE%\.config\gcloud`, made with `New-Item -ItemType Directory -Force "$env:USERPROFILE\.config\gcloud"`). `START-HERE.md` says what it is and why it is kept out of the package.
 
 Tell them to ask, in the same message, to be added to the test-user list. It is the other thing only the maintainer can do, and without it Step 5 fails with `access_denied`, which reads like a local fault. Only the maintainer can fix it.
 
@@ -369,7 +378,7 @@ codex mcp add analytics-mcp --env GOOGLE_APPLICATION_CREDENTIALS="<adc_file>" --
 codex mcp add data-noodler --env GOOGLE_APPLICATION_CREDENTIALS="<adc_file>" --env GRPC_DNS_RESOLVER=native --env OTEL_PROPAGATORS=none --env ANALYTICS_MCP_ALLOW_WRITE=false -- "<venv_python>" "<data-noodler home>\server\data_noodler.py"
 ```
 
-Then check with `codex mcp list` and ask one GA question in Codex (`verify.py` reads Claude's configs only). This path hasn't been tested on Windows yet, so record in the install report exactly what you ran and what happened, including whether the plugin's skill can be added without its servers clashing with these.
+`<data-noodler home>` is the folder `probe.py`'s payload section names: `%USERPROFILE%\.config\data-noodler` on a new install. Then check with `codex mcp list` and ask one GA question in Codex (`verify.py` reads Claude's configs only). This path hasn't been tested on Windows yet, so record in the install report exactly what you ran and what happened, including whether the plugin's skill can be added without its servers clashing with these.
 
 If `codex mcp add` isn't available or the servers don't start, fall back to the plugin as below. At the time of writing, we don't know how the plugin's `/bin/sh` start has worked on the Windows machines that reported success. We suspect the installing agent adapted it at install time. If you adapt anything, write down exactly what in the install report.
 
@@ -389,6 +398,8 @@ With no old one left, add the marketplace and the plugin:
 codex plugin marketplace add ~/.config/data-noodler/marketplace
 codex plugin add data-noodler@data-noodler
 ```
+
+On Windows a program is not given `~` expanded, so name the folder as `"$env:USERPROFILE\.config\data-noodler\marketplace"`.
 
 Use the marketplace-qualified name `data-noodler@data-noodler` as written. Codex rejects the bare `data-noodler` once the marketplace is registered more than once, or ambiguously named.
 

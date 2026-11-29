@@ -6,6 +6,16 @@ What changed in how Data Noodler behaves, newest first, in plain language.
 
 An entry is added whenever something a user or an agent can see changes: a tool, one of its options, the instructions the server gives the agent, a file in either skill, an installer flag, or the version of Google's analytics-mcp that gets installed. Each entry names the documents that were checked against the change and says which of them changed. A test compares the "Surface" code on the newest entry with those things and fails when they differ, so a change to any of them can't ship without an entry. Each entry needs a heading, a Surface line and a Docs checked line; the description can be one line. From 0.9.14 on, each entry also needs a Version line: higher than the entry below it, and the same as the Codex plugin's version. How big a step to take is a person's choice. The test does not cover the wording of a tool's reply, the fields in an export's receipt, the upgrade script's messages, or the documents outside the two skills. Changes there are entered by habit.
 
+## 2026-11-29: Four small command gaps in the install steps
+
+**Version:** 0.9.27
+
+Step 3 of the setup skill now gives the commands for finding a loose OAuth client file, for checking it without printing its contents, and for copying it into place; the Windows forms are on the Windows page. The install line for macOS quotes the constraints path, in the skill and in the hint `bootstrap_config.py` prints, so a package kept in a folder with a space in its name installs. The two Codex lines that add the marketplace say how to name the folder on Windows, where a program is not given `~` expanded, and the note for saving the client file gives the Windows folder. `<data-noodler home>` in the Codex lines is defined.
+
+**Surface:** `5e85784dab48`
+
+**Docs checked:** `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `data-noodler/skills/data-noodler-setup/references/windows.md` (changed), `data-noodler/skills/data-noodler-setup/references/troubleshooting.md`, `README.md`, `data-noodler/START-HERE.md`, `data-noodler/BUILD-YOUR-OWN.md`.
+
 ## 2026-11-29: An upgrade gets through when the kept copy holds a filled-in deployment profile
 
 **Version:** 0.9.26
