@@ -23,16 +23,16 @@ HOOKS = os.path.join(TOOLS, "hooks")
 NOREPLY = "12345+someone@users.noreply.github.com"
 MACHINE = "someone@someones-Mac-mini.local"
 # A plus-address is an accepted project identity; a bare mailbox is not.
-SEAT = "someone+seat@" + "example.com"
+PLUS = "someone+tag@" + "example.com"
 MAILBOX = "someone@" + "example.com"
-MACHINE_TAGGED = "someone+seat@someones-Mac-mini.local"
+MACHINE_TAGGED = "someone+tag@someones-Mac-mini.local"
 ZERO = "0" * 40
 
 # The guard's own words. A test that only sees a non-zero exit cannot
 # tell these three outcomes apart; these strings and the exit codes can.
-TAGGER_REFUSAL = "the tagger email is not a seat or noreply address"
+TAGGER_REFUSAL = "the tagger email is not a plus-address or noreply address"
 ERROR = "IDENTITY-GUARD error"
-CLEAN = "all seat or noreply identities"
+CLEAN = "all plus-address or noreply identities"
 REFUSED, FAILED = 1, 2
 
 
@@ -70,8 +70,8 @@ class Repo:
             f.write(text)
         git(self.work, "add", "-A")
         env = dict(os.environ,
-                   GIT_AUTHOR_NAME="Seat", GIT_AUTHOR_EMAIL=author,
-                   GIT_COMMITTER_NAME="Seat",
+                   GIT_AUTHOR_NAME="Someone", GIT_AUTHOR_EMAIL=author,
+                   GIT_COMMITTER_NAME="Someone",
                    GIT_COMMITTER_EMAIL=committer or author)
         git(self.work, "commit", "-q", "-m", message, env=env)
 
@@ -79,7 +79,7 @@ class Repo:
         return git(self.work, "push", "-q", "origin", "HEAD:main",
                    check=False, env=self.env)
 
-    def tag(self, name, tagger=None, target="HEAD", tagger_name="Seat"):
+    def tag(self, name, tagger=None, target="HEAD", tagger_name="Someone"):
         """An annotated tag made by `tagger`, or a lightweight one when
         `tagger` is None. Returns the sha the tag's ref holds."""
         git(self.work, "config", "tag.gpgsign", "false")
@@ -170,11 +170,11 @@ class TestPrePush(unittest.TestCase):
     def test_the_refusal_says_how_to_fix_it(self):
         self.repo.commit("a.txt", "a\n", "bad", MACHINE)
         r = self.repo.push()
-        self.assertIn("+<seat>@", r.stderr)
+        self.assertIn("+<tag>@", r.stderr)
         self.assertIn("users.noreply.github.com", r.stderr)
 
     def test_a_plus_address_goes_through(self):
-        self.repo.commit("a.txt", "a\n", "ok", SEAT)
+        self.repo.commit("a.txt", "a\n", "ok", PLUS)
         r = self.repo.push()
         self.assertEqual(r.returncode, 0, r.stderr)
 
@@ -200,16 +200,16 @@ class TestAllowed(unittest.TestCase):
 
     def test_accepted(self):
         # A registrable domain passes; a single-label hostname (below) does not.
-        for e in (NOREPLY, "noreply@github.com", SEAT,
-                  "Someone+Seat@Example.COM", "someone+seat@host.example"):
+        for e in (NOREPLY, "noreply@github.com", PLUS,
+                  "Someone+Tag@Example.COM", "someone+tag@host.example"):
             with self.subTest(e):
                 self.assertTrue(self.allowed(e))
 
     def test_refused(self):
         for e in (MAILBOX, MACHINE, MACHINE_TAGGED, "someone+@example.com",
-                  "+seat@example.com", "someone+seat@localhost",
-                  "someone+seat@host", "someone+seat@box.localdomain",
-                  "someone+seat@foo.localhost", "someone+seat@printer.home.arpa", ""):
+                  "+tag@example.com", "someone+tag@localhost",
+                  "someone+tag@host", "someone+tag@box.localdomain",
+                  "someone+tag@foo.localhost", "someone+tag@printer.home.arpa", ""):
             with self.subTest(e):
                 self.assertFalse(self.allowed(e))
 
@@ -306,14 +306,14 @@ class TestTagsPrePush(unittest.TestCase):
         # Two tags on the same, already pushed commit. The only difference
         # between them is who made them, so that is what the guard read.
         self.repo.tag("bad", MACHINE)
-        self.repo.tag("good", SEAT)
+        self.repo.tag("good", PLUS)
         self.assertRefusedByTheGuard(self.repo.push_tag("bad"), "bad")
         r = self.repo.push_tag("good")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(self.repo.type_on_remote("good"), "tag")
 
     def test_an_accepted_tagger_goes_through_and_was_read(self):
-        for name, tagger in (("v1.0", SEAT), ("v1.1", NOREPLY)):
+        for name, tagger in (("v1.0", PLUS), ("v1.1", NOREPLY)):
             with self.subTest(tagger):
                 self.repo.tag(name, tagger)
                 self.assertEqual(self.repo.tagger_of(name), ("tag", tagger))
@@ -339,7 +339,7 @@ class TestTagsPrePush(unittest.TestCase):
         self.repo.tag("v1.0")
         r = self.repo.push_tag("v1.0")
         self.assertNotEqual(r.returncode, 0)
-        self.assertIn("the author email is not a seat or noreply address",
+        self.assertIn("the author email is not a plus-address or noreply address",
                       r.stderr)
         self.assertNotIn(TAGGER_REFUSAL, r.stderr)
         self.assertEqual(self.repo.type_on_remote("v1.0"), "")
@@ -357,7 +357,7 @@ class TestTagsPrePush(unittest.TestCase):
         # A tag can point at another tag, and pushing the outer one sends
         # both objects.
         inner = self.repo.tag("inner", MACHINE)
-        outer = self.repo.tag("outer", SEAT, target="refs/tags/inner")
+        outer = self.repo.tag("outer", PLUS, target="refs/tags/inner")
         self.assertNotEqual(inner, outer)
         r = self.repo.guard("origin", stdin=self.repo.pre_push_line("outer"))
         self.assertEqual(r.returncode, REFUSED, r.stderr)
@@ -369,7 +369,7 @@ class TestTagsPrePush(unittest.TestCase):
         # inner tag with the inner tag's id, and says which pushed tag led to
         # it. Naming the outer tag sent the fixer to the wrong object.
         inner = self.repo.tag("inner", MACHINE)
-        outer = self.repo.tag("outer", SEAT, target="refs/tags/inner")
+        outer = self.repo.tag("outer", PLUS, target="refs/tags/inner")
         r = self.repo.guard("origin", stdin=self.repo.pre_push_line("outer"))
         self.assertEqual(r.returncode, REFUSED, r.stderr)
         self.assertIn("IDENTITY-GUARD tag inner (%s), inside tag outer:"
@@ -379,7 +379,7 @@ class TestTagsPrePush(unittest.TestCase):
 
     def test_a_wrapped_bad_tag_is_named_in_ci_mode_too(self):
         inner = self.repo.tag("inner", MACHINE)
-        self.repo.tag("outer", SEAT, target="refs/tags/inner")
+        self.repo.tag("outer", PLUS, target="refs/tags/inner")
         git(self.repo.work, "tag", "-d", "inner")
         r = self.repo.guard("--all")
         self.assertEqual(r.returncode, REFUSED, r.stderr)
@@ -392,13 +392,13 @@ class TestTagsPrePush(unittest.TestCase):
         hand-made object's id and the guard's answer."""
         head = self.repo.rev("HEAD")
         body = ("object %s\ntype commit\ntag %s\n"
-                "tagger Seat <%s> 0 +0000\n\nhand-made\n"
+                "tagger Someone <%s> 0 +0000\n\nhand-made\n"
                 % (head, inner_name, MACHINE))
         inner = subprocess.run(
             ["git", "hash-object", "-t", "tag", "-w", "--literally", "--stdin"],
             cwd=self.repo.work, input=body, capture_output=True, text=True,
             check=True).stdout.strip()
-        self.repo.tag("outer", SEAT, target=inner)
+        self.repo.tag("outer", PLUS, target=inner)
         r = self.repo.guard("origin", stdin=self.repo.pre_push_line("outer"))
         return inner, r
 
@@ -438,7 +438,7 @@ class TestTagsPrePush(unittest.TestCase):
     def test_the_refusal_says_how_to_fix_a_tag(self):
         self.repo.tag("v1.0", MACHINE)
         r = self.repo.push_tag("v1.0")
-        self.assertIn("+<seat>@", r.stderr)
+        self.assertIn("+<tag>@", r.stderr)
         self.assertIn("git tag -a", r.stderr)
 
 
@@ -460,7 +460,7 @@ class TestTagsCiMode(unittest.TestCase):
         self.assertIn(TAGGER_REFUSAL, r.stderr)
 
     def test_all_passes_accepted_and_lightweight_tags_and_counts_them(self):
-        self.repo.tag("v1.0", SEAT)
+        self.repo.tag("v1.0", PLUS)
         self.repo.tag("v1.1", NOREPLY)
         self.repo.tag("light")
         r = self.repo.guard("--all")
@@ -497,7 +497,7 @@ class TestTagsCiMode(unittest.TestCase):
         self.assertNotIn("Traceback", r.stderr)
 
     def test_since_passes_an_accepted_tag_and_counts_it(self):
-        self.repo.tag("v1.0", SEAT)
+        self.repo.tag("v1.0", PLUS)
         r = self.repo.guard("--since", "HEAD")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("0 commit(s) and 1 annotated tag(s)", r.stderr)
@@ -523,7 +523,7 @@ class TestAFailureIsNotAPass(unittest.TestCase):
         self.assertNotIn("Traceback", r.stderr)
 
     def test_an_unreadable_tag_fails_the_pre_push_check(self):
-        sha = self.repo.tag("v1.0", SEAT)
+        sha = self.repo.tag("v1.0", PLUS)
         line = self.repo.pre_push_line("v1.0")
         ok = self.repo.guard("origin", stdin=line)
         self.assertEqual(ok.returncode, 0, ok.stderr)   # readable: a pass
@@ -531,7 +531,7 @@ class TestAFailureIsNotAPass(unittest.TestCase):
         self.assertFailed(self.repo.guard("origin", stdin=line))
 
     def test_an_unreadable_tag_fails_the_ci_check(self):
-        sha = self.repo.tag("v1.0", SEAT)
+        sha = self.repo.tag("v1.0", PLUS)
         for mode in (("--all",), ("--since", "HEAD")):
             ok = self.repo.guard(*mode)
             self.assertEqual(ok.returncode, 0, ok.stderr)
@@ -585,7 +585,7 @@ class TestAFailureIsNotAPass(unittest.TestCase):
                     'if [ "$1" = "$BROKEN_GIT_SUBCOMMAND" ]; then exit 97; fi\n'
                     'exec "%s" "$@"\n' % real)
         os.chmod(os.path.join(shim, "git"), 0o755)
-        self.repo.tag("v1.0", SEAT)
+        self.repo.tag("v1.0", PLUS)
         line = self.repo.pre_push_line("v1.0")
         self.repo.commit("a.txt", "a\n", "ok", NOREPLY)
 
