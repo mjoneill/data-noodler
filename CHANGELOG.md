@@ -6,6 +6,16 @@ What changed in how Data Noodler behaves, newest first, in plain language.
 
 An entry is added whenever something a user or an agent can see changes: a tool, one of its options, the instructions the server gives the agent, a file in either skill, an installer flag, or the version of Google's analytics-mcp that gets installed. Each entry names the documents that were checked against the change and says which of them changed. A test compares the "Surface" code on the newest entry with those things and fails when they differ, so a change to any of them can't ship without an entry. Each entry needs a heading, a Surface line and a Docs checked line; the description can be one line. From 0.9.14 on, each entry also needs a Version line: higher than the entry below it, and the same as the Codex plugin's version. How big a step to take is a person's choice. The test does not cover the wording of a tool's reply, the fields in an export's receipt, the upgrade script's messages, or the documents outside the two skills. Changes there are entered by habit.
 
+## 2026-11-29: The setup skill gives every Windows command it needs
+
+**Version:** 0.9.24
+
+Steps 1 to 8 of the setup skill now give the PowerShell form wherever the command differs on Windows. Step 1 says what to do when `python` is only the Store placeholder: install Python first, then run the probe by the new interpreter's full path. Step 4 has a Windows command that names the venv directly. Step 5's check reads the credential from `probe.py`, and Step 8 is one line per config with `$env:USERPROFILE` in place of `~`. Each line that starts with a quoted path has the `& ` PowerShell needs. The skill says to ask the user when it is unclear whether the agent runs inside the Claude app or a terminal. The Windows reference links the Python download, says the install folder follows the version (`Python312`, `Python313`), and gives `bootstrap_config.py` by its full path. Troubleshooting says how the DNS setting reaches a Windows entry, and that the weekly sign-in applies to an app in Testing, not an Internal one.
+
+**Surface:** `c3f2926ca76f`
+
+**Docs checked:** `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `data-noodler/skills/data-noodler-setup/references/windows.md` (changed), `data-noodler/skills/data-noodler-setup/references/troubleshooting.md` (changed), `data-noodler/skills/data-noodler-setup/references/install-report.md` (changed), `README.md`, `data-noodler/START-HERE.md`.
+
 ## 2026-11-29: The Windows and setup pages say what is confirmed, without the dates
 
 **Version:** 0.9.23

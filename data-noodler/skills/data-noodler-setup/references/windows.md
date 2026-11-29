@@ -6,7 +6,7 @@ Everything below was measured on Windows 11 machines with no administrator right
 
 ## The short version
 
-- **Python first, installed by the user.** Check that it is real, not the Store stub. The user runs any installer from an ordinary PowerShell window, never from inside the Claude app.
+- **Python first, installed by the user.** Check that it is real, not the Store stub. The user runs any installer outside the Claude app: from an ordinary PowerShell window, or by double-clicking it in File Explorer.
 - **No `uv`.** Use stock `python -m venv`.
 - **No launchers.** The MCP entries name the interpreter directly.
 - **analytics-mcp runs as `python.exe -m analytics_mcp.server`.** Defender can block the pip-generated `.exe`.
@@ -29,10 +29,10 @@ If the only answer is under `...\AppData\Local\Microsoft\WindowsApps\`, there is
 
 Tell the user to do one of these from an **ordinary PowerShell window or by double-clicking in File Explorer**:
 
-- **python.org installer (measured).** Download the 64-bit Windows installer for 3.12 and install for the current user only. "Install Now" does that and needs no administrator rights. The silent form that worked: `& "$env:USERPROFILE\Downloads\python-3.12.10-amd64.exe" /quiet InstallAllUsers=0`
+- **python.org installer (measured).** Download the 64-bit Windows installer for 3.12 from [python.org/downloads/windows](https://www.python.org/downloads/windows/) and install for the current user only. "Install Now" does that and needs no administrator rights. The silent form that worked: `& "$env:USERPROFILE\Downloads\python-3.12.10-amd64.exe" /quiet InstallAllUsers=0`
 - **An app catalog**, if whoever manages the machine offers Python there. Not measured.
 
-Then **name the new interpreter by its full path** when creating the venv. A per-user install goes to `%LOCALAPPDATA%\Programs\Python\Python312\`, and a bare `python` can still resolve to the Store stub:
+Then **name the new interpreter by its full path** when creating the venv. A per-user install goes to `%LOCALAPPDATA%\Programs\Python\Python312\` for 3.12; the folder follows the version (`Python313` for 3.13), so use the one that exists. A bare `python` can still resolve to the Store stub:
 
 ```powershell
 & "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe" -m venv "$env:USERPROFILE\.config\data-noodler\venv"
@@ -104,7 +104,7 @@ Instead the registered entry names the interpreter directly. This shape was **ob
 
 `pip` writes `venv\Scripts\analytics-mcp.exe`, a small launcher it generates on each machine. Measured in October 2026, Microsoft Defender's Attack Surface Reduction rule `01443614-CD74-433A-B99E-2ECDC07BFC25` ("block executable files unless they meet a prevalence, age, or trusted list criterion") refused it. A launcher generated on one machine has, by construction, been seen on no other machine. `verify.py` reported `PermissionError: [WinError 5] Access is denied`, and the Defender Operational log held event 1121 naming the file. On another Windows 11 machine the same `.exe` ran, so the rule varies by machine and can arrive later with a policy update.
 
-So `install.py` registers analytics-mcp the way data-noodler already ran:
+So `install.py` registers analytics-mcp the same way as the data-noodler server, through `python.exe`:
 
 ```json
 "analytics-mcp": {
@@ -122,7 +122,7 @@ So `install.py` registers analytics-mcp the way data-noodler already ran:
 
 `python.exe` is signed and widely seen, and `analytics_mcp/server.py` starts the same server when run as a module. Do not switch the entry back to the `.exe`, and do not delete the `.exe`: it belongs to the pip package, does nothing while unused, and pip recreates it on the next install.
 
-An install made before this change has the `.exe` entry. Re-running `install.py` from a current package replaces it.
+An older install may still have an entry that runs the `.exe`. Re-running `install.py` from a current package replaces it.
 
 **The consequence that catches people:** with no launcher running, every environment variable the POSIX launchers used to export must be *in the entry* or it is never set at all. That is why `install.py` refuses to register on Windows unless `config.json` exists — it has to read `venv_python` and `adc_file` out of it, and guessing either produces an entry that looks correct and a server that never starts.
 
@@ -132,10 +132,10 @@ The macOS install finds the interpreter by reading the console script's shebang,
 
 What is there instead is positional: `python.exe` sits in the same `Scripts\` directory. `bootstrap_config.py` uses that.
 
-When it cannot, **the recourse is a flag**:
+When it cannot find the interpreter that way, **the recourse is a flag**. SKILL.md Step 4 passes it every time:
 
 ```powershell
-python bootstrap_config.py --venv-python "C:\Users\<user>\.config\data-noodler\venv\Scripts\python.exe"
+& "<python>" "<repo>\data-noodler\installer\bootstrap_config.py" --venv-python "$env:USERPROFILE\.config\data-noodler\venv\Scripts\python.exe"
 ```
 
 `bootstrap_config.py` also runs one import probe against whichever interpreter it ends up with, and refuses to write a path that cannot import the servers' dependencies. A real executable that is the wrong one — the system Python rather than the venv's — writes a clean config and servers that never start, and that gets diagnosed as a credential problem. It is the most expensive wrong turn available here.
@@ -192,7 +192,7 @@ The lesson that outlasts both: **an agent running the install from inside Claude
 ## Still unproven
 
 - **Paths containing spaces.** Everything installed so far sits under space-free paths, though real machines have projects under paths like `OneDrive - Example Org`.
-- **Codex on Windows.** Users report Data Noodler working in the ChatGPT desktop app on Windows 11. Codex in the terminal on Windows hasn't been tried yet. Codex runs natively on Windows (in PowerShell, without WSL), and the Codex plugin starts its servers through `/bin/sh` (so that Codex runs them in the project folder), which native Windows doesn't have. How that worked on the machines that reported success hasn't been recorded; we suspect the installing agent adapted it at install time. SKILL.md Step 7 now has the installing agent try `codex mcp add` first and fall back to the plugin. Either way, record what was done in the install report. A GitHub issue saying what you found would help too.
+- **Codex on Windows.** Users report Data Noodler working in the ChatGPT desktop app on Windows 11. Codex in the terminal on Windows hasn't been tried yet. Codex runs natively on Windows (in PowerShell, without WSL), and the Codex plugin starts its servers through `/bin/sh` (so that Codex runs them in the project folder), which native Windows doesn't have. How that worked on the machines that reported success hasn't been recorded; we suspect the installing agent adapted it at install time. SKILL.md Step 7 has the installing agent try `codex mcp add` first and fall back to the plugin. Either way, record what was done in the install report. A GitHub issue saying what you found would help too.
 
 ## Credential file permissions
 

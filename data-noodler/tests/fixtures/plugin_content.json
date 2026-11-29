@@ -1,5 +1,5 @@
 {
-  "version": "0.9.23",
-  "sha256": "7fe34750689ec882d173612faffcee9fbdd33753e0524c394cd51883afbe63bb",
-  "recorded_from": "the repo at the temporary-folder warning, 2026-11-29 (only plugin.json changed inside the plugin since 0.9.20)"
+  "version": "0.9.24",
+  "sha256": "6b1853644397f3846c183cc10bd14543b34c992a0b10ac16e20d413195fe3971",
+  "recorded_from": "the repo at the Windows commands in the setup skill, 2026-11-29"
 }
