@@ -6,6 +6,26 @@ What changed in how Data Noodler behaves, newest first, in plain language.
 
 An entry is added whenever something a user or an agent can see changes: a tool, one of its options, the instructions the server gives the agent, a file in either skill, an installer flag, or the version of Google's analytics-mcp that gets installed. Each entry names the documents that were checked against the change and says which of them changed. A test compares the "Surface" code on the newest entry with those things and fails when they differ, so a change to any of them can't ship without an entry. Each entry needs a heading, a Surface line and a Docs checked line; the description can be one line. From 0.9.14 on, each entry also needs a Version line: higher than the entry below it, and the same as the Codex plugin's version. How big a step to take is a person's choice. The test does not cover the wording of a tool's reply, the fields in an export's receipt, the upgrade script's messages, or the documents outside the two skills. Changes there are entered by habit.
 
+## 2026-11-29: The check warns when the package is in a temporary folder
+
+**Version:** 0.9.21
+
+The README says a temporary folder won't do for the package, but `upgrade.py --plan` still said "ok" for one. It now adds a `package place` row with a warning when the package sits in a folder the system may empty: Python's temporary folder, TMPDIR, TEMP or TMP, `/tmp`, `/var/tmp`, or macOS's `/var/folders`. The steps after the upgrade, and the next upgrade, run from the package. The warning never blocks the upgrade. The setup skill tells the agent to move to a copy in a folder the user keeps before the hand-off. Also in this release: the base Python warning (0.9.20) now offers `brew tab --installed-on-request`, which only marks the formula, in place of `brew install`, which would upgrade an outdated one.
+
+**Surface:** `84e1a66226c1`
+
+**Docs checked:** `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `README.md`, `data-noodler/START-HERE.md`, `data-noodler/skills/data-noodler-setup/references/troubleshooting.md`.
+
+## 2026-11-29: The check says whether Homebrew may remove the Python the servers run on
+
+**Version:** 0.9.20
+
+The servers' venv is built on an existing Python. When that is a Homebrew Python Homebrew installed only because another formula needed it, a later `brew install`, `brew upgrade` or clean-up can remove it once nothing needs it, and both servers then stop starting. The machine check (`probe.py`) now has a `base_python` section saying which Python the venv is built on and who owns it, with `at_risk` set when Homebrew says it is only a dependency. `upgrade.py --plan` names the owner on its base Python row and adds a warning row in that case. The fix it names, `brew tab --installed-on-request <formula>`, marks the formula as wanted and changes nothing else (`brew install` would also upgrade an outdated formula, replacing that Python). It is the user's call, and nothing is run for them. The warning never blocks the upgrade. Everything is read from files: no brew command runs and nothing is fetched.
+
+**Surface:** `e5e818301757`
+
+**Docs checked:** `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `data-noodler/skills/data-noodler-setup/references/troubleshooting.md`, `data-noodler/skills/data-noodler-setup/references/install-report.md`.
+
 ## 2026-11-29: The upgrade says how many earlier copies it keeps, and how big they are
 
 **Version:** 0.9.19

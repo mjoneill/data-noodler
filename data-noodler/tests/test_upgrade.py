@@ -1674,3 +1674,58 @@ class TestOldCopies(unittest.TestCase):
         ok, _label, detail = self._row(self.home)
         self.assertIsNone(ok)
         self.assertIn("none", detail)
+
+
+class TestATemporaryPackageFolderIsNamed(unittest.TestCase):
+    """The README says a temporary folder won't do for the package: the
+    steps after the upgrade, and the next upgrade, run from it."""
+
+    def _rows(self, dist):
+        plan = mock.Mock(venv_python="/v/bin/python", base_python="/b/py",
+                         constraints=__file__, dist=dist, venv_dir="/v",
+                         ga_home="/g", platform="darwin")
+        with mock.patch.object(upgrade, "run", return_value=(0, "3.12\n")), \
+                mock.patch.object(upgrade.shutil, "which", return_value=None), \
+                mock.patch.object(upgrade.os.path, "exists", return_value=True):
+            checks, ready = upgrade.preflight(plan, [], running=[])
+        return [c for c in checks if c[1] == "package place"], ready
+
+    def test_a_package_under_the_temporary_folder_gets_a_warning_row(self):
+        dist = os.path.join(tempfile.gettempdir(), "x", "data-noodler")
+        rows, _ = self._rows(dist)
+        self.assertEqual(len(rows), 1)
+        self.assertIsNone(rows[0][0])          # information: never blocks
+        self.assertIn("WARNING", rows[0][2])
+        self.assertIn("temporary", rows[0][2])
+
+    def test_macos_real_temporary_folders_are_known_without_resolving(self):
+        # On a host where /tmp is not a link to /private/tmp (Windows, Linux)
+        # the macOS paths must still read as temporary.
+        with mock.patch.object(upgrade.os.path, "realpath",
+                               side_effect=lambda p: os.path.abspath(p)):
+            for p in ("/private/tmp/c/data-noodler",
+                      "/private/var/folders/ab/T/c/data-noodler"):
+                self.assertTrue(upgrade.in_temporary_folder(p), p)
+
+    def test_the_usual_temporary_folders_are_known(self):
+        for p in ("/tmp/c/data-noodler", "/private/tmp/c/data-noodler",
+                  "/var/folders/ab/cd/T/c/data-noodler"):
+            self.assertTrue(upgrade.in_temporary_folder(p), p)
+
+    def test_a_package_in_the_users_own_folder_gets_no_row(self):
+        rows, _ = self._rows(ROOT)
+        self.assertEqual(rows, [])
+        self.assertFalse(upgrade.in_temporary_folder(
+            os.path.join(os.path.expanduser("~"), "data-noodler")))
+
+    def test_the_folder_python_reports_counts_even_with_no_tmp_variables(self):
+        env = {k: v for k, v in os.environ.items()
+               if k not in ("TMPDIR", "TEMP", "TMP")}
+        with mock.patch.object(upgrade.tempfile, "gettempdir",
+                               return_value="/scratch/own-temp"), \
+                mock.patch.dict(upgrade.os.environ, env, clear=True):
+            self.assertTrue(upgrade.in_temporary_folder(
+                "/scratch/own-temp/c/data-noodler"))
+
+    def test_a_folder_that_only_starts_with_tmp_is_not_temporary(self):
+        self.assertFalse(upgrade.in_temporary_folder("/tmpfiles/data-noodler"))

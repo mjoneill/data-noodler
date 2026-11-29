@@ -75,6 +75,7 @@ import install_record  # noqa: E402
 import home as home_mod  # noqa: E402
 import safe_write  # noqa: E402
 import platform_floors  # noqa: E402
+import python_owner  # noqa: E402
 import security_floors  # noqa: E402
 
 PAYLOAD = ("server", "bin", "marketplace")
@@ -175,6 +176,32 @@ def old_copies_line(ga_home, venv_dir):
     return (f"{len(copies)} earlier cop{'y' if len(copies) == 1 else 'ies'}, "
             f"{mb:.1f} MB, in {places} -- the setup skill's Step 9 offers "
             "to remove them")
+
+
+def in_temporary_folder(path):
+    """True when path is inside a folder the system may empty: the
+    temporary folder Python reports, TMPDIR/TEMP/TMP, /tmp, /var/tmp,
+    macOS's per-user /var/folders, and those under /private where macOS
+    keeps them. Compared as whole path parts."""
+    # macOS's real paths are named too, not only reached by resolving
+    # /tmp, so the answer does not depend on the host the check runs on.
+    roots = {tempfile.gettempdir(), "/tmp", "/var/tmp", "/var/folders",
+             "/private/tmp", "/private/var/tmp", "/private/var/folders"}
+    roots.update(v for v in (os.environ.get(k) for k in
+                             ("TMPDIR", "TEMP", "TMP")) if v)
+    seen = set()
+    for r in roots:
+        seen.add(os.path.normcase(os.path.abspath(r)))
+        seen.add(os.path.normcase(os.path.realpath(r)))
+    for candidate in {os.path.abspath(path), os.path.realpath(path)}:
+        c = os.path.normcase(candidate)
+        for r in seen:
+            try:
+                if os.path.commonpath([c, r]) == r:
+                    return True
+            except ValueError:            # different drives on Windows
+                continue
+    return False
 
 
 def venv_python_version(venv_dir):
@@ -592,11 +619,20 @@ def preflight(plan, config_paths, running=None, table=None):
             ok = tuple(int(x) for x in version.split(".")) >= platform_floors.PYTHON
         except ValueError:
             ok = False
+        try:
+            owned = python_owner.owner(base)
+        except OSError:
+            owned = None
+        owner_note = python_owner.note(owned)
         add(ok, "base python",
-            f"{base} ({base_python_note(full, venv_python_version(plan.venv_dir))})"
+            f"{base} ({base_python_note(full, venv_python_version(plan.venv_dir))}"
+            f"{'; ' + owner_note if owner_note else ''})"
             if ok else
             f"{base} did not run as Python {'.'.join(map(str, platform_floors.PYTHON))} or later ({out.strip()[-200:]}). "
             "Pass --base-python with the right interpreter.")
+
+        if ok and python_owner.at_risk(owned):
+            add(None, "python owner", "WARNING: " + python_owner.warning(owned))
 
     # A fresh venv has python / python3 (Scripts\\python.exe on Windows)
     # whatever the version, but a version-named interpreter only for its own
@@ -621,6 +657,12 @@ def preflight(plan, config_paths, running=None, table=None):
         os.path.join(plan.dist, n) for n in PAYLOAD] if not os.path.exists(p)]
     add(not missing, "package", f"{plan.dist}" if not missing else
         "missing: " + ", ".join(missing))
+    if in_temporary_folder(plan.dist):
+        add(None, "package place", f"WARNING: {plan.dist} is in a temporary "
+            "folder, which the system may empty. The steps after the upgrade "
+            "and the next upgrade run from the package, so keep it in a "
+            "folder the user keeps (a data-noodler folder in their home "
+            "folder, say) and run from there.")
 
     desktop = harness_paths.claude_desktop_config(platform=plan.platform)
     why = harness_paths.claude_desktop_choice(platform=plan.platform)
