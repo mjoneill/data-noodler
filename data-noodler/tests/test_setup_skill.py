@@ -519,6 +519,34 @@ class TestUpgradeIsSupervisedNotImprovised(unittest.TestCase):
         flat = " ".join(self.skill.split())
         self.assertIn("Read `installer/upgrade.py` before you use it", flat)
 
+    def test_a_refused_pull_over_the_deployers_own_files_has_a_way_through(self):
+        # A deployer fills in deployment.json and the plugin's plugin.json,
+        # both tracked, so git refuses to pull over them. The skill must say
+        # how to get through without losing their values, and keep "stop"
+        # for every other refusal.
+        flat = " ".join(self.skill.split())
+        pull = flat[flat.index("pull --ff-only"):][:600]
+        for must in ("data-noodler/deployment.json", "plugin.json",
+                     "do the four steps listed under this item, in order",
+                     "For any other refusal, stop and tell the user"):
+            self.assertIn(must, pull, must)
+        # The copy and the saved diff come before the command that discards
+        # the file in the repo, and a check sits between them.
+        steps = ("Copy the file to a folder outside the repo",
+                 "git -C <repo> diff -- <file>",
+                 "Check both copies are there",
+                 "git -C <repo> checkout -- <file>`, then pull again",
+                 "Re-apply the changes the saved diff shows to the new file, "
+                 "and nothing else")
+        places = [flat.index(step) for step in steps]
+        self.assertEqual(places, sorted(places))
+
+    def test_the_session_after_desktop_quits_is_one_that_can_run_commands(self):
+        flat = " ".join(self.skill.split())
+        self.assertIn("open its Code tab, start a new session there", flat)
+        self.assertIn("Desktop's ordinary chat has no shell", flat)
+        self.assertNotIn("start a new chat, and paste the note", flat)
+
     def test_the_plan_comes_first_and_is_checked(self):
         up = self.skill[self.skill.index("### On an upgrade"):]
         self.assertLess(up.index("--plan"), up.index("The run -- the user"))
