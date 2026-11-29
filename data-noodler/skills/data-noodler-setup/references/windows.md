@@ -2,7 +2,7 @@
 
 Read this alongside SKILL.md. The step numbering and the order are the same; this page says what differs and why.
 
-Everything below was measured on real machines -- first on 2026-09-14, then on full installs on 2026-10-05 and 2026-10-09 -- all Windows 11, no administrator rights. Where something was measured, it says so. Where it was not, it says that too.
+Everything below was measured on Windows 11 machines with no administrator rights. Where something was measured, it says so. Where it was not, it says that too.
 
 ## The short version
 
@@ -15,7 +15,7 @@ Everything below was measured on real machines -- first on 2026-09-14, then on f
 
 ## Before Step 2: a real Python
 
-Measured 2026-10-09: a managed machine with **no Python at all**. The only `python.exe` was the Microsoft Store stub in `WindowsApps`, which opens the Store instead of running anything. There was no `py`, `uv`, `pipx` or `conda`.
+Measured on a machine with **no Python at all**: the only `python.exe` was the Microsoft Store stub in `WindowsApps`, which opens the Store instead of running anything. There was no `py`, `uv`, `pipx` or `conda`.
 
 Check:
 
@@ -25,7 +25,7 @@ Get-Command python, py -All -ErrorAction SilentlyContinue | Select-Object Source
 
 If the only answer is under `...\AppData\Local\Microsoft\WindowsApps\`, there is no Python. Anything 3.10 or later works; 3.12 is what has been measured.
 
-**The user installs it, not you, when you run inside Claude Desktop.** Claude Desktop from the Microsoft Store is a packaged (MSIX) app, and its container redirects writes under `AppData`. Measured 2026-10-09: the python.org installer run by the agent from Desktop's Code tab exited 3. Its log shows MSI error 2203, path not found, for a file under `AppData\Local\Package Cache`: the container had put the file in its private copy of that folder, and the Windows Installer service, which runs outside the container, could not see it. The user ran the same installer from an ordinary PowerShell window and it worked.
+**The user installs it, not you, when you run inside Claude Desktop.** Claude Desktop from the Microsoft Store is a packaged (MSIX) app, and its container redirects writes under `AppData`. Measured in October 2026: the python.org installer run by the agent from Desktop's Code tab exited 3. Its log shows MSI error 2203, path not found, for a file under `AppData\Local\Package Cache`: the container had put the file in its private copy of that folder, and the Windows Installer service, which runs outside the container, could not see it. The user ran the same installer from an ordinary PowerShell window and it worked.
 
 Tell the user to do one of these from an **ordinary PowerShell window or by double-clicking in File Explorer**:
 
@@ -102,7 +102,7 @@ Instead the registered entry names the interpreter directly. This shape was **ob
 
 ## Why analytics-mcp runs as `python -m`, not as its `.exe`
 
-`pip` writes `venv\Scripts\analytics-mcp.exe`, a small launcher it generates on each machine. On 2026-10-09 Microsoft Defender's Attack Surface Reduction rule `01443614-CD74-433A-B99E-2ECDC07BFC25` ("block executable files unless they meet a prevalence, age, or trusted list criterion") refused it. A launcher generated on one machine has, by construction, been seen on no other machine. `verify.py` reported `PermissionError: [WinError 5] Access is denied`, and the Defender Operational log held event 1121 naming the file. On the 2026-10-05 machine the same `.exe` ran, so the rule varies by machine and can arrive later with a policy update.
+`pip` writes `venv\Scripts\analytics-mcp.exe`, a small launcher it generates on each machine. Measured in October 2026, Microsoft Defender's Attack Surface Reduction rule `01443614-CD74-433A-B99E-2ECDC07BFC25` ("block executable files unless they meet a prevalence, age, or trusted list criterion") refused it. A launcher generated on one machine has, by construction, been seen on no other machine. `verify.py` reported `PermissionError: [WinError 5] Access is denied`, and the Defender Operational log held event 1121 naming the file. On another Windows 11 machine the same `.exe` ran, so the rule varies by machine and can arrive later with a policy update.
 
 So `install.py` registers analytics-mcp the way data-noodler already ran:
 
@@ -148,7 +148,7 @@ The failure lands *after* the backup has been written. The original config is un
 
 Fully quit (closing the window leaves the app running), then register, then reopen.
 
-**If you are running inside Claude Desktop** (its Code tab), quitting Desktop ends your session. Register Claude Code yourself, then hand the Desktop registration to the user as a block to paste into an ordinary PowerShell window. SKILL.md Step 7 has the block. This is what happened on 2026-10-09, and it worked: run from ordinary PowerShell, `install.py` found the Microsoft Store config path on its own.
+**If you are running inside Claude Desktop** (its Code tab), quitting Desktop ends your session. Register Claude Code yourself, then hand the Desktop registration to the user as a block to paste into an ordinary PowerShell window. SKILL.md Step 7 has the block. Done this way, it worked: run from ordinary PowerShell, `install.py` found the Microsoft Store config path on its own.
 
 ## Character encoding
 
@@ -170,26 +170,17 @@ Python's `json.dump` through this package is fine — every file it opens now na
 
 Only one Claude data directory was found on the machine measured, with no `Claude-3p` variant. The macOS ambiguity does not appear to exist there, though the code still handles it.
 
-## Confirmed on a real machine, 2026-10-05
-
-The first end-to-end install, on a Windows 11 machine with no administrator rights.
+## Confirmed on Windows 11 without administrator rights
 
 - **Claude Desktop surfaces the tools in chat.** A real GA question asked in Desktop chat got a real answer. This is the strongest claim available -- stronger than `verify.py`, which proves an entry launches but cannot see a UI.
 - **Claude Code** loads both servers and reports them Connected.
 - **The OAuth consent flow works on a managed machine.** Browser opened, consent completed, both scopes granted and nothing wider.
 - **The `icacls` hardening works.** The credential's ACL came out as the current user alone: no SYSTEM, no Administrators, no inherited entries.
-- **`constraints.txt` works.** The resolve was immediate and matched the pins exactly, where unconstrained it had taken several minutes.
+- **`constraints.txt` works.** The resolve was immediate, matched the pins exactly and used prebuilt wheels, where unconstrained it had taken several minutes.
+- **The Microsoft Store config is found.** `install.py` found the `Packages\Claude_*` config with no `CLAUDE_USER_DATA_DIR`.
+- **A machine that starts with no Python** reaches `verify.py` exit 0 in both Claude Code and Claude Desktop, with all the tools present. Three things needed workarounds there, and all are now in these docs: Python had to be installed by the user, outside the app; the analytics-mcp `.exe` was blocked by Defender; and the Desktop registration was handed to the user.
 
-## Confirmed again, 2026-10-09, on a machine that started with no Python
-
-- `verify.py` exit 0 in both Claude Code and Claude Desktop, with all the tools present.
-- The 2026-10-05 Microsoft Store fix held. `install.py` found the `Packages\Claude_*` config with no `CLAUDE_USER_DATA_DIR`.
-- Consent and the `icacls` hardening worked on a second managed machine.
-- `constraints.txt` resolved quickly to prebuilt wheels.
-
-Three things on that install needed workarounds; all are now in these docs: Python had to be installed by the user, outside the app; the analytics-mcp `.exe` was blocked by Defender; and the Desktop registration was handed to the user.
-
-## Two defects found on the first install -- fixed 2026-10-05
+## Two defects, now fixed
 
 Both blocked the documented path and both were invisible from macOS. If your copy of this package predates 2026-10-05, the workarounds below still apply.
 
@@ -217,4 +208,4 @@ That drops inherited permissions and grants the current user alone. It prints wh
 
 **It never fails the mint.** By the time it runs the credential is written and valid; refusing to report success because a hardening step did not run would send someone back through a browser consent flow for nothing. If `icacls` is missing, fails, or `%USERNAME%` is unset, it says so and falls back to profile isolation.
 
-**Confirmed on two real machines** (2026-10-05 and 2026-10-09): the ACL came out as the current user alone. It still prints what it did, so read the line after "Permissions:" on every run rather than assuming.
+**Confirmed on Windows 11 without administrator rights:** the ACL came out as the current user alone. It still prints what it did, so read the line after "Permissions:" on every run rather than assuming.
