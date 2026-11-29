@@ -548,6 +548,25 @@ class TestUpgrade(unittest.TestCase):
                                    "data-noodler-setup", "SKILL.md"), tail)
         self.assertIn("install_record.remaining", tail)
 
+    def test_the_closing_message_counts_the_earlier_copies_kept(self):
+        # The copies pile up because removing them is an offer that is easy
+        # to put off; the count and size make the offer concrete.
+        plan, ok = self._upgrade()
+        self.assertTrue(ok, "\n".join(self.log))
+        tail = "\n".join(self.log[[i for i, l in enumerate(self.log)
+                                   if "Upgrade complete" in l][0]:])
+        n = len(upgrade.old_copies(plan.ga_home, plan.venv_dir))
+        self.assertGreaterEqual(n, 1)
+        self.assertIn(f"{n} earlier cop", tail)
+        self.assertIn(plan.ga_home, tail)
+
+    def test_copies_that_cannot_be_counted_never_spoil_a_finished_upgrade(self):
+        with mock.patch.object(upgrade, "old_copies",
+                               side_effect=OSError("simulated")):
+            plan, ok = self._upgrade()
+        self.assertTrue(ok, "\n".join(self.log))
+        self.assertTrue(any("Upgrade complete" in l for l in self.log))
+
     def test_a_failed_upgrade_records_nothing_remaining(self):
         before = self._previous_record()
         self.fail_on = "claude.json"
@@ -1565,3 +1584,93 @@ class TestVersionNamedInterpreter(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestOldCopies(unittest.TestCase):
+    """--plan and the closing message count what Step 9 offers to remove."""
+
+    def setUp(self):
+        self.home = os.path.realpath(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.home, True)
+        self.venv = os.path.join(self.home, "analytics-mcp")
+
+    def _dir(self, name, size=0):
+        d = os.path.join(self.home, name)
+        os.makedirs(d)
+        with open(os.path.join(d, "f"), "wb") as f:
+            f.write(b"x" * size)
+        return d
+
+    def test_every_kind_of_earlier_copy_is_found(self):
+        want = {self._dir(n) for n in (
+            "bin.ga-old-20261101-000000", "server.ga-old-20261101-000000",
+            "marketplace.ga-old-20261101-000000",
+            "companion.ga-old-20261001-000000",
+            "analytics-mcp.old-20261119-195852",
+            "server.failed-20261101-000000")}
+        self.assertEqual(set(upgrade.old_copies(self.home, self.venv)), want)
+
+    def test_live_folders_backups_and_retired_skills_are_not_counted(self):
+        for n in ("bin", "server", "marketplace", "retired-skills",
+                  "install-reports", "server.ga-backup-20261101-000000"):
+            self._dir(n)
+        for n in ("config.json.ga-backup-20261101-000000", "config.json"):
+            open(os.path.join(self.home, n), "w").close()
+        self.assertEqual(upgrade.old_copies(self.home, self.venv), [])
+
+    def test_a_venv_copy_kept_beside_the_venv_is_found(self):
+        side = os.path.realpath(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, side, True)
+        venv = os.path.join(side, "analytics-mcp")
+        os.makedirs(venv + ".old-20261101-000000")
+        self.assertEqual(upgrade.old_copies(self.home, venv),
+                         [venv + ".old-20261101-000000"])
+
+    def test_a_link_named_like_a_copy_is_not_counted(self):
+        target = os.path.realpath(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, target, True)
+        try:
+            os.symlink(target, os.path.join(self.home, "bin.ga-old-1"))
+        except (OSError, NotImplementedError):
+            self.skipTest("no links here")
+        self.assertEqual(upgrade.old_copies(self.home, self.venv), [])
+
+    def test_the_row_names_the_venvs_folder_when_a_copy_is_there(self):
+        side = os.path.realpath(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, side, True)
+        self.venv = os.path.join(side, "analytics-mcp")
+        os.makedirs(self.venv + ".old-1")
+        self._dir("bin.ga-old-1")
+        _ok, _label, detail = self._row(self.home)
+        self.assertIn(self.home, detail)
+        self.assertIn(side, detail)
+
+    def test_the_size_is_every_byte_inside(self):
+        a = self._dir("bin.ga-old-1", 1000)
+        b = self._dir("server.ga-old-1", 2500)
+        self.assertEqual(upgrade.tree_bytes([a, b]), 3500)
+
+    def _row(self, home):
+        plan = mock.Mock(venv_python="/v/bin/python", base_python="/b/py",
+                         constraints=__file__, dist=ROOT, venv_dir=self.venv,
+                         ga_home=home, platform="darwin")
+        with mock.patch.object(upgrade, "run", return_value=(0, "3.12\n")), \
+                mock.patch.object(upgrade.shutil, "which", return_value=None):
+            checks, _ = upgrade.preflight(plan, [], running=[])
+        rows = [c for c in checks if c[1] == "old copies"]
+        self.assertEqual(len(rows), 1, checks)
+        return rows[0]
+
+    def test_the_plan_names_the_count_the_size_and_the_offer(self):
+        self._dir("bin.ga-old-1", 3 * 1024 * 1024)
+        self._dir("analytics-mcp.old-1", 1024 * 1024)
+        ok, _label, detail = self._row(self.home)
+        self.assertIsNone(ok)            # information, never a FIX
+        self.assertIn("2 earlier copies", detail)
+        self.assertIn("4.0 MB", detail)
+        self.assertIn("Step 9", detail)
+
+    def test_the_plan_says_none_when_there_are_none(self):
+        ok, _label, detail = self._row(self.home)
+        self.assertIsNone(ok)
+        self.assertIn("none", detail)
