@@ -13,7 +13,7 @@ Everything below was measured on Windows 11 machines with no administrator right
 - **No `.ps1`.** Execution policy blocks unsigned scripts.
 - **Quit the app before registering.** On Windows this is a hard requirement. If you are running inside Claude Desktop, hand that step to the user.
 
-## Before Step 2: a real Python
+## First: a real Python
 
 Measured on a machine with **no Python at all**: the only `python.exe` was the Microsoft Store stub in `WindowsApps`, which opens the Store instead of running anything. There was no `py`, `uv`, `pipx` or `conda`.
 
@@ -29,7 +29,7 @@ If the only answer is under `...\AppData\Local\Microsoft\WindowsApps\`, there is
 
 Tell the user to do one of these from an **ordinary PowerShell window or by double-clicking in File Explorer**:
 
-- **python.org installer (measured).** Download the 64-bit Windows installer for 3.12 from [python.org/downloads/windows](https://www.python.org/downloads/windows/) and install for the current user only. "Install Now" does that and needs no administrator rights. The silent form that worked: `& "$env:USERPROFILE\Downloads\python-3.12.10-amd64.exe" /quiet InstallAllUsers=0`
+- **python.org installer (measured).** Download the 64-bit Windows installer for 3.12 from [python.org/downloads/windows](https://www.python.org/downloads/windows/) and install for the current user only. "Install Now" does that and needs no administrator rights. The silent form that worked: `& "$env:USERPROFILE\Downloads\python-3.12.10-amd64.exe" /quiet InstallAllUsers=0`. PowerShell does not wait for an installer to finish, so check for Python only after it has closed (`Start-Process -Wait` with the same file and arguments waits, but is not measured).
 - **An app catalog**, if whoever manages the machine offers Python there. Not measured.
 
 Then **name the new interpreter by its full path** when creating the venv. A per-user install goes to `%LOCALAPPDATA%\Programs\Python\Python312\` for 3.12; the folder follows the version (`Python313` for 3.13), so use the one that exists. A bare `python` can still resolve to the Store stub:
@@ -47,7 +47,7 @@ On one machine measured, `uv` was absent, `pipx` was absent, and software instal
 ```powershell
 python -m venv "$env:USERPROFILE\.config\data-noodler\venv"
 & "$env:USERPROFILE\.config\data-noodler\venv\Scripts\python.exe" -m pip install "pip @ https://files.pythonhosted.org/packages/3f/06/3e4420302363fbb71be3c7f35ce042f54bfca330e3e66b3a2e3c4cca579f/pip-26.2.2-py3-none-any.whl#sha256=fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70"
-& "$env:USERPROFILE\.config\data-noodler\venv\Scripts\python.exe" -m pip install -c <repo>\data-noodler\installer\constraints.txt --upgrade analytics-mcp==1.1.0 google-auth-oauthlib
+& "$env:USERPROFILE\.config\data-noodler\venv\Scripts\python.exe" -m pip install -c "<repo>\data-noodler\installer\constraints.txt" --upgrade analytics-mcp==1.1.0 google-auth-oauthlib
 ```
 
 **Why pip is installed by URL and hash, before anything else.** In October 2026 eMudhra/emSign intermediate certificates were compromised. pip always trusts the certificate list it carries inside itself, and a new venv starts with whatever pip the Python installer bundled -- measured: pip 25.0.1 on Python 3.12.13, which still trusts the compromised keys. So that first pip must not be trusted to download anything, not even a newer pip. Naming the exact wheel with its SHA-256 means a tampered download is rejected even if the connection is intercepted. The URL and hash come from the Python security team's advisory (discuss.python.org/t/109576) and were checked against PyPI's own records; `installer/security_floors.py` holds them, and a test keeps every document in step. Never swap that line for `pip install --upgrade pip`.

@@ -151,6 +151,12 @@ ls -l ~/.local/bin/analytics-mcp
 "<venv_python>" -c "import analytics_mcp; print('ok')"
 ```
 
+On Windows, where the program is the venv's `python.exe`:
+
+```powershell
+& "<venv_python>" -c "import analytics_mcp; print('ok')"
+```
+
 ## The credential expired again — is something broken?
 
 No. Google issues 7-day refresh tokens to OAuth apps in Testing publishing status, and the shared app stays in Testing on purpose: Google enforces the expiry, so a credential that leaks stops working within a week (see `BUILD-YOUR-OWN.md` in the `data-noodler/` folder of the Data Noodler repository). Expect to run `mint_adc.py --force` about once a week. This is normal operation. An app set up as Internal in a Google Workspace organization (the README's note) has no weekly expiry, so this applies only to a Testing app.

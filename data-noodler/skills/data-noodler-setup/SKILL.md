@@ -21,7 +21,7 @@ Run the whole flow from Claude Code or Codex -- these instructions are for which
 
 **Browser surfaces cannot be served.** ChatGPT and claude.ai in a browser execute tools on the vendor's servers and cannot reach a local process. Do not attempt it; say so plainly if asked. The ChatGPT desktop app is different: it runs on the app's local Codex runtime, so the Codex plugin serves it (confirmed October 2026). Older versions of the app had separate Chat and Work modes, and only Work could reach local tools; the two have since merged. If a user on an older version reports missing tools, have them update the app.
 
-**On Windows, read [`references/windows.md`](references/windows.md) before Step 2 and keep it open.** The steps and their order are the same there; the differences each have a measured reason. In short: Python itself may be missing and has to be installed by the user, not by you; no `uv` (stock `python -m venv` instead); no launchers (the entry names the interpreter directly, and analytics-mcp runs as `python.exe -m analytics_mcp.server` because Defender can block the `.exe`); no `.ps1` (execution policy blocks unsigned scripts); and quitting the application before registering is a hard requirement rather than prudence.
+**On Windows, read [`references/windows.md`](references/windows.md) before Step 2 and keep it open.** The steps and their order are the same there; the differences each have a measured reason. In short: Python itself may be missing, and when you run inside the Claude app the user has to install it, not you; no `uv` (stock `python -m venv` instead); no launchers (the entry names the interpreter directly, and analytics-mcp runs as `python.exe -m analytics_mcp.server` because Defender can block the `.exe`); no `.ps1` (execution policy blocks unsigned scripts); and quitting the application before registering is a hard requirement rather than prudence.
 
 **If you are running inside the Claude Desktop app** -- its Code tab, which is how Claude Code is usually used on Windows -- two things must be handed to the user rather than run by you:
 
@@ -34,11 +34,11 @@ If you can't tell which you are running in, ask the user whether they started yo
 
 **On an upgrade, get the newest package first, and follow its copy of this skill.** The copy of this skill installed on the machine came with the version being replaced, so it is the older one. Before Step 1:
 
-1. Get the newest package onto this machine. Its source is the repository the user pointed you at, `https://github.com/mjoneill/data-noodler` unless their maintainer gave them another. If `~/.config/data-noodler/install-record.json` exists, its `source` is the folder this install came from: ask whether that is still the copy they keep. Otherwise ask whether they already keep a clone of it. If they do, update that one: `git -C <repo> pull --ff-only`, and if that refuses, stop and tell the user what it said. Otherwise clone it into a folder the user chooses, one that stays put (never a temporary folder): the steps after the upgrade run from it too. If they have no preference, suggest `data-noodler` in their home folder (`git clone <url> ~/data-noodler`, which makes that folder `<repo>`) and use it once they agree. If you cloned somewhere else just to read these instructions, that copy is a throwaway: from here on use the copy the user keeps or the folder they chose, cloning again there. In commands that put `<repo>` in quotes, write the folder's full path, because a `~` inside quotes does not expand. With no git, download the repository as a zip and unpack it.
+1. Get the newest package onto this machine. Its source is the repository the user pointed you at, `https://github.com/mjoneill/data-noodler` unless their maintainer gave them another. If `~/.config/data-noodler/install-record.json` exists, its `source` is the folder this install came from: ask whether that is still the copy they keep. Otherwise ask whether they already keep a clone of it. If they do, update that one: `git -C <repo> pull --ff-only`, and if that refuses, stop and tell the user what it said. Otherwise clone it into a folder the user chooses, one that stays put (never a temporary folder): the steps after the upgrade run from it too. If they have no preference, suggest `data-noodler` in their home folder (`git clone <url> ~/data-noodler`, which makes that folder `<repo>`; in PowerShell `git clone <url> "$env:USERPROFILE\data-noodler"`, because PowerShell 5.1 hands git a literal `~`) and use it once they agree. If you cloned somewhere else just to read these instructions, that copy is a throwaway: from here on use the copy the user keeps or the folder they chose, cloning again there. In commands that put `<repo>` in quotes, write the folder's full path, because a `~` inside quotes does not expand. With no git, download the repository as a zip and unpack it.
 2. Use that copy and no other. Do not search the disk for a Data Noodler folder and upgrade from what you find: an old copy installs an old version with no error. A filled-in `deployment.json` names their maintainer and where install reports go. A clone they updated in item 1 already has theirs. For a new clone, ask once whether they still have the folder they installed from last time; if they do and its `deployment.json` is filled in, copy that file into the new copy. If they don't know, carry on without it, and tell them the install report will stay on this machine until `deployment.json` names where to send it.
 3. Open `<repo>/data-noodler/skills/data-noodler-setup/SKILL.md` in that folder and follow it from here on, in place of the installed copy.
 
-`<repo>` in this document is that folder: the one that holds `README.md` and the `data-noodler/` folder.
+`<repo>` in this document is that folder: the one that holds `README.md` and the `data-noodler/` folder. On a fresh install it is the folder the package was cloned or unzipped into.
 
 **Keep notes as you go.** Step 10 asks you to write an install report, and it is required. For every step, note who ran it (you or the user), what happened, and anything you did that this document did not tell you to do. Workarounds are the most valuable thing in that report: a workaround nobody reports is a fix nobody makes, and the next install hits the same wall.
 
@@ -56,7 +56,7 @@ Any Python 3 will do; this one only reads. Add `--json` for compact output.
 
 **On Windows, use `python`.** Whether `python3` exists depends on how Python was installed: the classic python.org installer doesn't create it, the newer Python install manager does but [Python's own docs](https://docs.python.org/3/using/windows.html) say not to rely on it, and on a machine with no Python it may be the Microsoft Store placeholder, which prints nothing. `references/windows.md` has the rest.
 
-**On Windows with no Python yet** -- `python` prints nothing, or opens the Microsoft Store -- do `references/windows.md`'s "Before Step 2: a real Python" first: the user installs Python, outside the Claude app. Then run this step with the new interpreter's full path. For the per-user 3.12 install that page describes:
+**On Windows with no Python yet** -- `python` prints nothing, or opens the Microsoft Store -- do `references/windows.md`'s "First: a real Python" first: the user installs Python, outside the Claude app. Then run this step with the new interpreter's full path. For the per-user 3.12 install that page describes:
 
 ```powershell
 & "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe" "<repo>\data-noodler\installer\probe.py"
@@ -220,7 +220,7 @@ if (Test-Path "$env:USERPROFILE\.config\data-noodler\config.json") { "config alr
 
 A plain system Python -- the same one Step 2 says not to run the server on -- is deliberate and correct here. `bootstrap_config.py` uses only the standard library, and its whole job is to go *find* the interpreter `analytics-mcp` runs under, by reading the console script's shebang: the one place that always names it, whether the install came from `uv` or from `pipx`, and the reason nothing later has to guess. It does not need to run inside that interpreter. (The launchers themselves no longer need Python to read the config: they use `plutil`, which every Mac has.)
 
-It writes `oauth_client_file`, `adc_file`, `venv_python`, `properties_csv`, `analytics_mcp_bin` and `mint_script`. Read `venv_python` out of it afterwards: that is the `<venv_python>` every later step substitutes.
+It writes `oauth_client_file`, `adc_file`, `venv_python`, `properties_csv`, `analytics_mcp_bin` and `mint_script`. Read `venv_python` out of it afterwards: that is the `<venv_python>` every later step substitutes. On Windows: `(Get-Content "$env:USERPROFILE\.config\data-noodler\config.json" | ConvertFrom-Json).venv_python`.
 
 It does **not** write a `quota_project` unless `--quota-project YOUR_PROJECT_ID` is passed explicitly — both GA APIs work with no quota project header, and defaulting to a project the installing user doesn't own would require them to hold IAM there just to make GA calls succeed. Only pass the flag if the user says they own a Cloud project and want usage billed/reported against it.
 
@@ -316,14 +316,14 @@ Never leave a backup copy of a skill inside `~/.claude/skills/`. Anything there 
 On Windows:
 
 ```powershell
-& "<venv_python>" "<repo>\data-noodler\installer\install.py" --targets claude_code,claude_desktop
+& "<venv_python>" "<repo>\data-noodler\installer\install.py" --targets "claude_code,claude_desktop"
 ```
 
 This resolves the *active* Claude Desktop data directory itself. Two can exist — `Claude/` and `Claude-3p/` — and a config written to the inactive one is ignored with no error at all: no error, no warning, the tools just never appear. `install.py` prints which path it chose — read that line and confirm it looks right; if it looks wrong, `CLAUDE_USER_DATA_DIR` overrides it.
 
 Both Claude Desktop and ChatGPT.app persist their own settings into the same config files this step writes. If either application is running while registration happens, its later flush back to disk can silently drop the entries just written. The safe order is: **quit the application first, register, then reopen it** — and verify again after it reopens.
 
-**If you are running inside Claude Desktop, register Claude Desktop by handing it to the user.** Quitting Desktop ends this session, so you cannot do it yourself. Register Claude Code yourself (`--targets claude_code`), then give the user a block to paste into an ordinary terminal (on Windows, PowerShell -- not this app), with the real paths filled in. Step 1's output names the Desktop config path. On Windows:
+**If you are running inside Claude Desktop, register Claude Desktop by handing it to the user.** Quitting Desktop ends this session, so you cannot do it yourself. Register Claude Code yourself (`--targets claude_code`), then give the user a block to paste into an ordinary terminal (on Windows, PowerShell -- not this app), with the real paths filled in. Step 1's output names the Desktop config path. On Windows, Step 1 ran inside the app, where some paths resolve differently than in the user's own PowerShell window: have the user confirm the file exists there first with `Test-Path "<Desktop config path>"`, and use the path `install.py` prints (`claude_desktop: using ...`) if the two differ. On Windows:
 
 ```powershell
 # 1. Fully quit Claude Desktop: right-click its icon by the clock, then Quit.
