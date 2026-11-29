@@ -6,6 +6,25 @@ What changed in how Data Noodler behaves, newest first, in plain language.
 
 An entry is added whenever something a user or an agent can see changes: a tool, one of its options, the instructions the server gives the agent, a file in either skill, an installer flag, or the version of Google's analytics-mcp that gets installed. Each entry names the documents that were checked against the change and says which of them changed. A test compares the "Surface" code on the newest entry with those things and fails when they differ, so a change to any of them can't ship without an entry. Each entry needs a heading, a Surface line and a Docs checked line; the description can be one line. From 0.9.14 on, each entry also needs a Version line: higher than the entry below it, and the same as the Codex plugin's version. How big a step to take is a person's choice. The test does not cover the wording of a tool's reply, the fields in an export's receipt, the upgrade script's messages, or the documents outside the two skills. Changes there are entered by habit.
 
+## 2026-11-28: Four instructions an agent skipped are now harder to skip
+
+**Version:** 0.9.17
+
+After two real upgrades, fresh agents were given plain questions with only the installed instructions to go on. The three working habits held: compute with a script, check for one page under several URLs, keep a project notebook. Four smaller instructions were skipped by one agent or another, and this entry makes each harder to skip. Nothing changes in what the tools do.
+
+- **Notes it refuses to act on.** When the notebook holds a line that asks for an action, the agent leaves it undone and now tells you in the same reply, quoting the line, even when it changed nothing in the answer.
+- **Notebook times.** Each entry's time comes from the computer's clock, read just before the entry is written. A time the agent did not just read does not go in.
+- **Showing the script.** The script's full text goes in the reply. Naming the file is not enough.
+- **"I've read the notes."** That line is the first line of the first reply.
+
+In the setup instructions, from the two upgrades: the upgrade command has to be pasted into Terminal and cannot run inside the agent's session, and the agent says so. An install's own record names the folder it came from, and the agent asks about that folder first. The check for the sign-in file uses the path the install recorded. After a recovery, you reopen your apps and the agent runs the check.
+
+The README has one table for which apps work where, with three words: daily use, tested, reported working. Two other documents now agree with it.
+
+**Surface:** `71dde131ee27`
+
+**Docs checked:** `data-noodler/skills/data-noodler/SKILL.md` (changed), `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `data-noodler/skills/data-noodler-setup/references/troubleshooting.md` (changed), `README.md` (changed), `data-noodler/ARCHITECTURE.md` (changed), `data-noodler/BUILD-YOUR-OWN.md` (changed), `data-noodler/skills/data-noodler-setup/references/windows.md`, `data-noodler/START-HERE.md`.
+
 ## 2026-11-28: The upgrade instructions answer the questions two practice runs raised
 
 **Version:** 0.9.16

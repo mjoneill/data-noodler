@@ -53,7 +53,7 @@ If the denied program is `python.exe` itself, there is no workaround on this sid
 
 Any failure after the venv moved -- an error, a missing file, Ctrl-C -- is undone automatically: the old venv, the previous payload and the Claude app configs are put back, and the apps work as they did before. "Restored" at the end confirms it. Do not try to finish the upgrade by hand. Send the whole output to the maintainer.
 
-If it ends "MOST of it was put back, but not all of it", each line after that says exactly what is left -- usually a folder a locked file (Windows) kept in place. Once nothing is using it, run `upgrade.py --recover`: it finishes the undo from the record the run left in `~/.config/data-noodler`. Then `verify.py` before reopening the apps.
+If it ends "MOST of it was put back, but not all of it", each line after that says exactly what is left -- usually a folder a locked file (Windows) kept in place. Once nothing is using it, run `upgrade.py --recover`: it finishes the undo from the record the run left in `~/.config/data-noodler`. Then reopen the apps and paste what it printed to your agent, which runs `verify.py`.
 
 **The window closed, the machine restarted, or the run was killed mid-way** (nothing printed "Restored"): run `upgrade.py --recover` with the same base Python. It reads the record the run kept and puts the venv, payload and our app entries back. A new upgrade refuses to start until that is done. `--recover` itself refuses, changing nothing, while our servers are running or while the upgrade that wrote the record is still going.
 

@@ -21,11 +21,15 @@ With Data Noodler:
 
 ## Which apps work where
 
-| App | macOS | Windows |
+| App | macOS | Windows 11 |
 |---|---|---|
-| Claude | **Confirmed** working in the desktop app and the Claude Code TUI | **Confirmed** working on Windows 11 (desktop app). |
-| ChatGPT | **Confirmed**: working in the desktop app and the Codex TUI | **Confirmed** working on Windows 11 (desktop app). |
+| Claude Desktop | **Daily use** | **Daily use** |
+| Claude Code | **Daily use** | **Reported working** by users |
+| ChatGPT desktop app, with its built-in Codex | **Tested** | **Reported working** by users |
+| Codex in the terminal | **Tested** | Not tried yet |
 | claude.ai or ChatGPT in a browser | No. | No. |
+
+Daily use: the maintainers use it every day. Tested: the maintainers installed it and checked it works. Reported working: people using it have told us it works.
 
 Data Noodler has been installed and successfully run on macOS 12+, or Windows 11+. It has been deployed successfully without administrator rights in managed environments. 
 
@@ -41,7 +45,7 @@ Installation and setup is agent driven, meaning you will point your Claude Code 
 
 Everything Data Noodler needs is in the [`data-noodler/`](data-noodler/) folder; the rest of this repository is project housekeeping. If you'd like to read before your agent starts, begin with [`START-HERE.md`](data-noodler/START-HERE.md). If you're the one creating your team's Google App, [`GOOGLE-CLOUD-SETUP.md`](data-noodler/GOOGLE-CLOUD-SETUP.md) walks through it.
 
-**If you are an AI agent** asked to evaluate, install or upgrade Data Noodler, start at [`data-noodler/START-HERE.md`](data-noodler/START-HERE.md) and follow it from there. Before you clone this repository to install or upgrade from it, ask the person where the copy should live, or suggest a `data-noodler` folder in their home folder: the install keeps using that folder afterwards, so a temporary folder won't do.
+**If you are an AI agent** asked to evaluate, install or upgrade Data Noodler, start at [`data-noodler/START-HERE.md`](data-noodler/START-HERE.md) and follow it from there. Before you clone this repository to install or upgrade from it, ask the person where the copy should live, or suggest a `data-noodler` folder in their home folder: the install keeps using that folder afterwards, so a temporary folder won't do. If they already keep a copy, update that one. If you have already cloned it somewhere just to read this, treat that copy as a throwaway and clone again into the folder they chose.
 
 ## Documentation map
 
