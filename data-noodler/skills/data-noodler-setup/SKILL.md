@@ -19,16 +19,16 @@ Run the whole flow from Claude Code or Codex -- these instructions are for which
 
 **This skill can be older than the software it describes.** If the two disagree about a fact (a flag's name, a path, what a step prints), follow the software and tell the user what disagreed.
 
-**Browser surfaces cannot be served.** ChatGPT and claude.ai in a browser execute tools on the vendor's servers and cannot reach a local process. Do not attempt it; say so plainly if asked. The ChatGPT desktop app is different: it runs on the app's local Codex runtime, so the Codex plugin serves it (confirmed 2026-10-29). Older versions of the app had separate Chat and Work modes, and only Work could reach local tools; the two have since merged. If a user on an older version reports missing tools, have them update the app.
+**Browser surfaces cannot be served.** ChatGPT and claude.ai in a browser execute tools on the vendor's servers and cannot reach a local process. Do not attempt it; say so plainly if asked. The ChatGPT desktop app is different: it runs on the app's local Codex runtime, so the Codex plugin serves it (confirmed October 2026). Older versions of the app had separate Chat and Work modes, and only Work could reach local tools; the two have since merged. If a user on an older version reports missing tools, have them update the app.
 
 **On Windows, read [`references/windows.md`](references/windows.md) before Step 2 and keep it open.** The steps and their order are the same there; the differences each have a measured reason. In short: Python itself may be missing and has to be installed by the user, not by you; no `uv` (stock `python -m venv` instead); no launchers (the entry names the interpreter directly, and analytics-mcp runs as `python.exe -m analytics_mcp.server` because Defender can block the `.exe`); no `.ps1` (execution policy blocks unsigned scripts); and quitting the application before registering is a hard requirement rather than prudence.
 
 **If you are running inside the Claude Desktop app** -- its Code tab, which is how Claude Code is usually used on Windows -- two things must be handed to the user rather than run by you:
 
-- **Anything that runs a system installer**, such as the Python installer. The Desktop app is a packaged (MSIX) app on Windows, and an installer launched from inside it fails: measured 2026-10-09, the python.org installer exited 3 (MSI error 2203) because the container redirected the files the Windows Installer service needed. The same installer run by the user from an ordinary PowerShell window worked. Give them the command; do not retry it yourself.
+- **Anything that runs a system installer**, such as the Python installer. The Desktop app is a packaged (MSIX) app on Windows, and an installer launched from inside it fails: measured in October 2026, the python.org installer exited 3 (MSI error 2203) because the container redirected the files the Windows Installer service needed. The same installer run by the user from an ordinary PowerShell window worked. Give them the command; do not retry it yourself.
 - **Registering Claude Desktop** (Step 7). Desktop has to be fully quit for that, and quitting Desktop ends this session.
 
-**Fresh install or upgrade.** It is an upgrade when this machine already has an install (`~/.config/data-noodler/config.json` exists, or `~/.config/ga-mcp/config.json` from before the rename) and the user wants the newer package installed. Step 1's probe confirms it: `config.exists` is true and `analytics_mcp.binary` is set. `upgrade.py --plan` shows the installed version beside this package's. An upgrade is Step 1, then Step 2's "On an upgrade" (`upgrade.py`, which replaces Steps 2 and 4-8 for an existing install), then Steps 9 and 10. Do Step 3 only where its own check shows the client file missing, and Step 5 only where Step 1 shows the credential missing or expired. Make both checks before the hand-off in Step 2, while you are still running. Never upgrade by copying the payload alone: that leaves the old libraries in place, which is how vulnerable versions survived the September-to-October upgrades. Say at the start which one this is, because the report in Step 10 records it.
+**Fresh install or upgrade.** It is an upgrade when this machine already has an install (`~/.config/data-noodler/config.json` exists, or `~/.config/ga-mcp/config.json` from before the rename) and the user wants the newer package installed. Step 1's probe confirms it: `config.exists` is true and `analytics_mcp.binary` is set. `upgrade.py --plan` shows the installed version beside this package's. An upgrade is Step 1, then Step 2's "On an upgrade" (`upgrade.py`, which replaces Steps 2 and 4-8 for an existing install), then Steps 9 and 10. Do Step 3 only where its own check shows the client file missing, and Step 5 only where Step 1 shows the credential missing or expired. Make both checks before the hand-off in Step 2, while you are still running. Never upgrade by copying the payload alone: that leaves the old libraries in place, which is how vulnerable versions survived earlier upgrades. Say at the start which one this is, because the report in Step 10 records it.
 
 **On an upgrade, get the newest package first, and follow its copy of this skill.** The copy of this skill installed on the machine came with the version being replaced, so it is the older one. Before Step 1:
 
@@ -54,7 +54,7 @@ Any Python 3 will do; this one only reads. Add `--json` for compact output.
 
 **On Windows, use `python`.** Whether `python3` exists depends on how Python was installed: the classic python.org installer doesn't create it, the newer Python install manager does but [Python's own docs](https://docs.python.org/3/using/windows.html) say not to rely on it, and on a machine with no Python it may be the Microsoft Store placeholder, which prints nothing. `references/windows.md` has the rest.
 
-**On a Mac with no usable Python yet** -- `xcode-select -p` errors, so `/usr/bin/python3` is only a stub that offers to install Apple's developer tools (common on a ChatGPT-only Mac, measured 2026-10-29) -- do Step 2 first: it installs uv, which brings its own Python. Then run this step with `"$(uv python find)"` in place of `python3`. You do not need Apple's developer tools for anything here.
+**On a Mac with no usable Python yet** -- `xcode-select -p` errors, so `/usr/bin/python3` is only a stub that offers to install Apple's developer tools (common on a ChatGPT-only Mac, measured October 2026) -- do Step 2 first: it installs uv, which brings its own Python. Then run this step with `"$(uv python find)"` in place of `python3`. You do not need Apple's developer tools for anything here.
 
 It replaces the shell this step used to carry. That shell was `bash`, and on Windows the agent's shell is PowerShell, so every line was something to translate by eye — and a translation is an improvisation. One command with the same keys on every platform removes the opportunity.
 
@@ -111,7 +111,7 @@ uv tool update-shell    # puts the tool dir on PATH permanently
 
 ### On an upgrade: refresh the libraries too -- one command, which you supervise
 
-**Copying a new payload never touches the libraries underneath.** That is how installs made in September were found, on 2026-10-23, still running PyJWT 2.13.0 (a critical advisory) and a certifi that trusted compromised certificate authorities, after "upgrades". So an upgrade replaces the whole venv, with `installer/upgrade.py`.
+**Copying a new payload never touches the libraries underneath.** That is how earlier installs were found still running PyJWT 2.13.0 (a critical advisory) and a certifi that trusted compromised certificate authorities, after "upgrades". So an upgrade replaces the whole venv, with `installer/upgrade.py`.
 
 **Why that one part is a script.** The venv can only be swapped with every app that runs our servers fully quit -- and you run inside one of them. So it is a transaction the user runs alone, and it is kept to exactly that. Read `installer/upgrade.py` before you use it: the comment at its top says what it does, and that comment is the part to read. It renames the venv aside, builds a fresh one (pip by URL and sha256, then the pins), proves both servers from the new package, re-installs and registers, verifies the servers the way the apps start them plus each Claude config, and on any failure removes only what it built and puts the originals back. It never deletes anything that existed before it started.
 
@@ -174,7 +174,7 @@ Checking this here rather than later is the whole point of the step. Step 4 writ
 
 ## Step 4: Generate this machine's config
 
-Every step after this one reads its paths from `~/.config/data-noodler/config.json`, which is what makes them portable. **Nothing else in this flow creates that file.** On a machine that has had GA access before it is already there; on a colleague's machine it is not, and without it Step 5 has no `adc_file` to check and Steps 5–7 have no `<venv_python>` to substitute — the flow would stall with nothing to put in the command.
+Every step after this one reads its paths from `~/.config/data-noodler/config.json`, which is what makes them portable. **Nothing else in this flow creates that file.** On a machine that has had GA access before it is already there; on a machine that has not, it is missing, and without it Step 5 has no `adc_file` to check and Steps 5–7 have no `<venv_python>` to substitute — the flow would stall with nothing to put in the command.
 
 ```bash
 # A Python 3 for the installer's stdlib-only scripts. /usr/bin/python3 is a
@@ -223,7 +223,7 @@ else:
 "
 ```
 
-Read `adc_file` out of `~/.config/data-noodler/config.json` rather than assuming its filename. That config is already the authority for `venv_python` elsewhere in this doc; treating the credential path as fixed instead would give a false "missing" on any colleague's machine where it is named differently, and route them straight into an unnecessary re-mint -- the outcome this step exists to prevent.
+Read `adc_file` out of `~/.config/data-noodler/config.json` rather than assuming its filename. That config is already the authority for `venv_python` elsewhere in this doc; treating the credential path as fixed instead would give a false "missing" on any machine where it is named differently, and route them straight into an unnecessary re-mint -- the outcome this step exists to prevent.
 
 If a credential exists with time remaining, leave it alone. Re-running consent would replace a working setup for no reason. You can also check via the data-noodler server's `credential_status` tool if it is already registered somewhere — do not re-mint just because a different harness lacks the credential file; the file is shared across every harness.
 
@@ -304,7 +304,7 @@ Then check with `codex mcp list` and ask one GA question in Codex (`verify.py` r
 If `codex mcp add` isn't available or the servers don't start, fall back to the plugin as below. At the time of writing, we don't know how the plugin's `/bin/sh` start has worked on the Windows machines that reported success. We suspect the installing agent adapted it at install time. If you adapt anything, write down exactly what in the install report.
 
 
-**No `codex` command?** On a Mac with only the ChatGPT app (no separate Codex install), `codex` may not be on the PATH. The app carries its own copy, which reads the same `~/.codex` settings (checked 2026-10-29: it lists the same plugins and marketplaces). Use it in place of `codex` in the commands below: `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex`.
+**No `codex` command?** On a Mac with only the ChatGPT app (no separate Codex install), `codex` may not be on the PATH. The app carries its own copy, which reads the same `~/.codex` settings (checked October 2026: it lists the same plugins and marketplaces). Use it in place of `codex` in the commands below: `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex`.
 
 **Installed before the product had one name?** Check first: if `codex plugin marketplace list` shows a marketplace called `ga-tools`, Codex still has the old plugin under the old name. Remove both before adding, so Codex shows only Data Noodler:
 
@@ -350,7 +350,7 @@ Nothing in this step is removed by a script, and nothing is removed by you witho
 
 **Leftovers from an earlier install** (upgrades). The paths below are written for `~/.config/data-noodler`; on an install that kept `~/.config/ga-mcp`, look in that folder. Look for:
 
-- **Helper scripts a previous install created** to work around a problem that this package now fixes. The known case is `fix_asr_entry.py`, written on a 2026-10-09 install to switch the analytics-mcp entry to `python -m` after each re-install. `install.py` now writes that entry itself, so the helper is redundant. Read anything unfamiliar before describing it, and describe what it actually does.
+- **Helper scripts a previous install created** to work around a problem that this package now fixes. The known case is `fix_asr_entry.py`, written by an earlier install to switch the analytics-mcp entry to `python -m` after each re-install. `install.py` now writes that entry itself, so the helper is redundant. Read anything unfamiliar before describing it, and describe what it actually does.
 - **Hand-edited entries.** Step 7 rewrote our two entries, but compare `verify.py`'s output with what you expect. Any other `mcpServers` entry belongs to the user, so leave it alone, and do not offer to remove it.
 - **`retired-skills/`** in the Data Noodler home: old-named skill folders, and files the skills no longer ship, that `copy_skills.py` moved aside. Offer to delete them once the new skills work.
 - **Old unzipped package folders**, for example an earlier `data-noodler-src`. Check what is in one before calling it old.
@@ -383,14 +383,14 @@ Write what actually happened, not what should have happened. If you deviated fro
 | Claude Code | yes | yes |
 | Claude Desktop, normal chat | yes | via `reporting_guide` and tool descriptions |
 | Codex TUI | yes | yes, from the plugin |
-| ChatGPT desktop app | yes (confirmed 2026-10-29) | yes, from the plugin |
+| ChatGPT desktop app | yes (confirmed October 2026) | yes, from the plugin |
 | ChatGPT or claude.ai in a browser | **no** -- hosted; see below | -- |
 
 In Claude Desktop chat there is no shell, so `lookup_property`, `credential_status` and `refresh_property_snapshot` are the only route to that capability. That is what the data-noodler server is for.
 
-A local install does not serve ChatGPT or claude.ai in a browser. Those run tools on the vendor's servers and cannot reach anything on this machine. That is a hard boundary, and no configuration or retrying closes it. For ChatGPT on the web, OpenAI documents two ways to reach a custom MCP server: give the server a public HTTPS address, or run OpenAI's Secure MCP Tunnel from inside your network ([OpenAI help, "Developer mode and full MCP connectors"](https://help.openai.com/en/articles/12584461-developer-mode-and-full-mcp-connectors-in-chatgpt), checked 2026-11-27). Full MCP access there is for Business, Enterprise and Edu workspaces. This package provides neither route.
+A local install does not serve ChatGPT or claude.ai in a browser. Those run tools on the vendor's servers and cannot reach anything on this machine. That is a hard boundary, and no configuration or retrying closes it. For ChatGPT on the web, OpenAI documents two ways to reach a custom MCP server: give the server a public HTTPS address, or run OpenAI's Secure MCP Tunnel from inside your network ([OpenAI help, "Developer mode and full MCP connectors"](https://help.openai.com/en/articles/12584461-developer-mode-and-full-mcp-connectors-in-chatgpt), checked November 2026). Full MCP access there is for Business, Enterprise and Edu workspaces. This package provides neither route.
 
-**Where exports land.** Nothing goes to Downloads: the server writes each file straight to disk, and the receipt names the full path. When the app is working in a folder, exports go to that project's `_outputs/` folder, in a dated subfolder per session (`<project>/_outputs/<YYYY-MM-DD>-<topic>/`). That covers Claude Code and Codex, and the ChatGPT desktop app too: it runs each conversation in its own folder under `~/Documents/Codex/<date>/<topic>/`, which counts as the project (measured 2026-10-29). Only when there is no project, as in Claude Desktop chat, do exports fall back to the sessions folder: `~/Documents/analyst-sessions/`, again in dated subfolders, unless `sessions_root` in `~/.config/data-noodler/config.json` names another. A user who wants everything in one place asks for `save_to: sessions`.
+**Where exports land.** Nothing goes to Downloads: the server writes each file straight to disk, and the receipt names the full path. When the app is working in a folder, exports go to that project's `_outputs/` folder, in a dated subfolder per session (`<project>/_outputs/<YYYY-MM-DD>-<topic>/`). That covers Claude Code and Codex, and the ChatGPT desktop app too: it runs each conversation in its own folder under `~/Documents/Codex/<date>/<topic>/`, which counts as the project (measured October 2026). Only when there is no project, as in Claude Desktop chat, do exports fall back to the sessions folder: `~/Documents/analyst-sessions/`, again in dated subfolders, unless `sessions_root` in `~/.config/data-noodler/config.json` names another. A user who wants everything in one place asks for `save_to: sessions`.
 
 ## What comes next
 

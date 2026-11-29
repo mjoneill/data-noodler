@@ -1,5 +1,5 @@
 {
-  "version": "0.9.22",
-  "sha256": "1d744c182766b8566c2563217fcad47402fc813b5a56e219bbca4be3740f1216",
+  "version": "0.9.23",
+  "sha256": "7fe34750689ec882d173612faffcee9fbdd33753e0524c394cd51883afbe63bb",
   "recorded_from": "the repo at the temporary-folder warning, 2026-11-29 (only plugin.json changed inside the plugin since 0.9.20)"
 }

@@ -6,7 +6,7 @@ This is a design brief for building a similar system yourself. (To install Data 
 
 What gets built: the ability to ask a desktop AI app questions about your Google Analytics 4 and Search Console data, answered from live data, and to export full results to files. It runs on each person's own machine, under their own Google account, read-only, with no administrator rights and no server to host.
 
-The design is in daily use on macOS in Claude Code and Claude Desktop, and on Windows 11, without administrator rights, in Claude Desktop. It is tested on macOS in Codex and the ChatGPT desktop app. Users report it working on Windows 11 in the ChatGPT desktop app, including its built-in Codex, and in Claude Code. Codex in the terminal hasn't been tried on Windows yet. If you try either, [let us know](../README.md#feedback). It went through two redesigns, several reviews and installs on other people's machines. Most of this document is what those installs taught.
+The design is in daily use on macOS in Claude Code and Claude Desktop, and on Windows 11, without administrator rights, in Claude Desktop. It is tested on macOS in Codex and the ChatGPT desktop app. Users report it working on Windows 11 in the ChatGPT desktop app, including its built-in Codex, and in Claude Code. Codex in the terminal hasn't been tried on Windows yet. If you try either, [let us know](../README.md#feedback). Most of this document is what installs on machines other than the one that built it taught.
 
 ---
 
@@ -201,7 +201,7 @@ About 25 tools across two servers is fine. Above that, tool-selection reliabilit
 
 ## 4. The installer: the agent finds things, tested code writes them
 
-Two installs on other people's machines taught the central lesson: **every failure was discovery** (where Python is, which config folder an app actually reads, what security policy blocks). **No failure was a write**: merging a JSON entry or copying a folder works the same everywhere. So:
+Installs on machines other than the one that built it taught the central lesson: **every failure was discovery** (where Python is, which config folder an app actually reads, what security policy blocks). **No failure was a write**: merging a JSON entry or copying a folder works the same everywhere. So:
 
 - **The agent does discovery**, helped by one read-only `probe` script that reports facts (Python versions, app config locations, what's already registered, dependency versions). An agent re-reads the machine each time. Code only records what was true when it was written.
 - **Every write goes through tested scripts**: `bootstrap_config` (write `config.json` from discovered paths, never overwrite an existing one), `install` (copy the payload, register each app), `register` (one adapter per app). The agent runs them and doesn't reproduce their steps by hand.
@@ -223,7 +223,7 @@ Per-app registration notes:
 
 ---
 
-## 5. Windows differences (measured on managed machines, no admin)
+## 5. Windows differences (measured on managed machines without administrator rights)
 
 - **Python first, installed by the user** from an ordinary PowerShell window or File Explorer. The `python.exe` in `WindowsApps` is a Store stub. An installer started from inside the Store version of Claude Desktop fails, because the app container redirects `AppData` writes where Windows Installer can't see them. Afterwards, name the new interpreter by full path.
 - **No uv, no launchers, no `.ps1` scripts.** Stock `python -m venv`. Execution policy blocks unsigned PowerShell scripts.
@@ -285,7 +285,7 @@ Each step ends verified before the next begins.
 5. Register in each app, then restart it and ask a real question.
 6. Exports with receipts and the destination rules. Pure functions, testable without network.
 7. Search Console tools, tested against captured, sanitized real responses.
-8. The setup skill. Then **install on someone else's machine** and budget for it to find real bugs. Ours found five on the first foreign install, every one invisible on the machine that built it. Ask specifically: what does the author's machine have that a fresh one doesn't?
+8. The setup skill. Then **install on someone else's machine** and budget for it to find real bugs, ones invisible on the machine that built it. Ask specifically: what does the author's machine have that a fresh one doesn't?
 
 Testing discipline that paid off: every test must be able to fail (break the component and confirm the test catches it). For docs, test that every path a documented command references actually exists. Run tests with the venv's interpreter, because the system Python can't import `mcp` and produces errors that look like broken code.
 

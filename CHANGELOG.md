@@ -6,6 +6,16 @@ What changed in how Data Noodler behaves, newest first, in plain language.
 
 An entry is added whenever something a user or an agent can see changes: a tool, one of its options, the instructions the server gives the agent, a file in either skill, an installer flag, or the version of Google's analytics-mcp that gets installed. Each entry names the documents that were checked against the change and says which of them changed. A test compares the "Surface" code on the newest entry with those things and fails when they differ, so a change to any of them can't ship without an entry. Each entry needs a heading, a Surface line and a Docs checked line; the description can be one line. From 0.9.14 on, each entry also needs a Version line: higher than the entry below it, and the same as the Codex plugin's version. How big a step to take is a person's choice. The test does not cover the wording of a tool's reply, the fields in an export's receipt, the upgrade script's messages, or the documents outside the two skills. Changes there are entered by habit.
 
+## 2026-11-29: The Windows and setup pages say what is confirmed, without the dates
+
+**Version:** 0.9.23
+
+The Windows reference, the troubleshooting page, the install-report template and the setup skill now state what is confirmed and under which conditions: Windows 11, no administrator rights, a machine that starts with no Python. An observation about other software (Microsoft Defender, the python.org installer, the ChatGPT app, Codex) carries the month it was made. The Windows page's two "Confirmed" sections are one list. No command, path, flag or instruction changes.
+
+**Surface:** `ee6890b8c0b0`
+
+**Docs checked:** `data-noodler/skills/data-noodler-setup/references/windows.md` (changed), `data-noodler/skills/data-noodler-setup/references/troubleshooting.md` (changed), `data-noodler/skills/data-noodler-setup/references/install-report.md` (changed), `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `data-noodler/BUILD-YOUR-OWN.md` (changed), `README.md`, `data-noodler/START-HERE.md`.
+
 ## 2026-11-29: The examples use different made-up sites
 
 **Version:** 0.9.22

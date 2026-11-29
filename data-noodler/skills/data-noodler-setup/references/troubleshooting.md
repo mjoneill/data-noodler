@@ -28,13 +28,13 @@ Do not confuse it with the warning that *is* expected: "Google hasn't verified t
 
 Fix: the user asks the project's maintainer for exactly this — *"please add `<the Google account address I sign in with>` to the Test users list for the Data Noodler Cloud project, under Google Auth Platform → Audience → Test users."* The address must be the same account that holds the GA access they want to read. It is one action per person, ever: not per install, not per machine, not per weekly renewal. Once it is done, re-run the consent command. The maintainer's side of this is in the Troubleshooting section of `GOOGLE-CLOUD-SETUP.md`, in the package's `data-noodler/` folder.
 
-Re-running `mint_adc.py`, regenerating `config.json`, reinstalling the payload and re-registering the harnesses all cannot help, and each one costs time that looks like progress. The list caps at **100 test users**, which is also the ceiling on how many colleagues this setup can serve in Testing status.
+Re-running `mint_adc.py`, regenerating `config.json`, reinstalling the payload and re-registering the harnesses all cannot help, and each one costs time that looks like progress. The list caps at **100 test users**, which is also the ceiling on how many people this setup can serve in Testing status.
 
 ## Access is denied on Windows
 
 `verify.py` prints `FAIL analytics-mcp: PermissionError: [WinError 5] Access is denied`, usually followed by a `why:` line. The file's ACL gives the user full control, and even reading it fails.
 
-**The cause is Microsoft Defender, and icacls can't fix it.** It is Defender's Attack Surface Reduction rule `01443614-CD74-433A-B99E-2ECDC07BFC25`, which blocks programs that have not been seen on enough other machines. pip generates `venv\Scripts\analytics-mcp.exe` on each machine, so it always fails that check wherever that rule is enforced. Measured on a managed machine 2026-10-09; the 2026-10-05 machine connected through the same `.exe`, so it varies by machine and by how it's managed, and can change when the machine's policy is updated.
+**The cause is Microsoft Defender, and icacls can't fix it.** It is Defender's Attack Surface Reduction rule `01443614-CD74-433A-B99E-2ECDC07BFC25`, which blocks programs that have not been seen on enough other machines. pip generates `venv\Scripts\analytics-mcp.exe` on each machine, so it always fails that check wherever that rule is enforced. Measured on a managed machine in October 2026; another machine connected through the same `.exe`, so it varies by machine and by how it's managed, and can change when the machine's policy is updated.
 
 Confirm (PowerShell):
 
@@ -175,4 +175,4 @@ ollama launch codex --config --model <a local model from `ollama list`>
 
 `--model` will likely become Codex's default model. If you want a different default, set `model = "..."` in `~/.codex/config.toml` afterwards.
 
-We'd avoid hand-editing the missing field into the snapshot: the values belong to Codex, and Ollama overwrites the file on its next run anyway. Found 2026-10-06 on Codex 0.147 with Ollama 0.34.2.
+We'd avoid hand-editing the missing field into the snapshot: the values belong to Codex, and Ollama overwrites the file on its next run anyway. Seen in October 2026 on Codex 0.147 with Ollama 0.34.2.

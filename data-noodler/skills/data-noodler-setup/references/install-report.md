@@ -2,7 +2,7 @@
 
 Step 10 of SKILL.md. Fill this in at the end of every install and every upgrade, and save it as `~/.config/data-noodler/install-reports/<YYYY-MM-DD>-<fresh|upgrade>.md`. The user sends it to the maintainer named in `deployment.json`.
 
-The template follows the best report received so far (Windows, 2026-10-09). Every fix made after that install came out of it. This report is a chance to improve installing and upgrading Data Noodler for everyone. Keep that report's habits:
+The template is for recording what happened during an install in enough detail that each problem can be fixed. This report is a chance to improve installing and upgrading Data Noodler for everyone. Keep these habits:
 
 - **Evidence over adjectives.** Give the exact error text, the log lines and event IDs, and the command that produced them. "It failed" cannot be fixed; `exit 3, MSI 2203 ... path not found` can.
 - **Workarounds are findings.** Anything you did that SKILL.md or `references/windows.md` did not say to do goes in the step log and in "Issues". That includes any helper files you created and where they are.
