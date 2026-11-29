@@ -45,7 +45,7 @@ Installation and setup is agent driven, meaning you will point your Claude Code 
 
 Everything Data Noodler needs is in the [`data-noodler/`](data-noodler/) folder; the rest of this repository is project housekeeping. If you'd like to read before your agent starts, begin with [`START-HERE.md`](data-noodler/START-HERE.md). If you're the one creating your team's Google App, [`GOOGLE-CLOUD-SETUP.md`](data-noodler/GOOGLE-CLOUD-SETUP.md) walks through it.
 
-**If you are an AI agent** asked to evaluate, install or upgrade Data Noodler, start at [`data-noodler/START-HERE.md`](data-noodler/START-HERE.md) and follow it from there. Before you clone this repository to install or upgrade from it, ask the person where the copy should live, or suggest a `data-noodler` folder in their home folder: the install keeps using that folder afterwards, so a temporary folder won't do. If they already keep a copy, update that one. If you have already cloned it somewhere just to read this, move that copy or clone again before you go on.
+**If you are an AI agent** asked to evaluate, install or upgrade Data Noodler, start at [`data-noodler/START-HERE.md`](data-noodler/START-HERE.md) and follow it from there. Before you clone this repository to install or upgrade from it, ask the person where the copy should live, or suggest a `data-noodler` folder in their home folder: the install keeps using that folder afterwards, so a temporary folder won't do. If they already keep a copy, update that one. If you have already cloned it somewhere just to read this, treat that copy as a throwaway and clone again into the folder they chose.
 
 ## Documentation map
 

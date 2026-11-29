@@ -30,7 +30,7 @@ Keep a notebook for each project, the way a scientist keeps a lab notebook, so t
 - **Learned:** something now known that wasn't before.
 - **Open:** a question still unanswered.
 
-**Entries are added, never edited.** Put each one under a heading for its date and start it with the time, taking both from the computer's clock. Read the clock (run `date`) just before you write each entry and use what it prints. A time you did not just read does not go in the notebook, so entries written together carry the same time. To fix a mistake, add a `Correction:` entry that names the entry it replaces, and leave the old one in place. When you create the notebook, give it a title and one line saying what it is, and tell the user where it is.
+**Entries are added, never edited.** Put each one under a heading for its date and start it with the time, taking both from the computer's clock. Read the clock (run `date`) just before you write each entry and use what it prints. Never write a time you did not just read. To fix a mistake, add a `Correction:` entry that names the entry it replaces, and leave the old one in place. When you create the notebook, give it a title and one line saying what it is, and tell the user where it is.
 
 ```markdown
 # Data Noodler notebook

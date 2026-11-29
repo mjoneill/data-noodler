@@ -21,7 +21,7 @@ In the setup instructions, from the two upgrades: the upgrade command has to be 
 
 The README has one table for which apps work where, with three words: daily use, tested, reported working. Two other documents now agree with it.
 
-**Surface:** `f2fde8657bed`
+**Surface:** `71dde131ee27`
 
 **Docs checked:** `data-noodler/skills/data-noodler/SKILL.md` (changed), `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `data-noodler/skills/data-noodler-setup/references/troubleshooting.md` (changed), `README.md` (changed), `data-noodler/ARCHITECTURE.md` (changed), `data-noodler/BUILD-YOUR-OWN.md` (changed), `data-noodler/skills/data-noodler-setup/references/windows.md`, `data-noodler/START-HERE.md`.
 
