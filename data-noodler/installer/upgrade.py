@@ -136,6 +136,46 @@ def base_python_for(venv_dir, platform=None):
     return None
 
 
+def old_copies(ga_home, venv_dir):
+    """Earlier copies the setup skill's Step 9 offers to remove: payload
+    folders install.py kept (<name>.ga-old-<stamp>, including the server
+    folder's old name), folders a rolled-back upgrade moved aside
+    (<name>.failed-<stamp>), and previous venvs (<venv name>.old-<stamp>, in
+    the home or beside the venv when that is on another disk). Sorted."""
+    found = set()
+    for name in PAYLOAD + ("companion",):
+        found.update(glob.glob(os.path.join(ga_home, name + ".ga-old-*")))
+    found.update(glob.glob(os.path.join(ga_home, "*.failed-*")))
+    venv_name = os.path.basename(os.path.normpath(venv_dir))
+    found.update(glob.glob(os.path.join(ga_home, venv_name + ".old-*")))
+    found.update(glob.glob(os.path.normpath(venv_dir) + ".old-*"))
+    return sorted(p for p in found if os.path.isdir(p)
+                  and not os.path.islink(p))
+
+
+def tree_bytes(paths):
+    """Bytes in every file under each path. Links are counted, not followed."""
+    total = 0
+    for top in paths:
+        for root, _dirs, files in os.walk(top):
+            for f in files:
+                try:
+                    total += os.lstat(os.path.join(root, f)).st_size
+                except OSError:
+                    pass
+    return total
+
+
+def old_copies_line(ga_home, venv_dir):
+    copies = old_copies(ga_home, venv_dir)
+    if not copies:
+        return "none"
+    mb = tree_bytes(copies) / (1024 * 1024)
+    return (f"{len(copies)} earlier cop{'y' if len(copies) == 1 else 'ies'}, "
+            f"{mb:.1f} MB, in {ga_home} -- the setup skill's Step 9 offers "
+            "to remove them")
+
+
 def venv_python_version(venv_dir):
     """The Python version the venv was built from, as its pyvenv.cfg says
     (`version`, or `version_info` from uv). None when it can't be read."""
@@ -529,6 +569,10 @@ def preflight(plan, config_paths, running=None, table=None):
 
     add(True, "venv", f"{plan.venv_dir} (a virtual environment)")
     add(None, "version", version_line(plan))
+    try:
+        add(None, "old copies", old_copies_line(plan.ga_home, plan.venv_dir))
+    except OSError as exc:
+        add(None, "old copies", f"could not be counted ({exc})")
 
     base = plan.base_python
     version = ""
@@ -1298,6 +1342,13 @@ def upgrade(plan, config_paths, log=print, running=None,
         + (", and in every registered Claude app." if verified else "."))
     log(f"The previous venv is still at {plan.old_venv}. Nothing uses it; "
         "it is only the undo. Your agent will offer to delete it.")
+    # Removing old copies is an offer that is easy to put off, so they pile
+    # up; a count and a size make the offer concrete. Never fatal here.
+    try:
+        log(f"Earlier copies kept: {old_copies_line(plan.ga_home, plan.venv_dir)}"
+            ", counting the one this upgrade just kept.")
+    except Exception:                         # noqa: BLE001
+        pass
     log("Now reopen your apps and tell your agent the upgrade finished -- "
         "it refreshes the Codex plugin and the Claude Code skills next.")
     # The reopened session has the old skill until copy_skills.py runs, and
