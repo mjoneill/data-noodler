@@ -10,9 +10,9 @@ An entry is added whenever something a user or an agent can see changes: a tool,
 
 **Version:** 0.9.30
 
-The Codex plugin starts its servers through `/bin/sh`, which native Windows doesn't have, and a plugin's servers take their start command from the plugin. On Windows the install now gives the installed plugin an empty server list, so the plugin carries only the skill, and `install.py --targets codex` prints the two `codex mcp add` commands for this machine, with the same interpreter, script and environment the Claude apps get there. The setup skill has the agent run them, then add the plugin for the skill. A machine that already added the plugin keeps the old servers until the plugin is refreshed. On a Mac nothing changes. Not yet tried on a Windows machine.
+The Codex plugin starts its servers through `/bin/sh`, which native Windows doesn't have, and a plugin's servers take their start command from the plugin. On Windows the install now gives the installed plugin an empty server list, so the plugin carries only the skill, and `install.py --codex-commands` prints (changing nothing) the two `codex mcp add` commands for this machine, with the same interpreter, script and environment the Claude apps get there. The setup skill has the agent run them, then add the plugin for the skill. A machine that already added the plugin keeps the old servers until the plugin is refreshed. On a Mac nothing changes. Not yet tried on a Windows machine.
 
-**Surface:** `8be1d8063deb`
+**Surface:** `4a31d7deecfc`
 
 **Docs checked:** `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `data-noodler/skills/data-noodler-setup/references/windows.md` (changed), `data-noodler/BUILD-YOUR-OWN.md` (changed), `data-noodler/ARCHITECTURE.md`, `data-noodler/skills/data-noodler-setup/references/troubleshooting.md`, `README.md`.
 

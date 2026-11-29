@@ -492,7 +492,8 @@ def print_codex_commands(entries, platform=None, find=None):
 
     Printed, never run: the agent runs them with the user, so a refusal from
     Codex is read where it happens. Elsewhere Codex gets the servers from its
-    plugin and there is nothing to print.
+    plugin and there is nothing to print. Each line starts with `& `, because
+    PowerShell reads a line that starts with a quoted path as an expression.
     """
     platform = sys.platform if platform is None else platform
     if not platform.startswith("win"):
@@ -505,7 +506,7 @@ def print_codex_commands(entries, platform=None, find=None):
         return
     print("codex: run each of these, then `codex mcp list`:")
     for argv in register.codex_add_commands(codex, entries):
-        print("  " + subprocess.list2cmdline(argv))
+        print("  & " + subprocess.list2cmdline(argv))
 
 
 def main():
@@ -515,10 +516,12 @@ def main():
     ap.add_argument("--home", "--ga-home", dest="ga_home",
                     default=home_mod.default_home())
     ap.add_argument("--targets", default="claude_code,claude_desktop",
-                    help="comma-separated: claude_code, claude_desktop, "
-                         "codex (Windows only: prints its commands)")
+                    help="comma-separated: claude_code, claude_desktop")
     ap.add_argument("--payload-only", action="store_true",
                     help="copy files but register nothing")
+    ap.add_argument("--codex-commands", action="store_true",
+                    help="print the commands that add both servers to Codex "
+                         "on Windows, change nothing, and exit")
     ap.add_argument("--dry-run", action="store_true",
                     help="print every path that would be touched, change "
                          "nothing, and exit")
@@ -527,6 +530,14 @@ def main():
     # C:\\Users\\x/.config/data-noodler. normpath settles it on every platform.
     args.ga_home = os.path.normpath(os.path.expanduser(args.ga_home))
     report_targets = [t.strip() for t in args.targets.split(",") if t.strip()]
+
+    if args.codex_commands:
+        try:
+            print_codex_commands(register.server_entries(
+                args.ga_home, **registration_inputs()))
+        except (InstallError, register.RegisterError) as exc:
+            raise SystemExit(str(exc))
+        return 0
 
     if args.dry_run:
         try:
@@ -573,9 +584,6 @@ def main():
     targets = [t.strip() for t in args.targets.split(",") if t.strip()]
 
     for target in targets:
-        if target == "codex":
-            print_codex_commands(entries)
-            continue
         try:
             path = config_path_for(target)
         except InstallError as exc:

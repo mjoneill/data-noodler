@@ -25,7 +25,7 @@ import register  # noqa: E402
 DN_HOME = r"C:\Users\example\.config\data-noodler"
 VENV_PY = r"C:\Users\example\.config\data-noodler\venv\Scripts\python.exe"
 ADC = r"C:\Users\example\.config\gcloud\data-noodler-credential.json"
-CODEX = r"C:\Users\example\AppData\Roaming\npm\codex.cmd"
+CODEX = r"C:\Users\Pat Example\AppData\Roaming\npm\codex.cmd"
 
 
 def windows_entries():
@@ -67,7 +67,12 @@ class TestTheCodexCommands(unittest.TestCase):
             install.print_codex_commands(self.entries, platform="win32",
                                          find=lambda p: (CODEX, "path"))
         self.assertIn("codex mcp list", out.getvalue())
-        self.assertEqual(out.getvalue().count(" mcp add "), 2)
+        lines = [l for l in out.getvalue().splitlines() if " mcp add " in l]
+        self.assertEqual(len(lines), 2)
+        for line in lines:
+            # PowerShell reads a line starting with a quoted path as an
+            # expression; the call operator makes it a command.
+            self.assertTrue(line.strip().startswith('& "C:\\Users\\Pat Example'), line)
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             install.print_codex_commands(self.entries, platform="darwin",
@@ -116,6 +121,17 @@ class TestTheInstalledPluginOnWindows(unittest.TestCase):
             shipped = json.load(f)
         self.assertEqual(set(shipped["mcpServers"]), {"analytics-mcp", "data-noodler"})
 
+    def test_printing_the_commands_installs_nothing(self):
+        import subprocess as sp
+        with tempfile.TemporaryDirectory() as home:
+            ga_home = os.path.join(home, ".config", "data-noodler")
+            r = sp.run([sys.executable, "-I", os.path.join(ROOT, "installer", "install.py"),
+                        "--home", ga_home, "--codex-commands"],
+                       capture_output=True, text=True, timeout=60,
+                       env=dict(os.environ, HOME=home, USERPROFILE=home))
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertFalse(os.path.exists(ga_home), "the payload was installed")
+
 
 class TestTheSkillSaysSo(unittest.TestCase):
 
@@ -123,7 +139,7 @@ class TestTheSkillSaysSo(unittest.TestCase):
         with open(os.path.join(ROOT, "skills", "data-noodler-setup", "SKILL.md"),
                   encoding="utf-8") as f:
             skill = " ".join(f.read().split())
-        self.assertIn("install.py\" --targets codex", skill)
+        self.assertIn("install.py\" --codex-commands", skill)
         self.assertIn("empty server list", skill)
         self.assertNotIn("try `codex mcp add` first", skill)
 

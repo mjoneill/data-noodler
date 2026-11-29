@@ -374,7 +374,7 @@ On macOS the same block runs in Terminal, after quitting Claude with Cmd-Q. `ver
 **On Windows, Codex gets its servers directly.** The plugin starts its servers through `/bin/sh`, which native Windows doesn't have, so on Windows the install gives the installed plugin an empty server list and the plugin carries only the skill. Add the servers with the commands the installer prints for this machine, with its full paths:
 
 ```powershell
-& "<venv_python>" "<repo>\data-noodler\installer\install.py" --targets codex
+& "<venv_python>" "<repo>\data-noodler\installer\install.py" --codex-commands
 ```
 
 Run each `codex mcp add` line it prints, then `codex mcp list`, and ask one GA question in Codex (`verify.py` reads Claude's configs only). Then add the plugin as below for the skill. If this machine already had the plugin from an earlier version, Codex keeps that copy's servers until the plugin is refreshed ("After" item 2). This hasn't been tried on a Windows machine yet: record in the install report what you ran and what happened.
