@@ -223,7 +223,7 @@ Per-app registration notes:
 
 ---
 
-## 5. Windows differences (measured without administrator rights)
+## 5. Windows differences (measured on managed machines without administrator rights)
 
 - **Python first, installed by the user** from an ordinary PowerShell window or File Explorer. The `python.exe` in `WindowsApps` is a Store stub. An installer started from inside the Store version of Claude Desktop fails, because the app container redirects `AppData` writes where Windows Installer can't see them. Afterwards, name the new interpreter by full path.
 - **No uv, no launchers, no `.ps1` scripts.** Stock `python -m venv`. Execution policy blocks unsigned PowerShell scripts.

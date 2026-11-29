@@ -42,7 +42,7 @@ Then **name the new interpreter by its full path** when creating the venv. A per
 
 `uv` exists in the macOS path for exactly one reason: macOS ships Python 3.9.6 and `analytics-mcp` needs 3.10+. That reason does not apply to a Windows machine with a modern Python already installed.
 
-On the machine measured, `uv` was absent, `pipx` was absent, and software installs needed an administrator. Python 3.12 and `pip` were present, and `python` ran that Python. So (if `python` might be the Store stub, use the interpreter's full path, as above):
+On one machine measured, `uv` was absent, `pipx` was absent, and software installs needed an administrator. Python 3.12 and `pip` were present, and `python` ran that Python. So (if `python` might be the Store stub, use the interpreter's full path, as above):
 
 ```powershell
 python -m venv "$env:USERPROFILE\.config\data-noodler\venv"
@@ -78,11 +78,11 @@ Run `upgrade.py --plan` first (read-only) and use the `base python` it prints if
 
 They were not ported, and the alternatives were rejected for measured reasons:
 
-- **A `.ps1` launcher** — execution policy on the machine measured is `RemoteSigned`, which blocks an unsigned script that arrived in a zip.
+- **A `.ps1` launcher** — the execution policy measured was `RemoteSigned`, which blocks an unsigned script that arrived in a zip.
 - **A `.cmd` launcher** — batch is poor at reading JSON, and quoting gets hazardous with real paths on that machine, e.g. `C:\Users\<user>\OneDrive - Example Org\Documents\...`.
 - **Git Bash** — present on the machine, and a trap. It would run the existing `/bin/sh` launchers, so testing one there appears to work. But Claude Desktop spawns MCP servers **natively through Windows, without Git Bash**, so a launcher that runs under Git Bash tells you nothing about whether Desktop can start it. Do not let a passing test in Claude Code be read as proof.
 
-Instead the registered entry names the interpreter directly. This shape was **observed connecting** before it was written down: reconnaissance registered it through `claude mcp add` and Claude Code reported ✓ Connected.
+Instead the registered entry names the interpreter directly. This shape was **observed connecting** before it was written down: it was registered through `claude mcp add` and Claude Code reported ✓ Connected.
 
 ```json
 "data-noodler": {
@@ -168,7 +168,7 @@ Python's `json.dump` through this package is fine — every file it opens now na
 
 `~/.config/data-noodler` is not idiomatic Windows — `%LOCALAPPDATA%` would be — but it is deliberate. data-noodler's config loader and the export denylist both encode that path already, and one fewer divergence between platforms is worth more than matching convention. Do not "fix" it.
 
-Only one Claude data directory was found on the machine measured, with no `Claude-3p` variant. The macOS ambiguity does not appear to exist there, though the code still handles it.
+Only one Claude data directory was found where this was measured, with no `Claude-3p` variant. The macOS ambiguity does not appear to exist there, though the code still handles it.
 
 ## Confirmed on Windows 11 without administrator rights
 

@@ -12,7 +12,7 @@ An entry is added whenever something a user or an agent can see changes: a tool,
 
 The Windows reference, the troubleshooting page, the install-report template and the setup skill now state what is confirmed and under which conditions: Windows 11, no administrator rights, a machine that starts with no Python. An observation about other software (Microsoft Defender, the python.org installer, the ChatGPT app, Codex) carries the month it was made. The Windows page's two "Confirmed" sections are one list. No command, path, flag or instruction changes.
 
-**Surface:** `104343e0e929`
+**Surface:** `ee6890b8c0b0`
 
 **Docs checked:** `data-noodler/skills/data-noodler-setup/references/windows.md` (changed), `data-noodler/skills/data-noodler-setup/references/troubleshooting.md` (changed), `data-noodler/skills/data-noodler-setup/references/install-report.md` (changed), `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `data-noodler/BUILD-YOUR-OWN.md` (changed), `README.md`, `data-noodler/START-HERE.md`.
 

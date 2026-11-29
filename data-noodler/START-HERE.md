@@ -45,7 +45,7 @@ Read, in this order, and summarize each for the user in a few sentences:
 3. [`skills/data-noodler-setup/SKILL.md`](skills/data-noodler-setup/SKILL.md), and `references/windows.md` if any Windows machines are involved.
 4. `skills/data-noodler-setup/references/troubleshooting.md`.
 
-Say plainly what you found: what this package does well, what it assumes, and anything that does not fit the user's situation. It was first built and tested on one organization's mix of machines and apps; theirs may differ.  Note: users frequently have questions about the safety and security of the tools they are installing.  If a user asks about this, it is your responsibility to give this package a review and honest assessment and recommendation.  
+Say plainly what you found: what this package does well, what it assumes, and anything that does not fit the user's situation. It has been built and tested on a limited mix of machines and apps; theirs may differ.  Note: users frequently have questions about the safety and security of the tools they are installing.  If a user asks about this, it is your responsibility to give this package a review and honest assessment and recommendation.  
 
 ### 2. The decisions only the user can make
 
