@@ -125,6 +125,14 @@ def _made_at(path):
     return datetime.datetime.fromtimestamp(os.path.getmtime(path))
 
 
+def payload_rollback_patterns(ga_home):
+    """Glob patterns for the payload rollbacks install_payload keeps
+    (<dir>.ga-old-<stamp>), the server folder's old name included. The one
+    list both the backup report and upgrade.py's old-copies count read."""
+    return [os.path.join(ga_home, f"{name}.ga-old-*")
+            for name in PAYLOAD + LEGACY_PAYLOAD]
+
+
 def find_backups(ga_home, config_paths):
     """Every backup this package has left, oldest first. Read-only.
 
@@ -136,8 +144,7 @@ def find_backups(ga_home, config_paths):
     business of removing something like that via script." The installer used
     to prune payload rollbacks to the three most recent; that code is gone.
     """
-    patterns = [os.path.join(ga_home, f"{name}.ga-old-*")
-                for name in PAYLOAD + LEGACY_PAYLOAD]
+    patterns = payload_rollback_patterns(ga_home)
     patterns.append(os.path.join(ga_home, "config.json.ga-backup-*"))
     for path in config_paths or []:
         if path:
