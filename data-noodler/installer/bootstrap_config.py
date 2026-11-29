@@ -37,7 +37,7 @@ import security_floors  # noqa: E402
 INSTALL_HINT = (
     "Install it first:\n"
     "  uv tool install analytics-mcp==1.1.0 --with google-auth-oauthlib "
-    "-c <repo>/data-noodler/installer/constraints.txt")
+    "-c \"<repo>/data-noodler/installer/constraints.txt\"")
 
 # Windows has its own, because the macOS advice is wrong there: windows.md opens
 # with "No uv", and on the machine measured uv was absent and could not be

@@ -1,5 +1,5 @@
 {
-  "version": "0.9.26",
-  "sha256": "5b79f5632149443f46f8832424d3c6a9dc980abe72b3a053bfc16c11874d4556",
+  "version": "0.9.27",
+  "sha256": "239bec4c0047990b012cd3d2e44cfbc7c097ee38a4d5f384dc2f2f6605f15d1e",
   "recorded_from": "the repo at verify.py taking a config by name, 2026-11-29"
 }
