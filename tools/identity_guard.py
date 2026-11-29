@@ -59,13 +59,13 @@ ZERO = "0" * 40
 SUFFIX = "@users.noreply.github.com"
 GITHUB_ITSELF = "noreply@github.com"
 FIX = ("Set this clone's identity before committing (or rebasing), as your "
-       "seat:\n"
-       "  git config user.name <Seat>\n"
-       "  git config user.email <name>+<seat>@<domain>\n"
+       "plus-address:\n"
+       "  git config user.name <Name>\n"
+       "  git config user.email <name>+<tag>@<domain>\n"
        "or a GitHub noreply address (<id>+<login>@users.noreply.github.com).\n"
        "Then rewrite the commits named above, make any tag named above again "
        "(git tag -d <tag>, then git tag -a <tag>), and push again.")
-SEAT = re.compile(r"^[^@+\s]+\+[^@+\s]+@([a-z0-9-]+\.)+[a-z]{2,}$")
+PLUS_ADDRESS = re.compile(r"^[^@+\s]+\+[^@+\s]+@([a-z0-9-]+\.)+[a-z]{2,}$")
 MACHINE_DOMAINS = (".local", ".localdomain", ".localhost", ".lan", ".home",
                    ".home.arpa", ".internal")
 TAGGER = re.compile(r"^tagger [^<>]*<([^<>]*)>[^<>]*$")
@@ -93,7 +93,7 @@ def allowed(email):
     e = email.strip().lower()
     if e.endswith(SUFFIX) or e == GITHUB_ITSELF:
         return True
-    return bool(SEAT.match(e)) and not e.endswith(MACHINE_DOMAINS)
+    return bool(PLUS_ADDRESS.match(e)) and not e.endswith(MACHINE_DOMAINS)
 
 
 def pushed(lines):
@@ -238,12 +238,12 @@ def check(argv):
     found = findings(shas)
     bad_tags = tag_findings(tags)
     for sha, field in found:
-        print("IDENTITY-GUARD %s: the %s email is not a seat or noreply address"
+        print("IDENTITY-GUARD %s: the %s email is not a plus-address or noreply address"
               % (sha, field), file=sys.stderr)
     for name, sha, outer in bad_tags:
         where = ", inside tag %s" % outer if outer else ""
-        print("IDENTITY-GUARD tag %s (%s)%s: the tagger email is not a seat "
-              "or noreply address" % (name, sha, where), file=sys.stderr)
+        print("IDENTITY-GUARD tag %s (%s)%s: the tagger email is not a "
+              "plus-address or noreply address" % (name, sha, where), file=sys.stderr)
     if found or bad_tags:
         print("IDENTITY-GUARD refused: %d of %d commit(s) and %d of %d "
               "annotated tag(s) would publish a machine-default or bare "
@@ -251,8 +251,8 @@ def check(argv):
               % (len({s for s, _ in found}), len(shas), len(bad_tags),
                  len(tags), FIX), file=sys.stderr)
         return REFUSED
-    print("identity guard: %d commit(s) and %d annotated tag(s), all seat or "
-          "noreply identities" % (len(shas), len(tags)), file=sys.stderr)
+    print("identity guard: %d commit(s) and %d annotated tag(s), all "
+          "plus-address or noreply identities" % (len(shas), len(tags)), file=sys.stderr)
     return 0
 
 
