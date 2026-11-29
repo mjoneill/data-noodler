@@ -507,6 +507,38 @@ class TestWindowsInstallInstructions(unittest.TestCase):
         self.assertIn("## " + named, self.trouble)
 
 
+class TestTheDeploymentProfileStaysWithTheDeployment(unittest.TestCase):
+    """A deployment's filled-in deployment.json is its own, and git does not
+    track it, so an update never collides with it. The docs say to make it
+    from the template, and no longer ask anyone to edit the tracked
+    plugin.json, which changes with every release."""
+
+    def setUp(self):
+        with open(os.path.join(ROOT, "START-HERE.md"), encoding="utf-8") as f:
+            self.start = " ".join(f.read().split())
+        with open(SKILL_MD, encoding="utf-8") as f:
+            self.skill = " ".join(f.read().split())
+
+    def test_start_here_makes_the_profile_from_the_template(self):
+        self.assertIn("Copy `deployment.template.json` to `deployment.json`", self.start)
+        self.assertIn("git does not track it", self.start)
+        self.assertIn("or there is no `deployment.json`", self.start)
+
+    def test_start_here_no_longer_asks_for_an_edit_to_plugin_json(self):
+        for gone in ("`defaultPrompt`", "bump its `version`"):
+            self.assertNotIn(gone, self.start)
+        self.assertIn("Leave `marketplace/plugins/data-noodler/.codex-plugin/plugin.json` as it is",
+                      self.start)
+
+    def test_the_hand_off_says_how_the_profile_travels(self):
+        self.assertIn("Zip the folder itself", self.start)
+        self.assertIn("send `deployment.json` alongside", self.start)
+
+    def test_the_skill_treats_a_missing_profile_like_a_blank_one(self):
+        self.assertIn("If there is no `deployment.json`, or its `maintainer` is blank", self.skill)
+        self.assertIn("If the pull removed `deployment.json`", self.skill)
+
+
 class TestUpgradeIsSupervisedNotImprovised(unittest.TestCase):
     """The agent supervises upgrade.py; it never re-creates its steps."""
 

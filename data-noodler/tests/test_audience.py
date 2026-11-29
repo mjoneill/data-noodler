@@ -114,8 +114,11 @@ class TestTheInstallerAcceptsBlankTeamFields(unittest.TestCase):
             repo = os.path.join(tmp, "repo")
             shutil.copytree(ROOT, os.path.join(repo, "data-noodler"),
                             ignore=shutil.ignore_patterns("__pycache__", "tests"))
+            # The package ships only the template; a setup copies it to
+            # deployment.json and fills that in.
             profile = os.path.join(repo, "data-noodler", "deployment.json")
-            with open(profile, encoding="utf-8") as f:
+            with open(os.path.join(repo, "data-noodler", "deployment.template.json"),
+                      encoding="utf-8") as f:
                 d = json.load(f)
             d.update({"deployment_name": "Pat's sites", "maintainer": "Pat Example",
                       "maintainer_contact": "", "install_reports_to": ""})
@@ -147,7 +150,7 @@ class TestBlankTeamFieldsAreAFinishedSetup(unittest.TestCase):
 
     def test_the_skill_routes_on_the_maintainer_field(self):
         text = read("skills", "data-noodler-setup", "SKILL.md")
-        self.assertIn("If its `maintainer` is blank", text)
+        self.assertIn("or its `maintainer` is blank", text)
         self.assertNotIn("If its values are blank", text)
 
     def test_the_skill_skips_sending_the_report_when_no_one_receives_it(self):
