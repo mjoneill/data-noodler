@@ -1,5 +1,5 @@
 {
-  "version": "0.9.16",
-  "sha256": "9e0d7a407edb5bcff406c00d85c68cd319d47691881b0739e93702c808d1cbff",
-  "recorded_from": "the repo at the upgrade-path docs pass, 2026-11-28 (only plugin.json changed inside the plugin)"
+  "version": "0.9.17",
+  "sha256": "12eee78214a4692da0e915fceb92ce760d1f4c8e9c02630276c95210b37e4b92",
+  "recorded_from": "the repo at the stale-skill-files change, 2026-11-29 (only plugin.json changed inside the plugin)"
 }

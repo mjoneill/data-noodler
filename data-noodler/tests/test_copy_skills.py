@@ -85,6 +85,74 @@ class TestInstallSkill(unittest.TestCase):
         self.assertTrue(os.path.exists(stale))
         self.assertIn("old-note.md", detail)
 
+    def _stale_after_refresh(self, retire_to, sub=""):
+        self._install()
+        folder = os.path.join(self.dest, sub)
+        os.makedirs(folder, exist_ok=True)
+        stale = os.path.join(folder, "old-note.md")
+        with open(stale, "w") as f:
+            f.write("old guidance")
+        with open(os.path.join(self.src, "SKILL.md"), "w") as f:
+            f.write("changed")
+        return stale, self._install(retire_to=retire_to)
+
+    def test_a_file_no_longer_shipped_leaves_a_marked_folder(self):
+        # A file left in a live skill folder can still be loaded as guidance.
+        retired = tempfile.mkdtemp()
+        stale, (status, detail) = self._stale_after_refresh(retired)
+        self.assertEqual(status, "refreshed")
+        self.assertFalse(os.path.exists(stale))
+        self.assertIn("old-note.md", detail)
+
+    def test_the_file_is_moved_aside_with_its_bytes_never_deleted(self):
+        retired = tempfile.mkdtemp()
+        _stale, _ = self._stale_after_refresh(retired, sub="references")
+        found = [os.path.join(r, f) for r, _d, fs in os.walk(retired)
+                 for f in fs]
+        self.assertEqual(len(found), 1, found)
+        self.assertTrue(found[0].endswith(os.path.join("references",
+                                                       "old-note.md")), found)
+        with open(found[0]) as f:
+            self.assertEqual(f.read(), "old guidance")
+
+    def test_a_folder_left_empty_by_the_move_is_removed(self):
+        retired = tempfile.mkdtemp()
+        self._stale_after_refresh(retired, sub="references")
+        self.assertFalse(os.path.exists(os.path.join(self.dest, "references")))
+        self.assertTrue(os.path.exists(os.path.join(self.dest, "SKILL.md")))
+
+    def test_a_folder_replaced_on_a_yes_keeps_its_own_extra_files(self):
+        # Without the marker the folder was the user's: --replace refreshes
+        # what ships and only reports the rest.
+        os.makedirs(self.dest)
+        own = os.path.join(self.dest, "my-notes.md")
+        with open(own, "w") as f:
+            f.write("mine")
+        status, detail = self._install(replace=True,
+                                       retire_to=tempfile.mkdtemp())
+        self.assertEqual(status, "refreshed")
+        self.assertTrue(os.path.exists(own))
+        self.assertIn("my-notes.md", detail)
+
+    def test_the_command_moves_stale_files_into_the_homes_retired_folder(self):
+        home = tempfile.mkdtemp()
+        p = lambda: subprocess.run(
+            [sys.executable, os.path.join(ROOT, "installer", "copy_skills.py"),
+             "--ga-home", home, "--dist", ROOT, "--skills-dir", self.skills],
+            capture_output=True, text=True)
+        first = p()
+        self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+        stale = os.path.join(self.skills, "data-noodler-setup", "references",
+                             "setup.md")
+        with open(stale, "w") as f:
+            f.write("an old copy")
+        again = p()
+        self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
+        self.assertFalse(os.path.exists(stale))
+        self.assertTrue(any("setup.md" in f for _r, _d, fs in
+                            os.walk(os.path.join(home, "retired-skills"))
+                            for f in fs))
+
     def test_the_command_exits_2_when_a_decision_is_needed(self):
         ga_home = ROOT  # holds marketplace/..., like an installed payload
         os.makedirs(os.path.join(self.skills, "data-noodler-setup"))
