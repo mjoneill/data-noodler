@@ -10,7 +10,7 @@ Match the error text first. Credentials are the most documented failure here, wh
 
 gRPC's default c-ares resolver reads `/etc/resolv.conf`, which macOS itself ignores. On a split-DNS network they disagree, so `nslookup` and `curl` to the same host both succeed while every API call fails — meaning ordinary connectivity checks will tell you the network is fine.
 
-Fix: `GRPC_DNS_RESOLVER=native` in the server's environment. Both launchers set it. If a server was registered without going through a launcher, that is the cause.
+Fix: `GRPC_DNS_RESOLVER=native` in the server's environment. On macOS both launchers set it; on Windows, where there are no launchers, `install.py` writes it into each entry. If a server was registered by hand, without either, that is the cause.
 
 Re-minting the credential cannot help, and has been mistaken for the fix before.
 
@@ -151,9 +151,15 @@ ls -l ~/.local/bin/analytics-mcp
 "<venv_python>" -c "import analytics_mcp; print('ok')"
 ```
 
+On Windows, where the program is the venv's `python.exe`:
+
+```powershell
+& "<venv_python>" -c "import analytics_mcp; print('ok')"
+```
+
 ## The credential expired again — is something broken?
 
-No. Google issues 7-day refresh tokens to OAuth apps in Testing publishing status, and this app stays in Testing on purpose: Google enforces the expiry, so a credential that leaks stops working within a week (see `BUILD-YOUR-OWN.md` in the `data-noodler/` folder of the Data Noodler repository). Expect to run `mint_adc.py --force` about once a week. This is normal operation.
+No. Google issues 7-day refresh tokens to OAuth apps in Testing publishing status, and the shared app stays in Testing on purpose: Google enforces the expiry, so a credential that leaks stops working within a week (see `BUILD-YOUR-OWN.md` in the `data-noodler/` folder of the Data Noodler repository). Expect to run `mint_adc.py --force` about once a week. This is normal operation. An app set up as Internal in a Google Workspace organization (the README's note) has no weekly expiry, so this applies only to a Testing app.
 
 ## Codex will not start: "failed to parse model_catalog_json"
 

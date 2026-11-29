@@ -8,6 +8,7 @@ by every user.
 import os
 import re
 import sys
+import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -609,7 +610,11 @@ class TestEveryCommandBlockStandsOnItsOwn(unittest.TestCase):
 
     def _blocks(self, path):
         with open(path, encoding="utf-8") as f:
-            return re.findall(r"```(?:bash)?\n(.*?)```", f.read(), re.S)
+            # Pair each opening fence with its own closing one, then keep the
+            # shell blocks: a closing fence must never be read as an opening.
+            return [body for lang, body in
+                    re.findall(r"^```([A-Za-z]*)\n(.*?)^```", f.read(), re.S | re.M)
+                    if lang in ("", "bash")]
 
     def test_a_block_that_runs_py3_sets_it(self):
         for path in (SKILL_MD,):
@@ -620,6 +625,14 @@ class TestEveryCommandBlockStandsOnItsOwn(unittest.TestCase):
                 self.assertIn("uv python find", block, path)
                 # and says so, rather than running an empty command name
                 self.assertIn('[ -x "$PY3" ]', block, path)
+
+    def test_blocks_pair_by_their_own_fences(self):
+        text = "```powershell\n$x\n```\n\n```bash\nPY3=1\n```\n"
+        with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False,
+                                         encoding="utf-8") as f:
+            f.write(text)
+        self.addCleanup(os.remove, f.name)
+        self.assertEqual(self._blocks(f.name), ["PY3=1\n"])
 
     def test_step_1_names_the_windows_command(self):
         with open(SKILL_MD, encoding="utf-8") as f:

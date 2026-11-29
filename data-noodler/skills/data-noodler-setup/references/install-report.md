@@ -52,7 +52,7 @@ Workarounds needed: <none | one line each>.
 | Package | <zip name, file count, newest file date> unpacked to <path> |
 | Driver | <Claude Code in a terminal / Claude Code in Desktop's Code tab / Codex> |
 | Other MCP servers present before | <none / names only> |
-| Server's launch folder | <what `start_session` said chose the place: declared roots / the folder the app started it in / none (sessions folder)>. On Windows this is still unmeasured, so record it |
+| Server's launch folder | <what the data-noodler server's `start_session` tool said chose the place: declared roots / the folder the app started it in / none (sessions folder)>. On Windows this is still unmeasured, so record it |
 | Upgrade | <upgrade.py output: "Upgrade complete" or "UPGRADE FAILED" + the step; old venv deleted or kept> |
 
 On Windows, the Defender line comes from:

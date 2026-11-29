@@ -51,7 +51,7 @@ INSTALL_HINT_WINDOWS = (
     '  & "$env:USERPROFILE\\.config\\data-noodler\\venv\\Scripts\\python.exe" -m pip '
     'install "' + security_floors.PIP_BOOTSTRAP_REQUIREMENT + '"\n'
     '  & "$env:USERPROFILE\\.config\\data-noodler\\venv\\Scripts\\python.exe" -m pip '
-    "install -c <repo>\\data-noodler\\installer\\constraints.txt "
+    "install -c \"<repo>\\data-noodler\\installer\\constraints.txt\" "
     "--upgrade analytics-mcp==1.1.0 google-auth-oauthlib\n"
     "If it IS installed somewhere this did not look, name it rather than let "
     "anything guess:\n"
