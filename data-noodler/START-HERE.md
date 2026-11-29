@@ -6,7 +6,7 @@ This package puts Google Analytics 4 and Google Search Console tools into the Cl
 
 This document is written for an AI agent to facilitate installation of Data Noodler. Installation should be conducted in active collaboration/conversation between the agent and the primary person/user the agent works with. There are a limited number of steps that require the person to perform. 
 
-**If you are an agent, read this whole page before doing anything.** Then check "Already installed?" just below. On a machine with no install, open `deployment.json`, which decides which of two situations you are in. If there is none, this is a fresh copy and nobody has set it up yet.
+**If you are an agent, read this whole page before doing anything.** Then check "Already installed?" just below. On a machine with no install, open `deployment.json`, which decides which of two situations you are in. If there is none, ask the user whether someone gave them this package. If someone did, ask that person for their `deployment.json` before anything else, and put it beside the template. If not, this is a fresh copy and nobody has set it up yet.
 
 ## Already installed?
 
@@ -19,7 +19,7 @@ If `~/.config/data-noodler/config.json` exists on this machine, Data Noodler is 
 Decide by the **`maintainer`** field. The two team-only fields, `maintainer_contact` and `install_reports_to`, may be blank on purpose (a just-for-yourself setup), so do not decide by them.
 
 - **`maintainer` is filled in** → someone already set this package up, for themselves or for their team, organization or institution. You are installing or upgrading one more machine in that deployment. Go to `skills/data-noodler-setup/SKILL.md` and follow it; it reads `deployment.json` as it goes.
-- **`maintainer` is blank, or there is no `deployment.json`** → nobody has set it up for this user yet. This may be because the user is setting it up just for themselves, or they are the primary user setting it up for a team, organization or institution. Confirm with your user which context you are assisting with. Your job is to **set it up for the first time**: understand the approach, help the user make the decisions only they can make, create their Google sign-in, fill in `deployment.json`, and install on their machine; and, only if other people will use it too, prepare what they will hand to those people. The rest of this page is that path.
+- **`maintainer` is blank, or there is no `deployment.json` and nobody gave the user this package** → nobody has set it up for this user yet. This may be because the user is setting it up just for themselves, or they are the primary user setting it up for a team, organization or institution. Confirm with your user which context you are assisting with. Your job is to **set it up for the first time**: understand the approach, help the user make the decisions only they can make, create their Google sign-in, fill in `deployment.json`, and install on their machine; and, only if other people will use it too, prepare what they will hand to those people. The rest of this page is that path.
 
 ## What is deliberately not in this package
 
@@ -76,7 +76,7 @@ Follow `skills/data-noodler-setup/SKILL.md` from Step 1. It ends with `verify.py
 
 For each person who will install, the maintainer gives:
 
-- this package (as a zip, or from wherever the maintainer keeps it), **with the filled-in `deployment.json`**. Zip the folder itself: git does not track `deployment.json`, so `git archive`, GitHub's Download ZIP and a push to a repository of their own all leave it out. Shared any of those ways, send `deployment.json` alongside;
+- this package (as a zip, or from wherever the maintainer keeps it), **with the filled-in `deployment.json`**. Zip the folder itself: git does not track `deployment.json`, so `git archive`, GitHub's Download ZIP and a push to the maintainer's own repository all leave it out. Shared any of those ways, send `deployment.json` alongside;
 - `data-noodler-client.json`, handed over directly: password manager, a shared drive only the team can open, or in person. Not over chat, not to a list;
 - for an External audience, confirmation that their Google account has been added as a test user, *before* they install;
 - the name to send the install report to.

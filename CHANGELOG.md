@@ -10,9 +10,9 @@ An entry is added whenever something a user or an agent can see changes: a tool,
 
 **Version:** 0.9.29
 
-The package now ships only `deployment.template.json`. A deployment's filled-in `deployment.json` stays in the same folder, and git ignores it, so updating a kept copy never collides with it and it can't be committed by accident. START-HERE has a first-time setup copy the template to `deployment.json` and fill that in, treats a missing `deployment.json` the way it treats a blank `maintainer`, and says to zip the package folder itself for a hand-off, or send `deployment.json` alongside, since git-based copies leave it out. It no longer asks anyone to edit the plugin's `plugin.json`, which changes with every release, so the example prompts Codex shows stay as shipped. A kept copy with a filled-in `deployment.json` meets one last refusal on its first update to this version; the setup skill's four steps get through it, now ending with copying the saved file back.
+The package now ships only `deployment.template.json`. A deployment's filled-in `deployment.json` stays in the same folder, and git ignores it, so updating a kept copy never collides with it and it can't be committed by accident. START-HERE has a first-time setup copy the template to `deployment.json` and fill that in, asks, when there is no `deployment.json`, whether someone gave the user the package and gets theirs first, and otherwise treats it the way it treats a blank `maintainer`; and says to zip the package folder itself for a hand-off, or send `deployment.json` alongside, since git-based copies leave it out. It no longer asks anyone to edit the plugin's `plugin.json`, which changes with every release, so the example prompts Codex shows stay as shipped. A kept copy with a filled-in `deployment.json` meets one last refusal on its first update to this version; the setup skill's four steps get through it, now ending with copying the saved file back.
 
-**Surface:** `3f9356e707b5`
+**Surface:** `01ba563e158d`
 
 **Docs checked:** `data-noodler/START-HERE.md` (changed), `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `README.md`, `data-noodler/BUILD-YOUR-OWN.md`, `data-noodler/GOOGLE-CLOUD-SETUP.md`, `data-noodler/skills/data-noodler-setup/references/windows.md`.
 

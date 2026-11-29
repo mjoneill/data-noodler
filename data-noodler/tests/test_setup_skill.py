@@ -524,6 +524,17 @@ class TestTheDeploymentProfileStaysWithTheDeployment(unittest.TestCase):
         self.assertIn("git does not track it", self.start)
         self.assertIn("or there is no `deployment.json`", self.start)
 
+    def test_a_missing_profile_first_asks_who_gave_the_package(self):
+        # A package shared through git arrives without deployment.json. If
+        # nothing asks, a team member is walked into first-time setup,
+        # Google sign-in included, for a deployment that already exists.
+        for text, missing in ((self.start, "If there is none, ask the user whether someone gave"),
+                              (self.skill, "If there is no `deployment.json`, ask whether someone gave")):
+            self.assertIn(missing, text)
+            # The question comes before the first-time setup path is taken.
+            self.assertLess(text.index(missing), text.index("If not, this is a fresh copy")
+                            if text is self.start else text.index("If there is still none"))
+
     def test_start_here_no_longer_asks_for_an_edit_to_plugin_json(self):
         for gone in ("`defaultPrompt`", "bump its `version`"):
             self.assertNotIn(gone, self.start)
@@ -535,7 +546,7 @@ class TestTheDeploymentProfileStaysWithTheDeployment(unittest.TestCase):
         self.assertIn("send `deployment.json` alongside", self.start)
 
     def test_the_skill_treats_a_missing_profile_like_a_blank_one(self):
-        self.assertIn("If there is no `deployment.json`, or its `maintainer` is blank", self.skill)
+        self.assertIn("If there is still none, or its `maintainer` is blank", self.skill)
         self.assertIn("If the pull removed `deployment.json`", self.skill)
 
 
