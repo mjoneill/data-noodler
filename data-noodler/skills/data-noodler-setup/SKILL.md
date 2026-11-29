@@ -371,16 +371,13 @@ On macOS the same block runs in Terminal, after quitting Claude with Cmd-Q. `ver
 
 **Codex TUI and the ChatGPT desktop app** — one install serves both, because the ChatGPT app runs its own codex runtime sharing `~/.codex`:
 
-**On Windows, try `codex mcp add` first.** Codex runs natively on Windows (in PowerShell, not WSL), and the plugin below starts its servers through `/bin/sh`, which native Windows doesn't have. So register each server directly, the same way Claude is registered on Windows, with the full paths from `config.json` (Codex doesn't expand `~` or `%USERPROFILE%`):
+**On Windows, Codex gets its servers directly.** The plugin starts its servers through `/bin/sh`, which native Windows doesn't have, so on Windows the install gives the installed plugin an empty server list and the plugin carries only the skill. Add the servers with the commands the installer prints for this machine, with its full paths:
 
 ```powershell
-codex mcp add analytics-mcp --env GOOGLE_APPLICATION_CREDENTIALS="<adc_file>" --env GRPC_DNS_RESOLVER=native --env OTEL_PROPAGATORS=none --env ANALYTICS_MCP_ALLOW_WRITE=false -- "<venv_python>" -m analytics_mcp.server
-codex mcp add data-noodler --env GOOGLE_APPLICATION_CREDENTIALS="<adc_file>" --env GRPC_DNS_RESOLVER=native --env OTEL_PROPAGATORS=none --env ANALYTICS_MCP_ALLOW_WRITE=false -- "<venv_python>" "<data-noodler home>\server\data_noodler.py"
+& "<venv_python>" "<repo>\data-noodler\installer\install.py" --codex-commands
 ```
 
-`<data-noodler home>` is the folder `probe.py`'s payload section names: `%USERPROFILE%\.config\data-noodler` on a new install. Then check with `codex mcp list` and ask one GA question in Codex (`verify.py` reads Claude's configs only). This path hasn't been tested on Windows yet, so record in the install report exactly what you ran and what happened, including whether the plugin's skill can be added without its servers clashing with these.
-
-If `codex mcp add` isn't available or the servers don't start, fall back to the plugin as below. At the time of writing, we don't know how the plugin's `/bin/sh` start has worked on the Windows machines that reported success. We suspect the installing agent adapted it at install time. If you adapt anything, write down exactly what in the install report.
+Run each `codex mcp add` line it prints, then `codex mcp list`, and ask one GA question in Codex (`verify.py` reads Claude's configs only). Then add the plugin as below for the skill. If this machine already had the plugin from an earlier version, Codex keeps that copy's servers until the plugin is refreshed ("After" item 2). This hasn't been tried on a Windows machine yet: record in the install report what you ran and what happened.
 
 
 **No `codex` command?** On a Mac with only the ChatGPT app (no separate Codex install), `codex` may not be on the PATH. The app carries its own copy, which reads the same `~/.codex` settings (checked October 2026: it lists the same plugins and marketplaces). Use it in place of `codex` in the commands below: `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex`.

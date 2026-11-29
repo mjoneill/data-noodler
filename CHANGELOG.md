@@ -6,6 +6,16 @@ What changed in how Data Noodler behaves, newest first, in plain language.
 
 An entry is added whenever something a user or an agent can see changes: a tool, one of its options, the instructions the server gives the agent, a file in either skill, an installer flag, or the version of Google's analytics-mcp that gets installed. Each entry names the documents that were checked against the change and says which of them changed. A test compares the "Surface" code on the newest entry with those things and fails when they differ, so a change to any of them can't ship without an entry. Each entry needs a heading, a Surface line and a Docs checked line; the description can be one line. From 0.9.14 on, each entry also needs a Version line: higher than the entry below it, and the same as the Codex plugin's version. How big a step to take is a person's choice. The test does not cover the wording of a tool's reply, the fields in an export's receipt, the upgrade script's messages, or the documents outside the two skills. Changes there are entered by habit.
 
+## 2026-11-29: Codex on native Windows gets its servers directly
+
+**Version:** 0.9.30
+
+The Codex plugin starts its servers through `/bin/sh`, which native Windows doesn't have, and a plugin's servers take their start command from the plugin. On Windows the install now gives the installed plugin an empty server list, so the plugin carries only the skill, and `install.py --codex-commands` prints (changing nothing) the two `codex mcp add` commands for this machine, with the same interpreter, script and environment the Claude apps get there. The setup skill has the agent run them, then add the plugin for the skill. A machine that already added the plugin keeps the old servers until the plugin is refreshed. On a Mac nothing changes. Not yet tried on a Windows machine.
+
+**Surface:** `4a31d7deecfc`
+
+**Docs checked:** `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `data-noodler/skills/data-noodler-setup/references/windows.md` (changed), `data-noodler/BUILD-YOUR-OWN.md` (changed), `data-noodler/ARCHITECTURE.md`, `data-noodler/skills/data-noodler-setup/references/troubleshooting.md`, `README.md`.
+
 ## 2026-11-29: A deployment's own profile is no longer tracked by git
 
 **Version:** 0.9.29
