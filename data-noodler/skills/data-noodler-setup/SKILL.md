@@ -21,7 +21,7 @@ Run the whole flow from Claude Code or Codex -- these instructions are for which
 
 **Browser surfaces cannot be served.** ChatGPT and claude.ai in a browser execute tools on the vendor's servers and cannot reach a local process. Do not attempt it; say so plainly if asked. The ChatGPT desktop app is different: it runs on the app's local Codex runtime, so the Codex plugin serves it (confirmed October 2026). Older versions of the app had separate Chat and Work modes, and only Work could reach local tools; the two have since merged. If a user on an older version reports missing tools, have them update the app.
 
-**On Windows, read [`references/windows.md`](references/windows.md) before Step 2 and keep it open.** The steps and their order are the same there; the differences each have a measured reason. In short: Python itself may be missing, and when you run inside the Claude app the user has to install it, not you; no `uv` (stock `python -m venv` instead); no launchers (the entry names the interpreter directly, and analytics-mcp runs as `python.exe -m analytics_mcp.server` because Defender can block the `.exe`); no `.ps1` (execution policy blocks unsigned scripts); and quitting the application before registering is a hard requirement rather than prudence.
+**On Windows, read [`references/windows.md`](references/windows.md) before Step 1 and keep it open.** The steps and their order are the same there; the differences each have a measured reason. In short: Python itself may be missing, and when you run inside the Claude app the user has to install it, not you; no `uv` (stock `python -m venv` instead); no launchers (the entry names the interpreter directly, and analytics-mcp runs as `python.exe -m analytics_mcp.server` because Defender can block the `.exe`); no `.ps1` (execution policy blocks unsigned scripts); and quitting the application before registering is a hard requirement rather than prudence.
 
 **If you are running inside the Claude Desktop app** -- its Code tab, which is how Claude Code is usually used on Windows -- two things must be handed to the user rather than run by you:
 
@@ -38,7 +38,9 @@ If you can't tell which you are running in, ask the user whether they started yo
 2. Use that copy and no other. Do not search the disk for a Data Noodler folder and upgrade from what you find: an old copy installs an old version with no error. A filled-in `deployment.json` names their maintainer and where install reports go. A clone they updated in item 1 already has theirs. For a new clone, ask once whether they still have the folder they installed from last time; if they do and its `deployment.json` is filled in, copy that file into the new copy. If they don't know, carry on without it, and tell them the install report will stay on this machine until `deployment.json` names where to send it.
 3. Open `<repo>/data-noodler/skills/data-noodler-setup/SKILL.md` in that folder and follow it from here on, in place of the installed copy.
 
-`<repo>` in this document is that folder: the one that holds `README.md` and the `data-noodler/` folder. On a fresh install it is the folder the package was cloned or unzipped into.
+**On a fresh install, get the package the same way.** Ask where the copy should live (a `data-noodler` folder in their home folder is a good default; never a temporary folder), then `git clone https://github.com/mjoneill/data-noodler <folder>` (in PowerShell, name the folder as `"$env:USERPROFILE\data-noodler"`), or the address their maintainer gave them. With no git, the user downloads the repository as a zip from its GitHub page (**Code**, then **Download ZIP**) and unpacks it into that folder. A zip unpacks into a folder of its own inside the one chosen, so look for the folder that holds `README.md`.
+
+`<repo>` in this document is that folder: the one that holds `README.md` and the `data-noodler/` folder.
 
 **Keep notes as you go.** Step 10 asks you to write an install report, and it is required. For every step, note who ran it (you or the user), what happened, and anything you did that this document did not tell you to do. Workarounds are the most valuable thing in that report: a workaround nobody reports is a fix nobody makes, and the next install hits the same wall.
 
@@ -46,7 +48,7 @@ Do not translate the `bash` in this document into PowerShell by eye. Every step 
 
 ## Step 1: Check what already works
 
-Run this first, before deciding anything. It is read-only — it opens files and reports what it finds, and writes nothing anywhere:
+Run this first, before deciding anything (on Windows with no Python yet, after the paragraph below on getting one). It is read-only — it opens files and reports what it finds, and writes nothing anywhere:
 
 ```
 python3 <repo>/data-noodler/installer/probe.py
@@ -319,20 +321,32 @@ On Windows:
 & "<venv_python>" "<repo>\data-noodler\installer\install.py" --targets "claude_code,claude_desktop"
 ```
 
+Inside Claude Desktop, register `--targets claude_code` only, and hand Desktop to the user as the next paragraph says.
+
 This resolves the *active* Claude Desktop data directory itself. Two can exist — `Claude/` and `Claude-3p/` — and a config written to the inactive one is ignored with no error at all: no error, no warning, the tools just never appear. `install.py` prints which path it chose — read that line and confirm it looks right; if it looks wrong, `CLAUDE_USER_DATA_DIR` overrides it.
 
 Both Claude Desktop and ChatGPT.app persist their own settings into the same config files this step writes. If either application is running while registration happens, its later flush back to disk can silently drop the entries just written. The safe order is: **quit the application first, register, then reopen it** — and verify again after it reopens.
 
-**If you are running inside Claude Desktop, register Claude Desktop by handing it to the user.** Quitting Desktop ends this session, so you cannot do it yourself. Register Claude Code yourself (`--targets claude_code`), then give the user a block to paste into an ordinary terminal (on Windows, PowerShell -- not this app), with the real paths filled in. Step 1's output names the Desktop config path. On Windows, Step 1 ran inside the app, where some paths resolve differently than in the user's own PowerShell window: have the user confirm the file exists there first with `Test-Path "<Desktop config path>"`, and use the path `install.py` prints (`claude_desktop: using ...`) if the two differ. On Windows:
+**If you are running inside Claude Desktop, register Claude Desktop by handing it to the user.** Quitting Desktop ends this session, so you cannot do it yourself. Register Claude Code yourself (`--targets claude_code`), then give the user a block to paste into an ordinary terminal (on Windows, PowerShell -- not this app), with the real paths filled in. `--config claude_desktop` makes `verify.py` find the Desktop config the same way `install.py` does, so the block needs no path for it. On Windows:
 
 ```powershell
 # 1. Fully quit Claude Desktop: right-click its icon by the clock, then Quit.
 #    Closing the window is not enough.
 # 2. Then run:
 & "<venv_python>" "<repo>\data-noodler\installer\install.py" --targets claude_desktop
-& "<venv_python>" "<repo>\data-noodler\installer\verify.py" --config "<Desktop config path>" --require analytics-mcp=10 --require data-noodler=15
-# 3. Reopen Claude Desktop and paste both outputs back into this chat.
+& "<venv_python>" "<repo>\data-noodler\installer\verify.py" --config claude_desktop --require analytics-mcp=10 --require data-noodler=15
+# 3. Reopen Claude Desktop, start a new chat, and paste the note below and both outputs.
 ```
+
+**The setup continues in a new session, which will not remember this one.** Quitting the app takes this conversation off the user's screen, so before they quit, have them copy the block above and this note to somewhere they can still see, such as a text file:
+
+```
+Data Noodler setup: Claude Desktop has just been registered. Continue from Step 8 of
+<repo>\data-noodler\skills\data-noodler-setup\SKILL.md, and read the outputs below first.
+Notes so far: <one line per step: what ran, who ran it, any workaround>
+```
+
+Fill in `<repo>` and the notes yourself before handing it over: the notes are what Step 10's install report is written from, and the next session has nothing else to go on.
 
 On macOS the same block runs in Terminal, after quitting Claude with Cmd-Q. `verify.py` exiting 0 is what tells you it worked. Ask for the output. Do not take "it worked" on trust.
 
@@ -378,7 +392,7 @@ Let the codex CLI write `~/.codex/config.toml`. **Never edit that file directly*
 "<venv_python>" <repo>/data-noodler/installer/verify.py --config ~/.claude.json \
     --require analytics-mcp=10 --require data-noodler=15 \
     --require-skill data-noodler
-"<venv_python>" <repo>/data-noodler/installer/verify.py --config "<claude desktop config path>" \
+"<venv_python>" <repo>/data-noodler/installer/verify.py --config claude_desktop \
     --require analytics-mcp=10 --require data-noodler=15
 ```
 
@@ -386,8 +400,10 @@ On Windows, one line each. PowerShell does not continue a line with `\` and does
 
 ```powershell
 & "<venv_python>" "<repo>\data-noodler\installer\verify.py" --config "$env:USERPROFILE\.claude.json" --require analytics-mcp=10 --require data-noodler=15 --require-skill data-noodler
-& "<venv_python>" "<repo>\data-noodler\installer\verify.py" --config "<claude desktop config path>" --require analytics-mcp=10 --require data-noodler=15
+& "<venv_python>" "<repo>\data-noodler\installer\verify.py" --config claude_desktop --require analytics-mcp=10 --require data-noodler=15
 ```
+
+`--config claude_desktop` (and `claude_code`) reads the config `install.py` registered in, and prints which file that is; a path works too.
 
 **Use `--require`, and treat the exit code as the answer.** Without it success is a sentence you have to read and agree with, and you are the least impartial reader of your own output there is. With it, done is exit 0 and nothing else.
 

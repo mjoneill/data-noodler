@@ -6,6 +6,16 @@ What changed in how Data Noodler behaves, newest first, in plain language.
 
 An entry is added whenever something a user or an agent can see changes: a tool, one of its options, the instructions the server gives the agent, a file in either skill, an installer flag, or the version of Google's analytics-mcp that gets installed. Each entry names the documents that were checked against the change and says which of them changed. A test compares the "Surface" code on the newest entry with those things and fails when they differ, so a change to any of them can't ship without an entry. Each entry needs a heading, a Surface line and a Docs checked line; the description can be one line. From 0.9.14 on, each entry also needs a Version line: higher than the entry below it, and the same as the Codex plugin's version. How big a step to take is a person's choice. The test does not cover the wording of a tool's reply, the fields in an export's receipt, the upgrade script's messages, or the documents outside the two skills. Changes there are entered by habit.
 
+## 2026-11-29: verify.py finds the Claude configs by name, and a Windows setup that quits Claude Desktop can continue
+
+**Version:** 0.9.25
+
+`verify.py --config` now also takes `claude_desktop` or `claude_code`. It finds that app's config the same way `install.py` does when it registers, and prints the file it chose. So the check reads the file the registration wrote, including a Microsoft Store Claude Desktop, whose folder name differs on each machine. The setup skill's Step 7 and Step 8 use it, so they no longer need a typed path. When the agent runs inside Claude Desktop, the block it hands the user for registering Desktop now comes with a note to keep: which step to continue from, where the setup skill is, and the agent's notes so far. A new session picks up from that note, since it does not remember the old one. On a fresh install, the skill says how to get the package: where to put it, the clone command, and, without git, the zip and which unpacked folder is `<repo>`. On Windows, `references/windows.md` comes before Step 1, because the probe needs a real Python.
+
+**Surface:** `341e9b46f823`
+
+**Docs checked:** `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `data-noodler/skills/data-noodler-setup/references/windows.md` (changed), `data-noodler/skills/data-noodler-setup/references/troubleshooting.md`, `README.md`, `data-noodler/START-HERE.md`.
+
 ## 2026-11-29: The setup skill gives every Windows command it needs
 
 **Version:** 0.9.24
