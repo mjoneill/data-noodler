@@ -525,12 +525,21 @@ class TestUpgradeIsSupervisedNotImprovised(unittest.TestCase):
         # how to get through without losing their values, and keep "stop"
         # for every other refusal.
         flat = " ".join(self.skill.split())
-        pull = flat[flat.index("pull --ff-only"):][:900]
+        pull = flat[flat.index("pull --ff-only"):][:600]
         for must in ("data-noodler/deployment.json", "plugin.json",
-                     "outside the repo", "checkout -- <file>", "pull again",
-                     "put the user's values back",
+                     "do the four steps listed under this item, in order",
                      "For any other refusal, stop and tell the user"):
             self.assertIn(must, pull, must)
+        # The copy and the saved diff come before the command that discards
+        # the file in the repo, and a check sits between them.
+        steps = ("Copy the file to a folder outside the repo",
+                 "git -C <repo> diff -- <file>",
+                 "Check both copies are there",
+                 "git -C <repo> checkout -- <file>`, then pull again",
+                 "Re-apply the changes the saved diff shows to the new file, "
+                 "and nothing else")
+        places = [flat.index(step) for step in steps]
+        self.assertEqual(places, sorted(places))
 
     def test_the_session_after_desktop_quits_is_one_that_can_run_commands(self):
         flat = " ".join(self.skill.split())

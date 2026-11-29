@@ -10,9 +10,9 @@ An entry is added whenever something a user or an agent can see changes: a tool,
 
 **Version:** 0.9.26
 
-A deployer fills in `data-noodler/deployment.json` and the plugin's `plugin.json`, and git refuses to update a kept copy over files that were changed. The setup skill's upgrade step now says what to do then: save those files outside the repository, restore the tracked copies, update, put the user's values back into the new files, and tell the user. Any other refusal still stops the upgrade. On Windows, the note a user keeps when Claude Desktop has to be quit now sends the next session to Desktop's Code tab, which can run commands; the Claude Code only registration has its own command; and the step that gets the package says how to tell whether git is installed and which unpacked folder is the package.
+A deployer fills in `data-noodler/deployment.json` and the plugin's `plugin.json`, and git refuses to update a kept copy over files that were changed. The setup skill's upgrade step now gives four ordered steps for that: save each file and a record of what the user changed outside the repository, check both are there, restore the tracked copy and update, then re-apply only the user's changes to the new file and tell the user. Any other refusal still stops the upgrade. On Windows, the note a user keeps when Claude Desktop has to be quit now sends the next session to Desktop's Code tab, which can run commands; the Claude Code only registration has its own command; and the step that gets the package says how to tell whether git is installed and which unpacked folder is the package.
 
-**Surface:** `8ca1ba4ff5f1`
+**Surface:** `74444d21bb5d`
 
 **Docs checked:** `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `data-noodler/START-HERE.md`, `README.md`, `data-noodler/skills/data-noodler-setup/references/windows.md`, `data-noodler/skills/data-noodler-setup/references/troubleshooting.md`.
 
