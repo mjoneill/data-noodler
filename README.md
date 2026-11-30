@@ -6,6 +6,10 @@ Data Noodler connects AI apps such as Claude and ChatGPT to your Google Analytic
 
 Data Noodler is for anyone who looks after or publishes to websites, or supports teams of individuals and organizations who do the same. 
 
+![Asking Claude whether AI is eating into search traffic. Data Noodler pulls Search Console and Google Analytics data for two sites, compares the last 90 days with the same period last year, and sums up the change.](docs/images/ai-search-traffic-demo.gif)
+
+*Asking whether AI is eating into search traffic on two sites. Data Noodler compares the last 90 days with the same period last year in Search Console and GA4, then sums it up. Recorded in the Claude Code desktop app, sped up, with the site names blurred.*
+
 With Data Noodler: 
 - **Your data stays yours.** Each person signs in with their own Google account, through a Google App (in Google's terms, an OAuth client in a Google Cloud project) that you create yourself or for your team or org. (Instructions included. Your agent can walk you through this.) Each user only has access to the GA and GSC data that their own Google account has permission to see.
 
