@@ -463,6 +463,24 @@ class TestAnalyticsEntryStartsOnlyTheInstalledServer(unittest.TestCase):
             self._start_in(folder, ["-m", "analytics_mcp.server"])
             self.assertTrue(os.path.exists(marker))
 
+    def test_the_installed_server_still_starts_and_lists_its_tools(self):
+        # The other half: leaving the folder out must not leave the server
+        # out. Runs on every platform where analytics-mcp is installed, which
+        # includes the Windows CI job. The credential path names no file;
+        # listing tools needs none.
+        import importlib.util
+        if importlib.util.find_spec("analytics_mcp") is None:
+            self.skipTest("analytics-mcp is not installed here")
+        import verify
+        with tempfile.TemporaryDirectory() as folder:
+            entry = register._windows_entries(
+                DN_HOME, r"C:\venv\Scripts\python.exe",
+                os.path.join(folder, "no-such-credential.json"))["analytics-mcp"]
+            result = verify.probe(sys.executable, entry["args"],
+                                  dict(os.environ, **entry["env"]))
+        self.assertTrue(result["ok"], result.get("error"))
+        self.assertIn("run_report", result["tools"])
+
 
 class TestWindowsEntriesHaveOneSeparator(unittest.TestCase):
     """A registered entry once read C:\\Users\\x/.config/data-noodler\\server.
