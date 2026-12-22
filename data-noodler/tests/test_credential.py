@@ -1,8 +1,9 @@
 """Expiry reporting must be actionable in a harness with no shell.
 
 Claude Desktop's normal chat cannot run mint_adc.py, so the report has to
-carry the exact command for the user to paste, and has to say that the client
-must restart afterward -- the server reads the credential only at spawn.
+carry the exact command for the user to paste, and has to say what a renewal
+needs afterward: nothing for Search Console, which re-reads the credential on
+every request, and a restart if Analytics still reports invalid_grant.
 """
 
 import ast
@@ -82,6 +83,27 @@ class TestCredentialReport(unittest.TestCase):
         self.assertIn(CMD, r["summary"])
         self.assertIn("restart", r["summary"].lower())
 
+    def test_renewal_advice_says_search_console_needs_no_restart(self):
+        """Search Console re-reads the credential file on every request
+        (gsc.authorized_session calls google.auth.default each time), so a
+        renewed login works there at once. Telling the user to restart for
+        it is an unneeded step."""
+        for age in (9, 6.5):
+            s = self._report_at_age(age)["summary"]
+            self.assertIn("Search Console picks up the renewed login "
+                          "without a restart", s)
+
+    def test_renewal_restart_is_conditional_on_analytics_invalid_grant(self):
+        """Analytics caches the login for the life of the process. That is
+        read from the code, not yet observed at a renewal, so the restart is
+        advice for when Analytics still fails, not an unconditional step."""
+        for age in (9, 6.5):
+            s = self._report_at_age(age)["summary"]
+            self.assertIn("If Analytics still reports invalid_grant after "
+                          "the renewal, restart this application and retry", s)
+            self.assertNotIn("Then restart this application", s)
+            self.assertNotIn("A restart of this application is needed", s)
+
     def test_near_expiry_summary_warns_without_claiming_failure(self):
         r = self._report_at_age(6.5)
         self.assertIn(CMD, r["summary"])
@@ -113,6 +135,8 @@ class TestCredentialReport(unittest.TestCase):
             self.assertEqual(r["renewal_command"], CMD)
             self.assertIn(CMD, r["summary"])
             self.assertIn("restart", r["summary"].lower())
+            self.assertIn("Search Console picks up the renewed login "
+                          "without a restart", r["summary"])
 
 
 class TestScopeLine(unittest.TestCase):

@@ -13,6 +13,18 @@ WINDOW_DAYS = 7
 WARN_DAYS = 2
 DAY = 86400.0
 
+# Search Console re-reads the credential file on every request
+# (gsc.authorized_session), so a renewed login works there at once. The
+# Analytics client caches the login for the life of the process. That half is
+# read from the code, not yet observed at a renewal, so the restart is stated
+# as what to do if Analytics still fails, not as a step for everything.
+AFTER_RENEWAL = (
+    "Search Console picks up the renewed login without a restart. If "
+    "Analytics still reports invalid_grant after the renewal, restart this "
+    "application and retry -- the Analytics client can hold the old token in "
+    "memory until it respawns."
+)
+
 
 def credential_report(adc_path, renewal_command, now=None, shell="a terminal"):
     """Describe the credential's remaining life and what to do about it.
@@ -31,8 +43,7 @@ def credential_report(adc_path, renewal_command, now=None, shell="a terminal"):
                 f"No credential found at {adc_path}.\n"
                 f"Mint one by running this in {shell} (it opens a browser "
                 f"for Google consent):\n  {renewal_command}\n"
-                "Then restart this application -- the server reads the "
-                "credential only when it starts."
+                + AFTER_RENEWAL
             ),
         }
 
@@ -48,8 +59,7 @@ def credential_report(adc_path, renewal_command, now=None, shell="a terminal"):
                 f"Credential file exists at {adc_path} but cannot be read "
                 "(permission denied, transient I/O error, or cloud-sync placeholder).\n"
                 f"Try renewing the credential, in {shell}:\n  {renewal_command}\n"
-                "Then restart this application -- the server reads the "
-                "credential only when it starts."
+                + AFTER_RENEWAL
             ),
         }
 
@@ -62,16 +72,14 @@ def credential_report(adc_path, renewal_command, now=None, shell="a terminal"):
             f"(7-day Testing-mode window).\n"
             "GA calls will fail with invalid_grant until it is renewed. Run "
             f"this in {shell}:\n  {renewal_command}\n"
-            "Then restart this application -- the server holds the old token "
-            "in memory until it respawns, which otherwise looks like the "
-            "renewal did not work."
+            + AFTER_RENEWAL
         )
     elif remaining <= WARN_DAYS:
         summary = (
             f"Credential is valid for about {remaining:.1f} more days, then "
             "GA calls will start failing with invalid_grant.\n"
             f"Renew when convenient, in {shell}:\n  {renewal_command}\n"
-            "A restart of this application is needed afterward."
+            + AFTER_RENEWAL
         )
     else:
         summary = (f"Credential is healthy -- about {remaining:.1f} days "

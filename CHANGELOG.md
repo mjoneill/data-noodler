@@ -6,6 +6,16 @@ What changed in how Data Noodler behaves, newest first, in plain language.
 
 An entry is added whenever something a user or an agent can see changes: a tool, one of its options, the instructions the server gives the agent, a file in either skill, an installer flag, or the version of Google's analytics-mcp that gets installed. Each entry names the documents that were checked against the change and says which of them changed. A test compares the "Surface" code on the newest entry with those things and fails when they differ, so a change to any of them can't ship without an entry. Each entry needs a heading, a Surface line and a Docs checked line; the description can be one line. From 0.9.14 on, each entry also needs a Version line: higher than the entry below it, and the same as the Codex plugin's version. How big a step to take is a person's choice. The test does not cover the wording of a tool's reply, the fields in an export's receipt, the upgrade script's messages, or the documents outside the two skills. Changes there are entered by habit.
 
+## 2026-12-22: After a renewal, only Analytics may need a restart
+
+**Version:** 0.9.31
+
+The renewal advice no longer tells the user to restart the app for everything. Search Console reads the credential file on every request, so a renewed login works there at once. The Analytics client keeps the login for as long as its process runs, so the advice now says: if Analytics still reports `invalid_grant` after the renewal, restart and retry. That second half comes from reading the code; it hasn't yet been watched happen at a renewal. The same wording is in `credential_status`, the `credential_status` tool description, the server's instructions to the agent, `mint_adc.py`'s closing line, the analytics skill and the setup skill's troubleshooting page.
+
+**Surface:** `a6abeba23093`
+
+**Docs checked:** `data-noodler/skills/data-noodler/SKILL.md` (changed), `data-noodler/skills/data-noodler-setup/references/troubleshooting.md` (changed), `data-noodler/skills/data-noodler-setup/SKILL.md`, `data-noodler/ARCHITECTURE.md`, `data-noodler/BUILD-YOUR-OWN.md`, `README.md`.
+
 ## 2026-11-29: Codex on native Windows gets its servers directly
 
 **Version:** 0.9.30
