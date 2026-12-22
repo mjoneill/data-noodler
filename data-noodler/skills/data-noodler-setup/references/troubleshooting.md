@@ -18,7 +18,7 @@ Re-minting the credential cannot help, and has been mistaken for the fix before.
 
 The refresh token expired. Google issues 7-day refresh tokens to OAuth apps in Testing publishing status. This is expected weekly.
 
-Fix: have the user run the `mint_adc.py --force` command, then **restart the application**. The server reads the credential file when it spawns, so a running client keeps the expired token in memory and keeps failing in a way that looks exactly like the renewal did not work.
+Fix: have the user run the `mint_adc.py --force` command. Search Console picks up the renewed login without a restart, because it reads the credential file on every request. If Analytics still reports `invalid_grant` after the renewal, **restart the application** and retry: the Analytics client can hold the expired token in memory, which looks exactly like the renewal did not work.
 
 ## `Error 403: access_denied` at the Google consent screen
 

@@ -236,7 +236,7 @@ Renewal opens a browser for consent, so the user has to run it — offer the com
 
 Prefer the exact line `credential_status` prints: it has both paths filled in and quoted. On Windows that line starts with `& `, PowerShell's call operator, because a quoted path alone is a parse error there; it is for PowerShell, not cmd.exe, and the message says so.
 
-Afterward the client session must restart. The MCP server process reads the credential file when it spawns, so a session that was already running keeps the expired token in memory and will keep failing in a way that looks like the renewal didn't work.
+Afterward, Search Console picks up the renewed login without a restart: it reads the credential file on every request. If Analytics still reports `invalid_grant` after the renewal, restart the client session and retry. The Analytics client can hold the expired token in memory for the life of the process, which looks like the renewal didn't work.
 
 Weekly renewal is deliberate: the setup stays in Google's Testing status on purpose, so a leaked credential stops working within a week.
 

@@ -172,4 +172,6 @@ if os.name == "nt":
     print(f"Permissions: {acl_note}")
 else:
     print(f"Permissions: {oct(os.stat(out_file).st_mode & 0o777)}")
-print("\nRestart any running MCP client session -- it holds the old token in memory.")
+print("\nSearch Console picks up the renewed login without a restart. If "
+      "Analytics still reports invalid_grant, restart the MCP client session "
+      "and retry -- it can hold the old token in memory.")

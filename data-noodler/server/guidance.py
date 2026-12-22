@@ -157,10 +157,12 @@ GRPC_DNS_RESOLVER=native in the server's environment. Re-minting the
 credential cannot help and has been mistaken for the fix before.
 
 Only invalid_grant or "Token has been expired or revoked" means the refresh
-token expired. Call credential_status for the exact renewal command. The
-client must restart afterward: the server reads the credential file when it
-spawns, so a running session keeps the expired token in memory and will keep
-failing in a way that looks like the renewal did not work.
+token expired. Call credential_status for the exact renewal command.
+Search Console picks up the renewed login without a restart: it reads the
+credential file on every request. If Analytics still reports invalid_grant
+after the renewal, restart the client session and retry: the Analytics client
+can hold the expired token in memory, which looks like the renewal did not
+work.
 
 ## A timeout is not a crashed connector
 

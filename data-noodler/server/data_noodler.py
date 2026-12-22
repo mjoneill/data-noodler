@@ -258,9 +258,10 @@ expires weekly by design -- that is not a misconfiguration.
 
 Returns the days remaining and, when renewal is needed, the exact command for
 the user to run in a terminal. Renewal opens a browser for Google consent, so
-it cannot be done from here; give the user the command. The application must
-be restarted afterward, because the server reads the credential file only when
-it spawns.""")
+it cannot be done from here; give the user the command. Search Console picks
+up the renewed login without a restart. If Analytics still reports
+invalid_grant after the renewal, the application must be restarted, because
+the Analytics client can hold the old token in memory until it respawns.""")
 def credential_status() -> str:
     try:
         cfg = _cfg()
