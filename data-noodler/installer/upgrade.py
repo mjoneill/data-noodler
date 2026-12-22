@@ -820,7 +820,7 @@ def prove_venv(plan, log):
         " OTEL_PROPAGATORS='none', ANALYTICS_MCP_ALLOW_WRITE='false',"
         " DATA_NOODLER_CONFIG=sys.argv[1])\n"
         "out = {}\n"
-        "for name, args in (('analytics-mcp', ['-m', 'analytics_mcp.server']),"
+        "for name, args in (('analytics-mcp', ['-I', '-m', 'analytics_mcp.server']),"
         " ('data-noodler', [sys.argv[2]])):\n"
         "    r = verify.probe(sys.executable, args, env)\n"
         "    out[name] = len(r['tools']) if r['ok'] else r['error']\n"

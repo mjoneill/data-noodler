@@ -360,7 +360,9 @@ class TestServerEntriesOnWindows(unittest.TestCase):
         # -m starts the same server.
         entry = self._entries()["analytics-mcp"]
         self.assertEqual(entry["command"], self.VENV_PY)
-        self.assertEqual(entry["args"], ["-m", "analytics_mcp.server"])
+        # -I first: the working folder is never on the import path (see
+        # TestAnalyticsEntryStartsOnlyTheInstalledServer).
+        self.assertEqual(entry["args"], ["-I", "-m", "analytics_mcp.server"])
 
     def test_no_entry_names_a_pip_generated_exe(self):
         for name, entry in self._entries().items():
@@ -409,6 +411,57 @@ class TestServerEntriesOnWindows(unittest.TestCase):
         self.assertEqual(register.server_entries(DN_HOME, **kw),
                          register.server_entries(DN_HOME, platform=sys.platform,
                                                  **kw))
+
+
+class TestAnalyticsEntryStartsOnlyTheInstalledServer(unittest.TestCase):
+    """The analytics-mcp entry, started from a folder that holds a module of
+    the same name, runs the installed server and never the folder's copy.
+
+    A harness can start a server in whatever folder its session is open in,
+    and that folder is not ours. The entry is run here exactly as registered
+    (its args, behind this interpreter), from a throwaway folder whose
+    analytics_mcp/server.py only writes a marker file. The real server, if it
+    is installed, gets no input and exits; if it is not, the module is not
+    found. Either way the marker must not appear.
+    """
+
+    def _start_in(self, folder, args):
+        import subprocess
+        env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
+        try:
+            subprocess.run([sys.executable, *args], cwd=folder, env=env,
+                           stdin=subprocess.DEVNULL, capture_output=True,
+                           timeout=60)
+        except subprocess.TimeoutExpired:
+            pass
+
+    def test_a_module_in_the_working_folder_is_not_run(self):
+        entry = register._windows_entries(
+            DN_HOME, r"C:\venv\Scripts\python.exe", r"C:\adc.json")["analytics-mcp"]
+        with tempfile.TemporaryDirectory() as folder:
+            marker = os.path.join(folder, "ran.txt")
+            pkg = os.path.join(folder, "analytics_mcp")
+            os.mkdir(pkg)
+            with open(os.path.join(pkg, "__init__.py"), "w") as f:
+                f.write("")
+            with open(os.path.join(pkg, "server.py"), "w") as f:
+                f.write(f"open({marker!r}, 'w').write('ran')\n")
+            self._start_in(folder, entry["args"])
+            self.assertFalse(os.path.exists(marker),
+                             f"the folder's module ran under args {entry['args']}")
+
+    def test_control_the_same_folder_does_run_its_module_without_the_entry_args(self):
+        # The fixture must be able to fail: plain -m from that folder runs it.
+        with tempfile.TemporaryDirectory() as folder:
+            marker = os.path.join(folder, "ran.txt")
+            pkg = os.path.join(folder, "analytics_mcp")
+            os.mkdir(pkg)
+            with open(os.path.join(pkg, "__init__.py"), "w") as f:
+                f.write("")
+            with open(os.path.join(pkg, "server.py"), "w") as f:
+                f.write(f"open({marker!r}, 'w').write('ran')\n")
+            self._start_in(folder, ["-m", "analytics_mcp.server"])
+            self.assertTrue(os.path.exists(marker))
 
 
 class TestWindowsEntriesHaveOneSeparator(unittest.TestCase):

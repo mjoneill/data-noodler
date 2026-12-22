@@ -45,7 +45,7 @@ Get-WinEvent -LogName 'Microsoft-Windows-Windows Defender/Operational' |
 
 Event 1121 naming the `.exe` is the proof.
 
-Fix: re-run `install.py` from a current package. It registers `<venv>\Scripts\python.exe -m analytics_mcp.server` on Windows, which starts the same server through the interpreter data-noodler already uses. An older install whose entry names the `.exe` gets the new entry on that re-run. Then re-run `verify.py`.
+Fix: re-run `install.py` from a current package. It registers `<venv>\Scripts\python.exe -I -m analytics_mcp.server` on Windows, which starts the same server through the interpreter data-noodler already uses. An older install whose entry names the `.exe` gets the new entry on that re-run. Then re-run `verify.py`.
 
 If the denied program is `python.exe` itself, there is no workaround on this side: whoever manages the machine has to allow it. Do not copy the interpreter somewhere else to get around the rule.
 

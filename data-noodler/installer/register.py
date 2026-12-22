@@ -36,6 +36,11 @@ class RegisterError(Exception):
     """Raised with a user-readable message; aborts before any write."""
 
 
+# How the Windows entry starts analytics-mcp: isolated, so the folder the
+# server is started in is never on its import path (see _windows_entries).
+ANALYTICS_ARGS = ["-I", "-m", "analytics_mcp.server"]
+
+
 def _windows_entries(ga_home, venv_python, adc_file):
     """The shape observed connecting on native Windows, not one designed here.
 
@@ -50,6 +55,15 @@ def _windows_entries(ga_home, venv_python, adc_file):
     managed machine, measured in October 2026. python.exe is a signed, widely seen
     program and analytics_mcp/server.py has a __main__ guard, so `-m` starts
     the same server the console script would.
+
+    `-I` (isolated mode) comes before `-m`. A harness can start a server in
+    the folder its session is open in, and `-m` alone puts that folder first
+    on the import path, so a module there with the server's name, or a
+    dependency's, would be imported instead of the installed one. `-I` leaves
+    the folder (and PYTHON* variables, and the user's site-packages) out.
+    The data-noodler entry runs a script by path, which puts the script's own
+    folder on the path rather than the working folder, and it needs that
+    folder, so it stays as it is.
 
     No launcher runs on Windows, so every environment variable the POSIX
     launchers export has to appear in the entry itself or it is never set at
@@ -90,7 +104,7 @@ def _windows_entries(ga_home, venv_python, adc_file):
         "analytics-mcp": {
             "type": "stdio",
             "command": venv_python,
-            "args": ["-m", "analytics_mcp.server"],
+            "args": list(ANALYTICS_ARGS),
             "env": dict(env),
         },
         "data-noodler": {

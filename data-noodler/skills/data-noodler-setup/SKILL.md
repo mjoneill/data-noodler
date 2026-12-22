@@ -21,7 +21,7 @@ Run the whole flow from Claude Code or Codex -- these instructions are for which
 
 **Browser surfaces cannot be served.** ChatGPT and claude.ai in a browser execute tools on the vendor's servers and cannot reach a local process. Do not attempt it; say so plainly if asked. The ChatGPT desktop app is different: it runs on the app's local Codex runtime, so the Codex plugin serves it (confirmed October 2026). Older versions of the app had separate Chat and Work modes, and only Work could reach local tools; the two have since merged. If a user on an older version reports missing tools, have them update the app.
 
-**On Windows, read [`references/windows.md`](references/windows.md) before Step 1 and keep it open.** The steps and their order are the same there; the differences each have a measured reason. In short: Python itself may be missing, and when you run inside the Claude app the user has to install it, not you; no `uv` (stock `python -m venv` instead); no launchers (the entry names the interpreter directly, and analytics-mcp runs as `python.exe -m analytics_mcp.server` because Defender can block the `.exe`); no `.ps1` (execution policy blocks unsigned scripts); and quitting the application before registering is a hard requirement rather than prudence.
+**On Windows, read [`references/windows.md`](references/windows.md) before Step 1 and keep it open.** The steps and their order are the same there; the differences each have a measured reason. In short: Python itself may be missing, and when you run inside the Claude app the user has to install it, not you; no `uv` (stock `python -m venv` instead); no launchers (the entry names the interpreter directly, and analytics-mcp runs as `python.exe -I -m analytics_mcp.server` because Defender can block the `.exe`); no `.ps1` (execution policy blocks unsigned scripts); and quitting the application before registering is a hard requirement rather than prudence.
 
 **If you are running inside the Claude Desktop app** -- its Code tab, which is how Claude Code is usually used on Windows -- two things must be handed to the user rather than run by you:
 
@@ -367,7 +367,7 @@ Fill in `<repo>` and the notes yourself before handing it over: the notes are wh
 
 On macOS the same block runs in Terminal, after quitting Claude with Cmd-Q. `verify.py` exiting 0 is what tells you it worked. Ask for the output. Do not take "it worked" on trust.
 
-**On Windows, the analytics-mcp entry runs `<venv>\Scripts\python.exe -m analytics_mcp.server`, not `analytics-mcp.exe`.** That is deliberate. Do not "fix" it back: Defender's Attack Surface Reduction rule blocks the pip-generated `.exe` on managed machines (see `references/troubleshooting.md`, "Access is denied on Windows").
+**On Windows, the analytics-mcp entry runs `<venv>\Scripts\python.exe -I -m analytics_mcp.server`, not `analytics-mcp.exe`.** That is deliberate. Do not "fix" it back: Defender's Attack Surface Reduction rule blocks the pip-generated `.exe` on managed machines (see `references/troubleshooting.md`, "Access is denied on Windows").
 
 **Codex TUI and the ChatGPT desktop app** — one install serves both, because the ChatGPT app runs its own codex runtime sharing `~/.codex`:
 

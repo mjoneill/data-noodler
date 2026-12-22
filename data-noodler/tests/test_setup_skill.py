@@ -495,7 +495,7 @@ class TestWindowsInstallInstructions(unittest.TestCase):
     # -- Defender --------------------------------------------------------
 
     def test_windows_page_explains_the_python_m_entry(self):
-        self.assertIn("-m analytics_mcp.server", self.windows)
+        self.assertIn("-I -m analytics_mcp.server", self.windows)
         self.assertIn("01443614-CD74-433A-B99E-2ECDC07BFC25", self.windows)
 
     def test_verify_points_at_a_troubleshooting_section_that_exists(self):

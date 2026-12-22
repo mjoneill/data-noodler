@@ -45,7 +45,7 @@ class TestAccessDeniedOnWindows(unittest.TestCase):
     def test_a_denied_exe_points_at_the_python_m_entry(self):
         hint = verify.hint_for(ASR_ERROR, EXE)
         self.assertIn("install.py", hint)
-        self.assertIn("-m analytics_mcp.server", hint)
+        self.assertIn("-I -m analytics_mcp.server", hint)
 
     def test_a_denied_interpreter_does_not_suggest_the_same_interpreter(self):
         # If python.exe itself is refused, "switch to python.exe" is no fix.
