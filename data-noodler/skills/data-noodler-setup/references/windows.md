@@ -9,7 +9,7 @@ Everything below was measured on Windows 11 machines with no administrator right
 - **Python first, installed by the user.** Check that it is real, not the Store stub. The user runs any installer outside the Claude app: from an ordinary PowerShell window, or by double-clicking it in File Explorer.
 - **No `uv`.** Use stock `python -m venv`.
 - **No launchers.** The MCP entries name the interpreter directly.
-- **analytics-mcp runs as `python.exe -m analytics_mcp.server`.** Defender can block the pip-generated `.exe`.
+- **analytics-mcp runs as `python.exe -I -m analytics_mcp.server`.** Defender can block the pip-generated `.exe`.
 - **No `.ps1`.** Execution policy blocks unsigned scripts.
 - **Quit the app before registering.** On Windows this is a hard requirement. If you are running inside Claude Desktop, hand that step to the user.
 
@@ -110,7 +110,7 @@ So `install.py` registers analytics-mcp the same way as the data-noodler server,
 "analytics-mcp": {
   "type": "stdio",
   "command": "C:\\Users\\<user>\\.config\\data-noodler\\venv\\Scripts\\python.exe",
-  "args": ["-m", "analytics_mcp.server"],
+  "args": ["-I", "-m", "analytics_mcp.server"],
   "env": {
     "GRPC_DNS_RESOLVER": "native",
     "OTEL_PROPAGATORS": "none",

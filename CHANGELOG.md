@@ -6,6 +6,16 @@ What changed in how Data Noodler behaves, newest first, in plain language.
 
 An entry is added whenever something a user or an agent can see changes: a tool, one of its options, the instructions the server gives the agent, a file in either skill, an installer flag, or the version of Google's analytics-mcp that gets installed. Each entry names the documents that were checked against the change and says which of them changed. A test compares the "Surface" code on the newest entry with those things and fails when they differ, so a change to any of them can't ship without an entry. Each entry needs a heading, a Surface line and a Docs checked line; the description can be one line. From 0.9.14 on, each entry also needs a Version line: higher than the entry below it, and the same as the Codex plugin's version. How big a step to take is a person's choice. The test does not cover the wording of a tool's reply, the fields in an export's receipt, the upgrade script's messages, or the documents outside the two skills. Changes there are entered by habit.
 
+## 2026-12-22: On Windows, Analytics starts in Python's isolated mode
+
+**Version:** 0.9.32
+
+On Windows the Analytics entry now runs `python.exe -I -m analytics_mcp.server`. With `-I`, Python leaves the folder the app started the server in off its import path (and ignores `PYTHON*` variables and the user's own site-packages), so only the installed server and its installed libraries are loaded. **Windows users: upgrade, or re-run `install.py`.** An existing entry changes only then. The upgrade's server check starts Analytics the same way, so an upgrade that passes has started it. The Data Noodler server is unchanged: it runs a script by path, which never puts the working folder on the path. On a Mac nothing changes. Not yet tried on a Windows machine.
+
+**Surface:** `eafc5c87bdde`
+
+**Docs checked:** `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `data-noodler/skills/data-noodler-setup/references/windows.md` (changed), `data-noodler/skills/data-noodler-setup/references/troubleshooting.md` (changed), `data-noodler/BUILD-YOUR-OWN.md` (changed), `data-noodler/ARCHITECTURE.md`, `README.md`.
+
 ## 2026-12-22: After a renewal, only Analytics may need a restart
 
 **Version:** 0.9.31

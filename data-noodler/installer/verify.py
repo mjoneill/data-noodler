@@ -111,7 +111,7 @@ def hint_for(error, command):
     if name.endswith(".exe") and not name.startswith("python"):
         return base + (
             " Fix: re-run install.py from a current package, which registers "
-            "python.exe -m analytics_mcp.server instead of this launcher. See "
+            "python.exe -I -m analytics_mcp.server instead of this launcher. See "
             "troubleshooting.md, \"Access is denied on Windows\".")
     return base + (
         " The blocked program is the interpreter itself, so whoever manages "
