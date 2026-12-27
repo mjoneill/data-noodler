@@ -25,6 +25,8 @@ three:
     POST https://searchconsole.googleapis.com/v1/urlInspection/index:inspect
 """
 
+import os
+
 SCOPE = "https://www.googleapis.com/auth/webmasters.readonly"
 BASE = "https://searchconsole.googleapis.com"
 
@@ -34,12 +36,31 @@ class GscError(Exception):
 
 
 def authorized_session():
-    """An authorised session for the Search Console scope."""
-    import google.auth
+    """An authorised session for the Search Console scope, signed in with Data
+    Noodler's own credential and nothing else.
+
+    It used to ask google.auth.default, which, when our file was missing, went
+    on to any other login on the machine (another tool's
+    GOOGLE_APPLICATION_CREDENTIALS, gcloud's own login, a metadata server), so
+    Search Console could read as a different Google account from Analytics.
+    Now it loads the file the config names, and refuses when it is not there.
+    The file is read on every call, so a renewed login works at once."""
     from google.auth.transport.requests import AuthorizedSession
+    from google.oauth2.credentials import Credentials
+    import config
 
     try:
-        creds, _ = google.auth.default(scopes=[SCOPE])
+        adc_file = config.load()["adc_file"]
+    except config.ConfigError as exc:
+        raise GscError(f"Search Console cannot find Data Noodler's configuration: {exc}")
+    if not os.path.isfile(adc_file):
+        raise GscError(
+            f"Data Noodler's own Google credential is missing: there is no file at {adc_file}. "
+            "Search Console signs in only with that credential, never with another Google login "
+            "on this machine, so nothing was asked of Google. Call credential_status: it says "
+            "how to create or renew the credential.")
+    try:
+        creds = Credentials.from_authorized_user_file(adc_file, scopes=[SCOPE])
     except Exception as exc:
         raise GscError(
             f"Could not load credentials for Search Console ({exc}). Check "
