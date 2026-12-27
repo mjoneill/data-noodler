@@ -14,6 +14,21 @@ def norm(s):
     return (s or "").strip().lower()
 
 
+def one_line(text):
+    """`text` with every character that could break a line, or that a screen
+    would not show, written as a visible escape (\\n, \\x1c, \\u2028).
+
+    Property and account names come from Google Analytics, where anyone with
+    edit access writes them, and the answer is read line by line: a name
+    holding a line break could add a line such as "Unambiguous: use
+    properties/<id>" of its own. str.isprintable is False for every character
+    str.splitlines breaks on, so one row stays one line."""
+    text = text or ""
+    if text.isprintable():
+        return text
+    return "".join(c if c.isprintable() else c.encode("unicode_escape").decode("ascii") for c in text)
+
+
 def load_rows(csv_path):
     with open(csv_path, newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
@@ -79,8 +94,8 @@ def _render(label, items, cap=None):
         if pid is None:
             incomplete += 1
         lines.append(f"  properties/{(pid or INCOMPLETE_ID):<12} "
-                     f"{r.get('property_name') or ''}"
-                     f"   [account: {r.get('account_name') or ''}]")
+                     f"{one_line(r.get('property_name'))}"
+                     f"   [account: {one_line(r.get('account_name'))}]")
     if cap is not None and len(items) > cap:
         lines.append(f"  ... {len(items) - cap} more not shown "
                      f"(narrow the search term or raise the limit)")
