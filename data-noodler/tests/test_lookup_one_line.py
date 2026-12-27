@@ -37,12 +37,12 @@ def rows():
 
 
 class OneRowIsOneLine(unittest.TestCase):
-    def check(self, text, label):
+    def check(self, text, label, wide="\u3000"):
         lines = text.splitlines()   # what a reader splits on: every break Python knows, not only \n
         self.assertFalse([l for l in lines if l.strip().startswith(FAKE)], f"{label}: a name added a line:\n{text}")
         listed = [l for l in lines if l.lstrip().startswith("properties/")]
         self.assertEqual(len(listed), len(rows()), f"{label}: every row is exactly one line")
-        self.assertIn("shop.example.org\u3000wide", text, f"{label}: a wide space is shown as a space")
+        self.assertIn(f"shop.example.org{wide}wide", text, f"{label}: a wide space is shown as a space")
 
     def test_the_server_copy(self):
         m = matching.match_properties(rows(), "shop.example.org")
@@ -60,11 +60,22 @@ class OneRowIsOneLine(unittest.TestCase):
         with open(cfg, "w") as f:
             json.dump({"oauth_client_file": os.path.join(d, "c.json"), "adc_file": os.path.join(d, "a.json"),
                        "venv_python": sys.executable, "properties_csv": csv_path}, f)
+        env = {**os.environ, "DATA_NOODLER_CONFIG": cfg}
         r = subprocess.run([sys.executable, "-I", os.path.join(SCRIPTS, "lookup_property.py"), "shop.example.org",
                             "--all", "--limit", "100"], capture_output=True, text=True, encoding="utf-8",
-                           env={**os.environ, "DATA_NOODLER_CONFIG": cfg}, timeout=60)
+                           env=env, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.check(r.stdout, "lookup_property.py")
+        # The script prints in the console's own encoding, with "?" for what it
+        # can't carry (a Windows code page has no wide space). That "?" is the
+        # console's, not the one-line rule's; every one-line check stays strict.
+        encoding = subprocess.run([sys.executable, "-I", "-c", "import sys; print(sys.stdout.encoding)"],
+                                  capture_output=True, text=True, env=env, timeout=60).stdout.strip()
+        try:
+            "\u3000".encode(encoding)
+            wide = "\u3000"
+        except (LookupError, UnicodeEncodeError):
+            wide = "?"
+        self.check(r.stdout, "lookup_property.py", wide=wide)
 
     def test_a_wide_or_no_break_space_is_shown_as_a_space(self):
         # Unicode's space separators (Zs) never break a line, and real names use them.
