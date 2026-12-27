@@ -381,6 +381,10 @@ def _place_containing(path, places):
     return None, None
 
 
+def _sidecar_of(path):
+    return path[:-4] + ".meta.json" if path.endswith(".csv") else path + ".meta.json"
+
+
 def resolve(out_file, session_dir, suggested_name, places, save_to=""):
     """Decide where to write: (absolute path, {place, root}).
 
@@ -464,7 +468,11 @@ def resolve(out_file, session_dir, suggested_name, places, save_to=""):
             f"outside {base}. Pass out_file with a plain file name instead.")
     stem, ext = os.path.splitext(suggested_name)
     n = 2
-    while os.path.exists(candidate):
+    # Taken if the CSV or its sidecar is there: write_export refuses to
+    # replace either without overwrite, so a leftover report.meta.json from a
+    # deleted report.csv would otherwise be a dead end. (The sidecar's name
+    # is export._meta_path_for's rule.)
+    while os.path.exists(candidate) or os.path.lexists(_sidecar_of(candidate)):
         candidate = os.path.join(base, f"{stem}-{n}{ext}")
         n += 1
     return candidate, {"place": place, "root": places[place]}

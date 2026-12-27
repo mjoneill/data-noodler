@@ -65,5 +65,37 @@ class TheSidecarIsCheckedToo(unittest.TestCase):
             self.assertEqual(json.load(f)["row_count"], 1)
 
 
+class AnAutomaticNameSkipsALeftoverSidecar(unittest.TestCase):
+    """Export report.csv, delete it, export again: automatic naming used to
+    pick report.csv, looking only for the CSV, and the leftover
+    report.meta.json then refused it -- a dead end for an ordinary export.
+    It now skips a name whose sidecar exists too. A name the person chose
+    is still refused, as above."""
+
+    def setUp(self):
+        import sessions
+        self.sessions = sessions
+        self.d = tempfile.mkdtemp(prefix="dn-export-")
+        self.addCleanup(shutil.rmtree, self.d, True)
+        self.places = {"sessions": self.d}
+
+    def export_by_default_name(self):
+        path, _ = self.sessions.resolve("", self.d, "report.csv", self.places)
+        export.write_export(path, COLS, ROWS, META)
+        return path
+
+    def test_delete_the_csv_and_export_again(self):
+        first = self.export_by_default_name()
+        os.remove(first)
+        second = self.export_by_default_name()
+        self.assertEqual(os.path.basename(second), "report-2.csv")
+        with open(os.path.join(self.d, "report.meta.json")) as f:
+            self.assertEqual(json.load(f)["path"], first, "the first export's record is kept")
+
+    def test_both_copies_of_the_sidecar_rule_agree(self):
+        for name in ("/x/report.csv", "/x/a.b.csv", "/x/noext"):
+            self.assertEqual(self.sessions._sidecar_of(name), export._meta_path_for(name))
+
+
 if __name__ == "__main__":
     unittest.main()
