@@ -149,17 +149,31 @@ def next_step(meta, rows_written):
 # cells with a single quote, which spreadsheets show as text.
 FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
 _PLAIN_NUMBER = re.compile(r"^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$")
+# Where a spreadsheet splits CSV files on ";" (much of Europe), "Home;=1+1"
+# opens as two cells, the second a formula, and a line break inside a cell
+# can start a new row. Quoting does not stop it: split on ";", a quote only
+# counts at the start of a field, and after the first column ours sits in the
+# middle of one. So a "'" goes after any ";", tab or line break that a formula
+# character follows, spaces or '"' allowed between. What is allowed between
+# never includes a tab or line break: in "Home\r\n=1+1" the mark would land
+# after the \r, and the line after the \n would still start with "=".
+_FORMULA_AFTER_SEPARATOR = re.compile(r'([;\t\r\n])((?:[^\S\t\r\n]|")*[=+\-@])')
 
 
 def neutralize_cell(value):
-    """value, or "'" + value when a spreadsheet would run it as a formula.
+    """value, or value with a "'" wherever a spreadsheet could start a formula:
+    at the front, and after a ";", tab or line break inside it.
 
     Plain numbers are left alone, so a negative metric stays a number.
+    Returns `value` itself when nothing changes.
     """
-    if (isinstance(value, str) and value.startswith(FORMULA_PREFIXES)
-            and not _PLAIN_NUMBER.match(value)):
-        return "'" + value
-    return value
+    if not isinstance(value, str):
+        return value
+    new = value
+    if new.startswith(FORMULA_PREFIXES) and not _PLAIN_NUMBER.match(new):
+        new = "'" + new
+    new = _FORMULA_AFTER_SEPARATOR.sub(r"\1'\2", new)
+    return value if new == value else new
 
 
 def neutralize_rows(rows):
@@ -226,9 +240,10 @@ def write_export(path, columns, rows, meta, overwrite=False, preview_rows=5):
     if neutralized:
         receipt["formula_note"] = (
             f"{neutralized} cell(s) began with = + - @ or a control "
-            "character and were prefixed with ' so a spreadsheet shows them "
-            "as text instead of running them. Strip a leading ' to recover "
-            "the original value.")
+            "character, or had one after a ; tab or line break inside them, "
+            "and got a ' in front of it so a spreadsheet shows them as text "
+            "instead of running them. Remove that ' to recover the original "
+            "value.")
 
     # encoding="utf-8" is explicit rather than relying on the interpreter's
     # default text encoding -- that default is UTF-8 here (Python 3.14's
