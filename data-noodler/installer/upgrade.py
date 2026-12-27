@@ -1203,7 +1203,12 @@ def restore(state, log):
                 now = set(glob.glob(dest + ".ga-old-*"))
                 mine = sorted(now - set(info.get("backups_before") or []))
                 if mine:
-                    problem = _move_aside_then_restore(dest, mine[-1], stamp,
+                    # The OLDEST backup made since the upgrade began holds
+                    # what was there before it. A later install.py, run
+                    # after a killed upgrade and before --recover, keeps the
+                    # killed run's copy as a newer one, which mine[-1] used
+                    # to put back. Stamps sort by time.
+                    problem = _move_aside_then_restore(dest, mine[0], stamp,
                                                        log)
                     if problem:
                         problems.append(problem)

@@ -8,12 +8,14 @@ is a thin wrapper around this test's own interpreter, which has the pinned
 packages.
 """
 
+import glob
 import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -406,6 +408,49 @@ class TestUpgrade(unittest.TestCase):
                                         running=[]))
         self.assertEqual(self._marker(self.venv), "old")
         self.assertIsNone(upgrade.load_state(self.ga_home))
+
+    def test_recover_after_a_killed_run_and_a_later_install_puts_back_the_original_payload(self):
+        # Killed after install.py replaced the payload, then someone runs
+        # install.py again before --recover. That second run keeps what it
+        # replaced (the killed upgrade's copy) as a newer .ga-old-<stamp>
+        # beside the upgrade's own one. --recover used to restore the newest
+        # backup made since the upgrade began -- the killed run's files --
+        # where the original is the OLDEST of them.
+        # A previous install, with one file in each folder marked so the
+        # copy from before the upgrade can be told from the upgrade's own.
+        first = upgrade.make_plan(repo_root=REPO, ga_home=self.ga_home,
+                                  config_path=self.config, targets="claude_code")
+        with mock.patch.object(upgrade, "run", self._run):
+            upgrade.install_and_register(first, self.log.append)
+        marked = {}
+        for name in upgrade.PAYLOAD:
+            folder = os.path.join(self.ga_home, name)
+            rel = sorted(os.path.relpath(os.path.join(d, f), folder)
+                         for d, _, fs in os.walk(folder) for f in fs)[0]
+            with open(os.path.join(folder, rel), "ab") as f:
+                f.write(b"\n")
+            with open(os.path.join(folder, rel), "rb") as f:
+                marked[name] = (rel, f.read())
+        self.fail_on = "claude.json"   # after install.py made the payload
+        with mock.patch.object(upgrade, "restore",
+                               lambda state, log: ([], [])), \
+                mock.patch.object(upgrade, "_report_restore",
+                                  lambda *a: None):
+            plan, ok = self._upgrade()
+        self.assertFalse(ok)
+        self.fail_on = None
+        time.sleep(1.1)                # install.py stamps its backups to the second
+        with mock.patch.object(upgrade, "run", self._run):
+            upgrade.install_and_register(plan, self.log.append)
+        backups = sorted(glob.glob(os.path.join(self.ga_home, "server.ga-old-*")))
+        self.assertEqual(len(backups), 2, backups)   # the case this row is about
+        self.assertTrue(upgrade.recover(self.ga_home, log=self.log.append,
+                                        running=[]))
+        for name, (rel, text) in marked.items():
+            with self.subTest(name=name):
+                with open(os.path.join(self.ga_home, name, rel), "rb") as f:
+                    self.assertEqual(f.read(), text,
+                                     f"{name} was restored from the wrong backup")
 
     # -- the install record stays true -------------------------------------
 
