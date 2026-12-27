@@ -47,10 +47,10 @@ INSTALL_HINT = (
 INSTALL_HINT_WINDOWS = (
     "Install it into a virtual environment first -- on Windows that is stock "
     "Python, not uv (see references/windows.md):\n"
-    '  python -m venv "$env:USERPROFILE\\.config\\data-noodler\\venv"\n'
-    '  & "$env:USERPROFILE\\.config\\data-noodler\\venv\\Scripts\\python.exe" -m pip '
+    '  python -I -m venv "$env:USERPROFILE\\.config\\data-noodler\\venv"\n'
+    '  & "$env:USERPROFILE\\.config\\data-noodler\\venv\\Scripts\\python.exe" -I -m pip '
     'install "' + security_floors.PIP_BOOTSTRAP_REQUIREMENT + '"\n'
-    '  & "$env:USERPROFILE\\.config\\data-noodler\\venv\\Scripts\\python.exe" -m pip '
+    '  & "$env:USERPROFILE\\.config\\data-noodler\\venv\\Scripts\\python.exe" -I -m pip '
     "install -c \"<repo>\\data-noodler\\installer\\constraints.txt\" "
     "--upgrade analytics-mcp==1.1.0 google-auth-oauthlib\n"
     "If it IS installed somewhere this did not look, name it rather than let "
@@ -224,7 +224,7 @@ def interpreter_can_run_the_servers(interpreter, timeout=60):
     late, misattributed failure into a loud one at the moment it is caused.
     """
     try:
-        proc = subprocess.run([interpreter, "-c", IMPORT_PROBE],
+        proc = subprocess.run([interpreter, "-I", "-c", IMPORT_PROBE],
                               capture_output=True, timeout=timeout)
     except (OSError, subprocess.SubprocessError):
         return False

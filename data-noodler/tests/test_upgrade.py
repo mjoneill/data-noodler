@@ -102,10 +102,13 @@ class TestUpgrade(unittest.TestCase):
         joined = " ".join(cmd)
         if self.fail_on and self.fail_on in joined:
             return 1, f"simulated failure at {self.fail_on}"
-        if cmd[1:3] == ["-m", "venv"]:
-            _make_venv(cmd[3], "new")
+        # Python is started with -I (isolated mode, so the folder it runs in is off the import path); the fake
+        # reads what follows it.
+        args = cmd[2:] if cmd[1:2] == ["-I"] else cmd[1:]
+        if args[:2] == ["-m", "venv"]:
+            _make_venv(args[2], "new")
             return 0, ""
-        if cmd[1:4] == ["-m", "pip", "install"]:
+        if args[:3] == ["-m", "pip", "install"]:
             return 0, ""
         p = subprocess.run(cmd, capture_output=True, text=True, env=self.env,
                            timeout=180)
@@ -773,7 +776,7 @@ class TestPlan(unittest.TestCase):
                 mock.patch.object(upgrade, "run",
                                   lambda cmd, env=None: calls.append(cmd) or (0, "")):
             upgrade.rebuild_venv(plan, lambda _: None)
-        pip_calls = [c for c in calls if c[1:4] == ["-m", "pip", "install"]]
+        pip_calls = [c for c in calls if c[1:5] == ["-I", "-m", "pip", "install"]]
         self.assertIn("#sha256=", pip_calls[0][-1])
         self.assertIn("-c", pip_calls[1])
 

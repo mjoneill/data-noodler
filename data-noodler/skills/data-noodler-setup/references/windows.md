@@ -35,7 +35,7 @@ Tell the user to do one of these from an **ordinary PowerShell window or by doub
 Then **name the new interpreter by its full path** when creating the venv. A per-user install goes to `%LOCALAPPDATA%\Programs\Python\Python312\` for 3.12; the folder follows the version (`Python313` for 3.13), so use the one that exists. A bare `python` can still resolve to the Store stub:
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe" -m venv "$env:USERPROFILE\.config\data-noodler\venv"
+& "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe" -I -m venv "$env:USERPROFILE\.config\data-noodler\venv"
 ```
 
 ## Why there is no uv here
@@ -45,9 +45,9 @@ Then **name the new interpreter by its full path** when creating the venv. A per
 On one machine measured, `uv` was absent, `pipx` was absent, and software installs needed an administrator. Python 3.12 and `pip` were present, and `python` ran that Python. So (if `python` might be the Store stub, use the interpreter's full path, as above; if you already created the venv with the command above, skip the first line):
 
 ```powershell
-python -m venv "$env:USERPROFILE\.config\data-noodler\venv"
-& "$env:USERPROFILE\.config\data-noodler\venv\Scripts\python.exe" -m pip install "pip @ https://files.pythonhosted.org/packages/3f/06/3e4420302363fbb71be3c7f35ce042f54bfca330e3e66b3a2e3c4cca579f/pip-26.2.2-py3-none-any.whl#sha256=fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70"
-& "$env:USERPROFILE\.config\data-noodler\venv\Scripts\python.exe" -m pip install -c "<repo>\data-noodler\installer\constraints.txt" --upgrade analytics-mcp==1.1.0 google-auth-oauthlib
+python -I -m venv "$env:USERPROFILE\.config\data-noodler\venv"
+& "$env:USERPROFILE\.config\data-noodler\venv\Scripts\python.exe" -I -m pip install "pip @ https://files.pythonhosted.org/packages/3f/06/3e4420302363fbb71be3c7f35ce042f54bfca330e3e66b3a2e3c4cca579f/pip-26.2.2-py3-none-any.whl#sha256=fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70"
+& "$env:USERPROFILE\.config\data-noodler\venv\Scripts\python.exe" -I -m pip install -c "<repo>\data-noodler\installer\constraints.txt" --upgrade analytics-mcp==1.1.0 google-auth-oauthlib
 ```
 
 **Why pip is installed by URL and hash, before anything else.** In October 2026 eMudhra/emSign intermediate certificates were compromised. pip always trusts the certificate list it carries inside itself, and a new venv starts with whatever pip the Python installer bundled -- measured: pip 25.0.1 on Python 3.12.13, which still trusts the compromised keys. So that first pip must not be trusted to download anything, not even a newer pip. Naming the exact wheel with its SHA-256 means a tampered download is rejected even if the connection is intercepted. The URL and hash come from the Python security team's advisory (discuss.python.org/t/109576) and were checked against PyPI's own records; `installer/security_floors.py` holds them, and a test keeps every document in step. Never swap that line for `pip install --upgrade pip`.

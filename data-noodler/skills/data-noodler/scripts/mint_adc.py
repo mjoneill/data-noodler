@@ -49,7 +49,7 @@ def oauthlib_install_hint(executable):
     if "/uv/tools/" in path:
         return ("  uv tool install analytics-mcp==1.1.0 "
                 "--with google-auth-oauthlib --force")
-    return f'  "{executable}" -m pip install google-auth-oauthlib'
+    return f'  "{executable}" -I -m pip install google-auth-oauthlib'
 
 
 try:

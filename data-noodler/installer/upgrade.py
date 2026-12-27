@@ -609,7 +609,7 @@ def preflight(plan, config_paths, running=None, table=None):
         add(False, "base python", f"{base} is the Microsoft Store stub, not "
             "a real Python. Pass --base-python with a real one.")
     else:
-        rc, out = run([base, "-c", "import sys; print('%d.%d.%d' % "
+        rc, out = run([base, "-I", "-c", "import sys; print('%d.%d.%d' % "
                        "sys.version_info[:3])"])
         full = out.strip().splitlines()[-1] if rc == 0 and out.strip() \
             else ""
@@ -749,7 +749,7 @@ def rebuild_venv(plan, log):
                 "Nothing was changed.", nothing_changed=True) from None
     py = plan.venv_python
     log("Creating a fresh venv")
-    _check("Creating the venv", run([plan.base_python, "-m", "venv",
+    _check("Creating the venv", run([plan.base_python, "-I", "-m", "venv",
                                      plan.venv_dir]))
     if not os.path.exists(py):
         # config.json names an interpreter the new venv does not have
@@ -760,11 +760,11 @@ def rebuild_venv(plan, log):
             "with the --base-python of the same Python version.")
     log("Installing pip by URL and sha256")
     _check("Installing pip",
-           run([py, "-m", "pip", "install", "--disable-pip-version-check",
+           run([py, "-I", "-m", "pip", "install", "--disable-pip-version-check",
                 security_floors.PIP_BOOTSTRAP_REQUIREMENT]))
     log("Installing the pinned packages")
     _check("Installing packages",
-           run([py, "-m", "pip", "install", "--disable-pip-version-check",
+           run([py, "-I", "-m", "pip", "install", "--disable-pip-version-check",
                 "-c", plan.constraints, ANALYTICS_MCP,
                 "google-auth-oauthlib"]))
     keep_tool_receipts(plan.old_venv, plan.venv_dir)
@@ -809,7 +809,7 @@ def prove_venv(plan, log):
     """Import probe and both servers from THIS package, before any install."""
     import bootstrap_config
     log("Checking the new venv imports what the servers need")
-    _check("Import check", run([plan.venv_python, "-c",
+    _check("Import check", run([plan.venv_python, "-I", "-c",
                                 bootstrap_config.IMPORT_PROBE]))
     server_py = os.path.join(plan.dist, "server", "data_noodler.py")
     code = (
@@ -826,7 +826,7 @@ def prove_venv(plan, log):
         "    out[name] = len(r['tools']) if r['ok'] else r['error']\n"
         "print(json.dumps(out))\n")
     log("Starting both servers from the new package")
-    out = _check("Server check", run([plan.venv_python, "-c", code,
+    out = _check("Server check", run([plan.venv_python, "-I", "-c", code,
                                       plan.config_path, server_py]))
     # stdout and stderr arrive together; the servers log to stderr, so take
     # the one line that is the JSON result.

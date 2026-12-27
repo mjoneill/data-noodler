@@ -563,7 +563,7 @@ class TestWindowsVenvIsFound(unittest.TestCase):
                 which=self.NO_PATH)
         msg = str(ctx.exception)
         self.assertNotIn("uv tool", msg)
-        self.assertIn("python -m venv", msg)
+        self.assertIn("python -I -m venv", msg)
         self.assertIn("--venv-python", msg,
                       "an escape hatch the error does not name is not one")
 
