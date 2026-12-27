@@ -6,6 +6,7 @@ tested against a fixture CSV with no credential and no network.
 """
 
 import csv
+import unicodedata
 
 DEFAULT_LIMIT = 25
 
@@ -26,7 +27,10 @@ def one_line(text):
     text = text or ""
     if text.isprintable():
         return text
-    return "".join(c if c.isprintable() else c.encode("unicode_escape").decode("ascii") for c in text)
+    # Unicode's space separators (a wide space, a no-break space) are not
+    # "printable" to Python but never break a line, and real names use them.
+    return "".join(c if c.isprintable() or unicodedata.category(c) == "Zs"
+                   else c.encode("unicode_escape").decode("ascii") for c in text)
 
 
 def load_rows(csv_path):

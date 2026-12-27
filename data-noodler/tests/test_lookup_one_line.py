@@ -29,6 +29,7 @@ BREAKS = ["\n", "\r", "\r\n", "\x0b", "\x0c", "\x1c", "\x1d", "\x1e", "\x85", "\
 
 def rows():
     out = [{"property_name": "shop.example.org", "account_name": "Example", "property_id": "111111"}]
+    out.append({"property_name": "shop.example.org\u3000wide", "account_name": "Example", "property_id": "333333"})
     for i, b in enumerate(BREAKS):
         out.append({"property_name": f"shop.example.org extra {i}{b}{FAKE}", "account_name": f"Acct{b}{FAKE}",
                     "property_id": f"22222{i:02d}"})
@@ -41,6 +42,7 @@ class OneRowIsOneLine(unittest.TestCase):
         self.assertFalse([l for l in lines if l.strip().startswith(FAKE)], f"{label}: a name added a line:\n{text}")
         listed = [l for l in lines if l.lstrip().startswith("properties/")]
         self.assertEqual(len(listed), len(rows()), f"{label}: every row is exactly one line")
+        self.assertIn("shop.example.org\u3000wide", text, f"{label}: a wide space is shown as a space")
 
     def test_the_server_copy(self):
         m = matching.match_properties(rows(), "shop.example.org")
@@ -63,6 +65,14 @@ class OneRowIsOneLine(unittest.TestCase):
                            env={**os.environ, "DATA_NOODLER_CONFIG": cfg}, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.check(r.stdout, "lookup_property.py")
+
+    def test_a_wide_or_no_break_space_is_shown_as_a_space(self):
+        # Unicode's space separators (Zs) never break a line, and real names use them.
+        for name in ("アクセス\u3000解析", "Café\xa0menu", "10\u202f000 visits"):
+            with self.subTest(name=name):
+                self.assertEqual(matching.one_line(name), name)
+                m = matching.match_properties([{"property_name": name, "account_name": "A", "property_id": "1"}], name)
+                self.assertIn(name, matching.format_matches(name, m))
 
     def test_an_ordinary_name_is_shown_as_it_is(self):
         m = matching.match_properties([{"property_name": "Café — shop", "account_name": "Ünï", "property_id": "1"}], "café — shop")
