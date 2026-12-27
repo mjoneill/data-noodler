@@ -184,20 +184,19 @@ That is where a new install puts it. On a machine that already has an install, t
 
 If it is there, say so and move to Step 4.
 
-If it is not, **look for it where people actually save things** before asking. People download what they are sent wherever their browser puts it, so check the Downloads, Desktop and Documents folders, the folder the package was unzipped into, and the current working folder. Search each folder and up to two levels of subfolders beneath it. Look for `data-noodler-client.json` and browser renames of it, such as `data-noodler-client (1).json`. **Never print the file's contents.** To check that a candidate is the right kind of file, read only its top-level key (`"installed"`) and its `client_id`. A `client_secret_*.json` may belong to something else entirely, so ask the user before using one.
+If it is not, **look for it where people actually save things** before asking. People download what they are sent wherever their browser puts it, so check the Downloads, Desktop and Documents folders, the folder the package was unzipped into, and the current working folder. Search each folder and up to two levels of subfolders beneath it. Look for `data-noodler-client.json` and browser renames of it, such as `data-noodler-client (1).json`. **Never print the file's contents**, and don't read its keys yourself: the check below is the only thing that reads a candidate, and it repeats nothing a planted file could choose. A `client_secret_*.json` may belong to something else entirely, so ask the user before using one.
 
-The search, the line that prints only the top-level keys and the `client_id`, and the check that the file sends the sign-in only to Google (`<python>` is the interpreter you ran Step 1 with):
+The search, then the check that the candidate is a Desktop-app client and sends the sign-in only to Google (`<python>` is the interpreter you ran Step 1 with). On a pass it prints `ok` and the file's `client_id`, if that id is in Google's own form:
 
 ```bash
 find ~/Downloads ~/Desktop ~/Documents "<repo>" . -maxdepth 3 -name 'data-noodler-client*.json' 2>/dev/null
-"<python>" -I -c "import json,sys; d=json.load(open(sys.argv[1])); print(list(d), (d.get('installed') or {}).get('client_id'))" "<candidate>"
 "<python>" -I "<repo>/data-noodler/skills/data-noodler/scripts/client_file.py" "<candidate>"
 ```
 
 **A file you found is not yet a file you trust.** Anyone who can put a file in those folders could leave one there, and a client file decides where the person's Google sign-in is sent. So before you copy a found file:
 
 1. Run the check above. It prints `ok` only when the file is a Desktop-app client whose two sign-in addresses are Google's own. If it prints `REFUSED`, do not copy or use the file: tell the user what it said, and ask them for the file again from its maintainer.
-2. Ask the user where the file came from, naming the folder you found it in and its `client_id`: "I found `data-noodler-client.json` in your Downloads, for client `<client_id>`. Did you save it there, from <the maintainer named in `deployment.json`>?" Copy it only when they say yes. If they don't recognise it, leave it where it is and ask for the file from its maintainer.
+2. Ask the user where the file came from, naming the folder you found it in and the `client_id` the check printed: "I found `data-noodler-client.json` in your Downloads, for client `<client_id>`. Did you save it there, from <the maintainer named in `deployment.json`>?" Copy it only when they say yes. If they don't recognise it, leave it where it is and ask for the file from its maintainer.
 
 The consent step runs the same check again before it opens the browser, so a file that slips past this step is still refused there.
 
@@ -260,7 +259,7 @@ If it errors naming `analytics-mcp` and `uv tool install`, Step 2 did not finish
 PY3=/usr/bin/python3
 xcode-select -p >/dev/null 2>&1 || PY3="$(uv python find)"
 [ -x "$PY3" ] || echo "no usable Python 3: install uv first (Step 2), then re-run"
-"$PY3" -c "
+"$PY3" -I -c "
 import json, os, time
 # Any Python 3 will do; this reads stdlib json only.
 cfg_path = os.path.expanduser('~/.config/data-noodler/config.json')

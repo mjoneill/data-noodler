@@ -15,6 +15,7 @@ Two kinds of row:
   of the names they import, loads none of them.
 """
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -141,6 +142,37 @@ class EveryPythonCommandIsIsolated(unittest.TestCase):
         subprocess.run([PY, "-m", "pip", "--version"], cwd=folder, capture_output=True, timeout=60)
         self.assertEqual(sorted(set(open(mark).read().split())), ["json", "pip"],
                          "without -I the planted modules run, so the row above can see them")
+
+
+class EveryPythonCommandInTheGuidesIsIsolated(unittest.TestCase):
+    """The guides' command lines (their fenced code blocks) are run as
+    written, often from Downloads, so each Python -c or -m one carries -I too. pip's own -c (its constraints
+    file) and uv's are not Python's and are left alone."""
+
+    PYTHON = re.compile(r'(?:python[0-9.]*(?:\.exe)?|\$PY3|<python>|<venv_python>)["\']?\s+-[cm]\b')
+    ISOLATED = re.compile(r'(?:python[0-9.]*(?:\.exe)?|\$PY3|<python>|<venv_python>)["\']?\s+-I\s+-[cm]\b')
+
+    def test_no_guide_line_starts_python_without_dash_I(self):
+        root = os.path.join(DIST, "skills")
+        isolated, missing = 0, []
+        for folder, _, files in os.walk(root):
+            for name in files:
+                if not name.endswith(".md"):
+                    continue
+                path = os.path.join(folder, name)
+                fenced = False
+                with open(path, encoding="utf-8") as f:
+                    for n, line in enumerate(f, 1):
+                        if line.lstrip().startswith("```"):
+                            fenced = not fenced
+                            continue
+                        if not fenced:
+                            continue    # prose naming a tool, not a command to run
+                        isolated += len(self.ISOLATED.findall(line))
+                        for m in self.PYTHON.finditer(line):
+                            missing.append(f"{os.path.relpath(path, DIST)}:{n}: {line.strip()[:100]}")
+        self.assertEqual(missing, [], "Python started without -I")
+        self.assertGreater(isolated, 5, "the scan reaches the guides' isolated commands, so it can see the others")
 
 
 if __name__ == "__main__":

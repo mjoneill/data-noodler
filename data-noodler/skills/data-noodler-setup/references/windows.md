@@ -158,15 +158,14 @@ Python's `json.dump` through this package is fine — every file it opens now na
 
 ## Step 3: finding the client file
 
-SKILL.md Step 3 searches the usual folders for a loose `data-noodler-client.json`, then checks a candidate by printing only its top-level keys and its `client_id`, and checks that it sends the sign-in only to Google. The same three lines for PowerShell, with `<python>` the interpreter you ran Step 1 with:
+SKILL.md Step 3 searches the usual folders for a loose `data-noodler-client.json`, then checks that a candidate is a Desktop-app client that sends the sign-in only to Google; on a pass the check prints the `client_id`. The same two lines for PowerShell, with `<python>` the interpreter you ran Step 1 with:
 
 ```powershell
 Get-ChildItem "$env:USERPROFILE\Downloads","$env:USERPROFILE\Desktop","$env:USERPROFILE\Documents","<repo>","." -Filter "data-noodler-client*.json" -Recurse -Depth 2 -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
-& "<python>" -I -c "import json,sys; d=json.load(open(sys.argv[1])); print(list(d), (d.get('installed') or {}).get('client_id'))" "<candidate>"
 & "<python>" -I "<repo>\data-noodler\skills\data-noodler\scripts\client_file.py" "<candidate>"
 ```
 
-The search line has not been run on Windows yet. If it errors, list each folder with `Get-ChildItem` and look for the name by eye. The two check lines are the same Python as on macOS, where they have been run.
+The search line has not been run on Windows yet. If it errors, list each folder with `Get-ChildItem` and look for the name by eye. The check line is the same Python as on macOS, where it has been run.
 
 ## Where things go
 
