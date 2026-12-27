@@ -303,6 +303,33 @@ class UndoNeverOverwritesASignInFile(unittest.TestCase):
             self.assertEqual(f.read(), self.cfg_bytes, "config.json was changed by a refused undo")
 
 
+class AnInterruptedUndoCanBeRunAgain(unittest.TestCase):
+    """An undo stopped after it had put one sign-in file back leaves that file
+    at its old name and nothing at its new one. Run again, the undo used to
+    report it as "written at its old name since the move", which is not true:
+    that file is done, so it is skipped and the rest is undone."""
+
+    def setUp(self):
+        self.h = _fake_home()
+        self.old = _old_install(self.h)
+        self.new = os.path.join(self.h, ".config", "data-noodler")
+        self.gcloud = os.path.join(self.h, ".config", "gcloud")
+        migrate_home.migrate(self.h, running=lambda: [])
+        # The first undo got as far as one file.
+        os.rename(os.path.join(self.gcloud, "data-noodler-credential.json"),
+                  os.path.join(self.gcloud, "adc-ga-" + "personal.json"))
+
+    def test_the_second_undo_finishes(self):
+        migrate_home.undo(self.h, running=lambda: [])
+        self.assertFalse(os.path.exists(self.new))
+        self.assertEqual(sorted(os.listdir(self.gcloud)),
+                         sorted([OLD + "-client.json", "adc-ga-" + "personal.json"]))
+        with open(os.path.join(self.old, "config.json")) as f:
+            cfg = json.load(f)
+        self.assertTrue(os.path.isfile(cfg["adc_file"]))
+        self.assertTrue(os.path.isfile(cfg["oauth_client_file"]))
+
+
 class TheMoveWritesAtomically(unittest.TestCase):
     """config.json and the move record were written with a plain
     open(), so a kill mid-write left a truncated file. The rollback path
