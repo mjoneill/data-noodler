@@ -12,7 +12,8 @@ That check is gcloud's own policy, not a Google API restriction. This runs the
 same OAuth installed-app loopback flow gcloud would, requests only the two
 narrow read-only scopes it needs, and writes the standard `authorized_user`
 ADC JSON that google-auth reads natively. It prints the scopes Google actually
-granted so the result is verifiable rather than assumed.
+granted so the result is verifiable rather than assumed, and refuses to save a
+sign-in granted more than it asked for.
 
 Usage:
     <venv_python> mint_adc.py            # first run
@@ -111,7 +112,12 @@ for scope in sorted(granted):
     print(f"  {scope}")
 unexpected = granted - set(SCOPES)
 if unexpected:
-    print("\nWARNING: broader than requested:", ", ".join(sorted(unexpected)))
+    # Saved, this login could do more than read. Nothing has been written yet.
+    sys.exit(
+        "\nRefusing to save this sign-in: Google granted more access than was "
+        "asked for: " + ", ".join(sorted(unexpected)) + ". Nothing was saved. "
+        "Check that the client file is your own, then sign in again and allow "
+        "only the read-only access listed above.")
 
 adc = {
     "type": "authorized_user",
