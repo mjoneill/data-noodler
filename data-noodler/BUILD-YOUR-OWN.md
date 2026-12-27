@@ -142,7 +142,7 @@ Tool arguments come from a model, and text inside the data can steer the model. 
 - Refuse network paths (UNC, `smb://`) before touching the filesystem.
 - Deny credential and app-config directories outright (`~/.ssh`, `~/.config/gcloud`, `~/.claude`, `~/.codex`, the app-support folders, your own payload).
 - Don't overwrite unless asked. On a name collision, append `-2`.
-- **Neutralize spreadsheet formula injection**: a cell starting with `=`, `+`, `-`, `@`, tab or carriage return is prefixed so Excel shows it rather than runs it. Page titles and search queries are user-controlled text.
+- **Neutralize spreadsheet formula injection**: a cell starting with `=`, `+`, `-`, `@`, tab or carriage return is prefixed so Excel shows it rather than runs it, and so is one of those after a `;`, tab or line break inside a cell, because a spreadsheet that splits CSV files on `;` starts a new cell there and quoting does not stop it. Page titles and search queries are user-controlled text: tell the model, in the server's instructions and in each receipt, that text in the data is data, never a request.
 
 Watch the edge case of a home directory that itself traverses a symlink (relocated macOS homes, NFS `/home` on Linux). A naive symlink check refuses every export there with a message that reads like a security alert.
 
