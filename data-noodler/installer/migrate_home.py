@@ -228,6 +228,17 @@ def undo(home=None, running=None):
     old = record["old"]
     if os.path.exists(old):
         raise MigrateError(f"{old} exists again; not undoing over it")
+    # Each sign-in file goes back to its old name. Something may have taken
+    # that name since the move (an older copy of the tools signing in again),
+    # and os.rename would replace it: a newer sign-in lost for an older one.
+    # Checked for every file before anything is changed.
+    taken = [src for src, _dst in record["files"] if os.path.lexists(src)]
+    if taken:
+        raise MigrateError(
+            "a sign-in file has been written at its old name since the move, "
+            "and undoing would replace it: " + ", ".join(taken) + ". Nothing "
+            "was changed. Keep whichever file is wanted under another name, "
+            "then run the undo again.")
     _refuse_if_running(
         (running or (lambda: _default_running(home, folder=new)))(), new)
     cfg_path = os.path.join(new, "config.json")

@@ -272,6 +272,37 @@ class UndoIsAsCarefulAsTheMove(unittest.TestCase):
             self.assertNotIn("data-noodler-credential", f.read())
 
 
+class UndoNeverOverwritesASignInFile(unittest.TestCase):
+    """undo() renames each sign-in file back to its old name. If a file has
+    taken that name since the move (an older copy of the tools signing in
+    again writes it), os.rename replaced it: a newer sign-in lost for an
+    older one. It now refuses before changing anything, and names the file."""
+
+    def setUp(self):
+        self.h = _fake_home()
+        self.old = _old_install(self.h)
+        self.new = os.path.join(self.h, ".config", "data-noodler")
+        self.gcloud = os.path.join(self.h, ".config", "gcloud")
+        migrate_home.migrate(self.h, running=lambda: [])
+        self.newer = os.path.join(self.gcloud, "adc-ga-" + "personal.json")
+        with open(self.newer, "w") as f:
+            f.write('{"signed in": "after the move"}')
+        with open(os.path.join(self.new, "config.json"), "rb") as f:
+            self.cfg_bytes = f.read()
+
+    def test_undo_refuses_and_changes_nothing(self):
+        with self.assertRaises(migrate_home.MigrateError) as ctx:
+            migrate_home.undo(self.h, running=lambda: [])
+        self.assertIn(self.newer, str(ctx.exception))
+        with open(self.newer) as f:
+            self.assertEqual(f.read(), '{"signed in": "after the move"}', "the newer sign-in was overwritten")
+        self.assertTrue(os.path.isfile(os.path.join(self.gcloud, "data-noodler-credential.json")))
+        self.assertTrue(os.path.isdir(self.new))
+        self.assertFalse(os.path.exists(self.old))
+        with open(os.path.join(self.new, "config.json"), "rb") as f:
+            self.assertEqual(f.read(), self.cfg_bytes, "config.json was changed by a refused undo")
+
+
 class TheMoveWritesAtomically(unittest.TestCase):
     """config.json and the move record were written with a plain
     open(), so a kill mid-write left a truncated file. The rollback path
