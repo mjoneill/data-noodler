@@ -95,6 +95,11 @@ print("is your own client; continue via Advanced. Confirm the consent screen")
 print("asks only to see and download Google Analytics data, and to see")
 print("Search Console data and sites -- nothing broader.\n")
 
+# oauthlib raises a bare "Scope has changed" warning-as-exception, a traceback
+# nobody can act on, whenever Google grants anything other than the request.
+# Relaxed, it hands the grant back, and the check below says what went wrong.
+os.environ["OAUTHLIB_RELAX_TOKEN_SCOPE"] = "1"
+
 flow = InstalledAppFlow.from_client_secrets_file(client_file, scopes=SCOPES)
 creds = flow.run_local_server(
     port=0,
@@ -106,18 +111,32 @@ creds = flow.run_local_server(
 if not creds.refresh_token:
     sys.exit("No refresh token returned; cannot write a durable credential.")
 
-granted = set(creds.scopes or [])
+# creds.scopes is what was ASKED for; what Google granted is granted_scopes
+# (a string or a list). Absent, the grant was exactly the request.
+granted = getattr(creds, "granted_scopes", None)
+if granted is None:
+    granted = SCOPES
+elif isinstance(granted, str):
+    granted = granted.split()
+granted = set(granted)
 print("\nScopes actually granted by Google:")
 for scope in sorted(granted):
     print(f"  {scope}")
+# Nothing has been written yet, so refusing here leaves no credential behind.
 unexpected = granted - set(SCOPES)
 if unexpected:
-    # Saved, this login could do more than read. Nothing has been written yet.
+    # Saved, this login could do more than read.
     sys.exit(
         "\nRefusing to save this sign-in: Google granted more access than was "
         "asked for: " + ", ".join(sorted(unexpected)) + ". Nothing was saved. "
         "Check that the client file is your own, then sign in again and allow "
         "only the read-only access listed above.")
+missing = set(SCOPES) - granted
+if missing:
+    sys.exit(
+        "\nNot saving this sign-in: a box was left unticked on Google's consent "
+        "screen, so it lacks " + ", ".join(sorted(missing)) + ". Nothing was "
+        "saved. Sign in again and leave both boxes ticked.")
 
 adc = {
     "type": "authorized_user",
