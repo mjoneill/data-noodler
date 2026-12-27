@@ -27,6 +27,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ga_config
+import client_file as client_file_check
 
 SCOPES = [
     "https://www.googleapis.com/auth/analytics.readonly",
@@ -76,6 +77,12 @@ if not os.path.exists(client_file):
         "Get the OAuth client file from your maintainer, or create your own -- "
         "see GOOGLE-CLOUD-SETUP.md in the Data Noodler package."
     )
+
+# A client file found in Downloads or Desktop could be a planted one that sends
+# the sign-in code somewhere other than Google. Check it before the browser opens.
+why = client_file_check.check(client_file)
+if why:
+    sys.exit(f"Refusing to start the sign-in: {why}")
 
 print("Requesting exactly these scopes:")
 for s in SCOPES:
