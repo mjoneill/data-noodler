@@ -12,7 +12,8 @@ That check is gcloud's own policy, not a Google API restriction. This runs the
 same OAuth installed-app loopback flow gcloud would, requests only the two
 narrow read-only scopes it needs, and writes the standard `authorized_user`
 ADC JSON that google-auth reads natively. It prints the scopes Google actually
-granted so the result is verifiable rather than assumed.
+granted so the result is verifiable rather than assumed, and refuses to save a
+sign-in granted more than it asked for.
 
 Usage:
     <venv_python> mint_adc.py            # first run
@@ -27,6 +28,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ga_config
+import client_file as client_file_check
 
 SCOPES = [
     "https://www.googleapis.com/auth/analytics.readonly",
@@ -48,7 +50,7 @@ def oauthlib_install_hint(executable):
     if "/uv/tools/" in path:
         return ("  uv tool install analytics-mcp==1.1.0 "
                 "--with google-auth-oauthlib --force")
-    return f'  "{executable}" -m pip install google-auth-oauthlib'
+    return f'  "{executable}" -I -m pip install google-auth-oauthlib'
 
 
 try:
@@ -77,6 +79,12 @@ if not os.path.exists(client_file):
         "see GOOGLE-CLOUD-SETUP.md in the Data Noodler package."
     )
 
+# A client file found in Downloads or Desktop could be a planted one that sends
+# the sign-in code somewhere other than Google. Check it before the browser opens.
+why = client_file_check.check(client_file)
+if why:
+    sys.exit(f"Refusing to start the sign-in: {why}")
+
 print("Requesting exactly these scopes:")
 for s in SCOPES:
     print(f"  {s}")
@@ -86,6 +94,11 @@ print('"Testing" status you will see "Google hasn\'t verified this app" -- that'
 print("is your own client; continue via Advanced. Confirm the consent screen")
 print("asks only to see and download Google Analytics data, and to see")
 print("Search Console data and sites -- nothing broader.\n")
+
+# oauthlib raises a bare "Scope has changed" warning-as-exception, a traceback
+# nobody can act on, whenever Google grants anything other than the request.
+# Relaxed, it hands the grant back, and the check below says what went wrong.
+os.environ["OAUTHLIB_RELAX_TOKEN_SCOPE"] = "1"
 
 flow = InstalledAppFlow.from_client_secrets_file(client_file, scopes=SCOPES)
 creds = flow.run_local_server(
@@ -98,13 +111,32 @@ creds = flow.run_local_server(
 if not creds.refresh_token:
     sys.exit("No refresh token returned; cannot write a durable credential.")
 
-granted = set(creds.scopes or [])
+# creds.scopes is what was ASKED for; what Google granted is granted_scopes
+# (a string or a list). Absent, the grant was exactly the request.
+granted = getattr(creds, "granted_scopes", None)
+if granted is None:
+    granted = SCOPES
+elif isinstance(granted, str):
+    granted = granted.split()
+granted = set(granted)
 print("\nScopes actually granted by Google:")
 for scope in sorted(granted):
     print(f"  {scope}")
+# Nothing has been written yet, so refusing here leaves no credential behind.
 unexpected = granted - set(SCOPES)
 if unexpected:
-    print("\nWARNING: broader than requested:", ", ".join(sorted(unexpected)))
+    # Saved, this login could do more than read.
+    sys.exit(
+        "\nRefusing to save this sign-in: Google granted more access than was "
+        "asked for: " + ", ".join(sorted(unexpected)) + ". Nothing was saved. "
+        "Check that the client file is your own, then sign in again and allow "
+        "only the read-only access listed above.")
+missing = set(SCOPES) - granted
+if missing:
+    sys.exit(
+        "\nNot saving this sign-in: a box was left unticked on Google's consent "
+        "screen, so it lacks " + ", ".join(sorted(missing)) + ". Nothing was "
+        "saved. Sign in again and leave both boxes ticked.")
 
 adc = {
     "type": "authorized_user",

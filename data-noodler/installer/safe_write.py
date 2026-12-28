@@ -103,7 +103,8 @@ def backup_copy(path):
     window between "is this name free?" and "take it". Where the filesystem
     cannot hard-link (FAT, some network shares), it falls back to a
     free-name check and os.replace, which is atomic but not race-free. The
-    backup keeps the original's mode and times, as shutil.copy2 did. Raises
+    backup keeps the original's times, as shutil.copy2 did, and is always
+    owner-only (group and other access removed). Raises
     OSError; callers word the refusal.
     """
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -115,6 +116,10 @@ def backup_copy(path):
         with os.fdopen(fd, "wb") as out, open(path, "rb") as src:
             shutil.copyfileobj(src, out)
         shutil.copystat(path, tmp)
+        # Owner-only, whatever the original was: a config an older version
+        # left 0644 is written back 0600, and its backup must not stay
+        # readable by everyone beside it.
+        os.chmod(tmp, (stat.S_IMODE(os.stat(tmp).st_mode) & 0o700) | 0o600)
         n = 1
         while True:
             dest = base if n == 1 else f"{base}-{n}"

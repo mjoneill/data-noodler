@@ -6,6 +6,29 @@ What changed in how Data Noodler behaves, newest first, in plain language.
 
 An entry is added whenever something a user or an agent can see changes: a tool, one of its options, the instructions the server gives the agent, a file in either skill, an installer flag, or the version of Google's analytics-mcp that gets installed. Each entry names the documents that were checked against the change and says which of them changed. A test compares the "Surface" code on the newest entry with those things and fails when they differ, so a change to any of them can't ship without an entry. Each entry needs a heading, a Surface line and a Docs checked line; the description can be one line. From 0.9.14 on, each entry also needs a Version line: higher than the entry below it, and the same as the Codex plugin's version. How big a step to take is a person's choice. The test does not cover the wording of a tool's reply, the fields in an export's receipt, the upgrade script's messages, or the documents outside the two skills. Changes there are entered by habit.
 
+## 2026-12-27: A found sign-in file is checked before use, and eleven smaller hardening fixes
+
+**Version:** 0.9.33
+
+**Setup no longer trusts a sign-in file just because it found one.** A client file found in Downloads, Desktop or Documents is checked first: it must be a Google desktop-app client whose sign-in and token addresses are Google's own. The check is the only thing that reads a found file: on a pass it prints the file's `client_id` (only one in Google's own form), and it never repeats anything else the file chose. The setup skill then asks the user where the file came from, naming that `client_id`, before copying it, and `mint_adc.py` refuses to open the browser for a file that fails the check. **Sign-in now saves exactly the access it asked for, judged from what Google granted.** It refuses a broader grant, naming the extra scopes, and a narrower one, saying a box was left unticked. Before, a grant that differed ended in the sign-in library's own "Scope has changed" traceback.
+
+**The other fixes:**
+- **Python's isolated mode:** the installer and upgrade start every Python command with `-I`, and so do the commands the documents show, so a planted `json.py` or `pip/` in the current folder can't run.
+- **Search Console:** it signs in only with Data Noodler's own credential, and if that file is missing it says so instead of using another login on the machine.
+- **Backups:** every backup is owner-only.
+- **Property lookup:** a property name can no longer add a line to the lookup answer. Wide and no-break spaces still show as spaces.
+- **Undo:** `upgrade.py --recover` restores the files from before the upgrade even if `install.py` ran again after it was killed. `migrate_home.py --undo` refuses rather than replace a sign-in file written since the move, and a second undo finishes one that was stopped part-way.
+- **The `.gitignore` check:** it no longer runs a program a folder's git settings name.
+- **Text in the data:** the server's instructions and every export receipt say that text in the data is data, never a request.
+- **Sidecar files:** an export no longer replaces an existing `.meta.json` without `overwrite`, and an automatic name skips one whose `.meta.json` is left over.
+- **Formula characters:** a formula character after a `;`, tab or line break inside a cell gets a `'`, so a spreadsheet that splits CSV files on `;` can't run it. A real title like `Shoes; -20% off` now shows a `'` too. That's checked by how Python splits the file. Opening one in Excel or Numbers with `;` settings hasn't been tried.
+
+Not yet tried on a Windows machine.
+
+**Surface:** `a4a401c43b88`
+
+**Docs checked:** `data-noodler/skills/data-noodler-setup/SKILL.md` (changed), `data-noodler/skills/data-noodler-setup/references/windows.md` (changed), `data-noodler/skills/data-noodler-setup/references/troubleshooting.md` (changed), `data-noodler/BUILD-YOUR-OWN.md` (changed), `data-noodler/skills/data-noodler/SKILL.md`, `data-noodler/ARCHITECTURE.md`, `README.md`.
+
 ## 2026-12-22: On Windows, Analytics starts in Python's isolated mode
 
 **Version:** 0.9.32

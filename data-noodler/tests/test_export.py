@@ -287,9 +287,13 @@ class TestTheTempFileHasNoPredictableName(unittest.TestCase):
     def test_a_link_at_the_sidecar_path_is_replaced_not_followed(self):
         # check_writable validates the CSV path, not the sidecar's. The
         # sidecar arrives by os.replace, which renames over the link itself
-        # and never writes through it.
+        # and never writes through it. Without overwrite, an existing
+        # sidecar -- a link included -- is refused, and the link stays.
         os.symlink(self.victim, self.meta_path)
-        export.write_export(self.p, COLS, ROWS, META)
+        with self.assertRaises(export.ExportError):
+            export.write_export(self.p, COLS, ROWS, META)
+        self.assertTrue(os.path.islink(self.meta_path))
+        export.write_export(self.p, COLS, ROWS, META, overwrite=True)
         self.assertEqual(self._victim_text(), "precious")
         self.assertFalse(os.path.islink(self.meta_path))
 

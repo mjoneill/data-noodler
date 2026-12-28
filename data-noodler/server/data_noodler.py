@@ -162,17 +162,23 @@ def _git_warning(project_outputs):
     """A warning when exports would be committable, else None.
 
     Never edits .gitignore -- that file is the user's -- only says so.
+
+    git runs the program a folder's core.fsmonitor setting names when it looks
+    at the working tree, and a copied or unzipped folder can carry one, so
+    every call turns it off.
     """
     import subprocess
     project = os.path.dirname(project_outputs)
     try:
         inside = subprocess.run(
-            ["git", "-C", project, "rev-parse", "--is-inside-work-tree"],
+            ["git", "-c", "core.fsmonitor=false", "-C", project, "rev-parse",
+             "--is-inside-work-tree"],
             capture_output=True, text=True, timeout=10)
         if inside.returncode != 0 or inside.stdout.strip() != "true":
             return None
         ignored = subprocess.run(
-            ["git", "-C", project, "check-ignore", "-q",
+            ["git", "-c", "core.fsmonitor=false", "-C", project, "check-ignore",
+             "-q",
              sessions.OUTPUTS_DIR + "/probe.csv"],
             capture_output=True, timeout=10)
     except (OSError, subprocess.SubprocessError):

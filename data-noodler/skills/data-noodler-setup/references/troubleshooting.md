@@ -148,13 +148,13 @@ Verify the program is still on disk. A `uv tool upgrade` or a Python change can 
 
 ```bash
 ls -l ~/.local/bin/analytics-mcp
-"<venv_python>" -c "import analytics_mcp; print('ok')"
+"<venv_python>" -I -c "import analytics_mcp; print('ok')"
 ```
 
 On Windows, where the program is the venv's `python.exe`:
 
 ```powershell
-& "<venv_python>" -c "import analytics_mcp; print('ok')"
+& "<venv_python>" -I -c "import analytics_mcp; print('ok')"
 ```
 
 ## The credential expired again — is something broken?

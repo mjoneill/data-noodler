@@ -127,7 +127,7 @@ def probe_dependencies(interpreter, timeout=60):
         return out
     names = sorted(security_floors.FLOORS)
     try:
-        proc = subprocess.run([interpreter, "-c", _VERSIONS_SCRIPT, *names],
+        proc = subprocess.run([interpreter, "-I", "-c", _VERSIONS_SCRIPT, *names],
                               capture_output=True, text=True, timeout=timeout)
         versions = json.loads(proc.stdout) if proc.returncode == 0 else None
     except (OSError, subprocess.SubprocessError, ValueError) as exc:
